@@ -1,0 +1,33 @@
+{
+  "requirement_id": "todo-cli",
+  "frs": [
+    {
+      "id": "FR-001",
+      "summary": "通过 add 命令添加待办，可选截止日期，编号从 1 递增且删除后不复用"
+    },
+    {
+      "id": "FR-002",
+      "summary": "list 命令按编号升序输出所有待办，含完成状态与截止日期，无待办时输出 No tasks"
+    },
+    {
+      "id": "FR-003",
+      "summary": "done 命令将指定编号的待办标记为完成，成功时输出完成提示"
+    },
+    {
+      "id": "FR-004",
+      "summary": "remove 命令删除指定编号的待办，成功时输出删除提示"
+    },
+    {
+      "id": "FR-005",
+      "summary": "list --pending 仅列出未完成待办，格式同 FR-002，无未完成项时输出 No tasks"
+    },
+    {
+      "id": "FR-006",
+      "summary": "校验 --due 为 YYYY-MM-DD 格式的真实日期，非法则不添加并报错"
+    },
+    {
+      "id": "FR-007",
+      "summary": "数据持久化保存在当前目录 todo.json 中，文件不存在时视为没有待办"
+    }
+  ]
+}

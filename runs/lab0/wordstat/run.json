@@ -1,0 +1,27 @@
+{
+  "lab": 0,
+  "task_id": "wordstat",
+  "started_at": "2026-11-15T13:29:50+08:00",
+  "elapsed_seconds": 15.6,
+  "timeout_seconds": 600,
+  "exit_code": 0,
+  "outcome": "completed",
+  "reason": "",
+  "failed_node": "",
+  "error": "",
+  "session_id": "c5b46acf-1988-41b7-a37f-b7e161731dbb",
+  "run_id": "71f55f09e0891cc298c19b461859ba9b",
+  "icode_version": "0.35.2+zju.6",
+  "kit_version": "0.3.8",
+  "platform": "Linux-x86_64",
+  "usage": {
+    "total_tokens": 4520,
+    "tool_calls": 0,
+    "input_tokens": 3973,
+    "output_tokens": 547,
+    "model_calls": 1,
+    "models": [
+      "qwen3.8-27b"
+    ]
+  }
+}

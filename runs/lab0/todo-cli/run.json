@@ -1,0 +1,27 @@
+{
+  "lab": 0,
+  "task_id": "todo-cli",
+  "started_at": "2026-11-15T13:29:33+08:00",
+  "elapsed_seconds": 15.6,
+  "timeout_seconds": 600,
+  "exit_code": 0,
+  "outcome": "completed",
+  "reason": "",
+  "failed_node": "",
+  "error": "",
+  "session_id": "1f05dcec-b870-44ab-90e6-5467a5c1f97f",
+  "run_id": "2a01868757ba329af7733ca656bbb4e4",
+  "icode_version": "0.35.2+zju.6",
+  "kit_version": "0.3.8",
+  "platform": "Linux-x86_64",
+  "usage": {
+    "total_tokens": 8654,
+    "tool_calls": 1,
+    "input_tokens": 8294,
+    "output_tokens": 360,
+    "model_calls": 2,
+    "models": [
+      "qwen3.8-27b"
+    ]
+  }
+}
