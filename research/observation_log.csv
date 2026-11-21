@@ -1,1 +1,3 @@
 episode_id,who,tool,subtask,start,end,goal,delegation,verification,interventions,outcome,problems,recovery,frustration,quote
+G17-E001,B,icode,lab0,2026-11-14 19:25,2026-11-14 19:30,用 ldsdt try 试跑四份需求，确认热身工作流出 fr-list,whole,run,,success,,四次 try 全部 completed，无失败（据 grade-history.jsonl）,1,我是直接把实验要求的网页链接丢给ai让它分析的，没遇到啥问题（B 自述）
+G17-E002,B,icode,lab0,2026-11-15 13:28,2026-11-15 13:32,完成 collect、grade 与提交，拿到 lab0 满分,manual,grade,,success,,grade 100/100，连续 submit 三次，13:31 打标签推送（据 submissions.jsonl）,1,
