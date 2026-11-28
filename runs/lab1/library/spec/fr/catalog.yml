@@ -1,0 +1,75 @@
+section: catalog
+title: 馆藏
+frs:
+- fr: FR-005
+  spec_id: S-005
+  notes: 登记一种书，副本数默认为 1；N 必须是 1 到 20 之间的整数。成功输出中 N 为 1 时用单数 1 copy，否则用复数。
+  commands:
+  - book add <书号> <书名> [--author <作者>] [--copies <N>]
+  checks:
+  - message: 'error: invalid copies <原值>'
+    exit: 2
+    when: N 不是 1 到 20 之间的整数
+  - message: 'error: book <书号> already exists'
+    exit: 4
+    when: 书号已存在
+  output:
+  - Book <书号> added with <N> copies
+- fr: FR-006
+  spec_id: S-006
+  notes: 增加 N 个副本，N 的要求同 FR-005（1 到 20 之间的整数）；总数为 1 时用单数 1 copy。新副本按 R-010 先保留给等待中的预约，Held for 行输出在该行之后。此后所有涉及书的命令都用该不存在错误。
+  commands:
+  - book add-copies <书号> <N>
+  checks:
+  - message: 'error: book <书号> not found'
+    exit: 3
+    when: 书不存在
+  output:
+  - Book <书号> now has <总数> copies
+  - Held for <证号>
+- fr: FR-007
+  spec_id: S-007
+  notes: 减少 N 个副本，N 的要求同 FR-005（1 到 20 之间的整数）；只能移除可借副本（R-009），副本总数可以减为 0。成功时输出格式同 FR-006（总数为 1 时用单数 1 copy）。
+  commands:
+  - book remove-copies <书号> <N>
+  checks:
+  - message: 'error: only <可借数> available to remove'
+    exit: 4
+    when: N 超过可借副本数
+  output:
+  - Book <书号> now has <总数> copies
+- fr: FR-008
+  spec_id: S-008
+  notes: 按固定格式输出书籍信息；Holds 为该书预约队列的长度，包括等待中与已保留。
+  commands:
+  - book show <书号>
+  checks: []
+  output:
+  - 'Book: B101'
+  - 'Title: 三体'
+  - 'Author: 刘慈欣'
+  - 'Copies: 3'
+  - 'Available: 1'
+  - 'On loan: 2'
+  - 'Holds: 0'
+- fr: FR-009
+  spec_id: S-009
+  notes: 每行输出一种书，列间用两个空格分隔，按书号升序；加 --available 时只列出可借数大于 0 的书。没有可列出的书时输出提示语。
+  commands:
+  - book list [--available]
+  checks: []
+  output:
+  - <书号>  <书名>  <可借数>/<副本总数>
+  - No books
+- fr: FR-010
+  spec_id: S-010
+  notes: 在书名和作者中查找包含关键词的书，不区分英文大小写，关键词先去掉首尾空白；每行输出一本，列间用两个空格分隔，按书号升序。没有结果时输出提示语。
+  commands:
+  - book search <关键词>
+  checks:
+  - message: 'error: empty keyword'
+    exit: 2
+    when: 关键词为空
+  output:
+  - <书号>  <书名>  <作者>
+  - No books found

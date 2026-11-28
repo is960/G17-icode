@@ -3,7 +3,7 @@
 # [tool.chrys]
 # python = "../../../.venv"
 # ///
-"""LDSDT 学生系统入口：需求文档 → 各模块产物。当前实现 Lab 0（warmup/fr-list.json）。
+"""LDSDT 学生系统入口：需求文档 → 各模块产物。当前实现 Lab 0 与 Lab 1。
 
 评测工具这样启动本工作流：
     icode-zju workflow run ldsdt --trust --json --timeout <秒> \
@@ -12,67 +12,82 @@
 固定契约（不要改）：
   - 工作流 ID 为 ldsdt（即本文件夹名），模块顶层必须有 `workflow = wf.build()`；
   - 起点节点接收上面的 JSON 文本；
-  - 各 Lab 要求的产物写在 run_dir 下（Lab 0 是 warmup/fr-list.json，见课程网站）；
+  - 各 Lab 要求的产物写在 run_dir 下（Lab 0 是 warmup/fr-list.json，Lab 1 是 spec/）；
   - 不得导入或调用课程工具包 ldsdt_kit（包括运行 `ldsdt` 命令），评测运行时导入会直接失败。
 
 Lab 0 的链路：
     prepare ─► loop(warmup-brief ─► warmup(智能体) ─► warmup-check) ─► finish
-  智能体只回复 JSON 文本；warmup-check 解析、校验（编号不多不少）并写盘，不合格则把问题
-  作为反馈交给下一轮重做。
+
+Lab 1 的链路：
+    prepare ─► loop(spec-plan-brief ─► spec-planner ─► spec-plan-check)   规则表与切片
+            ─► loop(spec-group-brief ─► spec-writer ─► spec-group-check)  逐组整理 FR
+            ─► spec-finalize                                              派生索引与接口目录
+
+智能体只回复 JSON；校验、编号、参数派生、写盘全部在 Python 节点里完成。
 """
 
 import json
 import re
 from pathlib import Path
 
-import yaml
 from chrys.workflows import Retry, WorkflowBuilder, WorkflowValue
+
+from specformat import extract_json, normalize_fr_id
+from specflow import (
+    group_brief,
+    group_check,
+    lab1_prepare,
+    plan_brief,
+    plan_check,
+    spec_finalize,
+    split_head,
+)
 
 wf = WorkflowBuilder("LDSDT system", description="需求文档 → 各模块产物")
 
 FR_RE = re.compile(r"\*\*(FR-\d{3})\*\*")
-FR_ID_RE = re.compile(r"FR[-\s]?(\d{1,3})", re.I)
 
 
-def parse_requirement(text: str) -> tuple[str, list[str]]:
-    """需求文档 → (YAML 头部的 id, 「功能需求」一节里的 FR 编号)。"""
-    text = text.lstrip("\ufeff")
-    meta: dict = {}
-    body = text
-    m = re.match(r"^---[ \t]*\n(.*?)\n---[ \t]*\n", text, re.S)
-    if m:
-        try:
-            loaded = yaml.safe_load(m.group(1))
-        except yaml.YAMLError:
-            loaded = None
-        meta = loaded if isinstance(loaded, dict) else {}
-        body = text[m.end():]
+def parse_requirement(text: str) -> tuple[dict, list[str]]:
+    """需求文档 → (YAML 头部的字典, 「功能需求」一节里的 FR 编号)。"""
+    meta, body = split_head(text)
     section = re.search(r"^#[ \t]*功能需求[ \t]*$(.*?)(?=^#[ \t]|\Z)", body, re.M | re.S)
     ids: list[str] = []
     for fr in FR_RE.findall(section.group(1) if section else body):
         if fr not in ids:
             ids.append(fr)
-    return str(meta.get("id") or "").strip(), ids
+    return meta, ids
 
 
 def prepare(value: WorkflowValue) -> WorkflowValue:
     """解析评测输入，建立输出目录，解析需求文档，把需求交给下一个节点。"""
     args = json.loads(value.text)
     run_dir = Path(args["run_dir"])
-    (run_dir / "warmup").mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=True)
     requirement = Path(args["requirement"]).read_text(encoding="utf-8")
-    requirement_id, expected = parse_requirement(requirement)
+    meta, expected = parse_requirement(requirement)
+    lab = int(args.get("lab") or 0)
+    interface = meta.get("interface") if isinstance(meta.get("interface"), dict) else {}
     state = {
         "run_dir": str(run_dir),
-        "lab": args.get("lab", 0),
+        "lab": lab,
         "requirement": requirement,
-        "requirement_id": requirement_id,
+        "requirement_id": str(meta.get("id") or "").strip(),
+        "command_name": str(interface.get("command_name") or "").strip(),
         "expected": expected,
         "feedback": "",
         "attempt": 0,
         "best_score": -1.0,
     }
+    if lab == 1:
+        state.update(lab1_prepare(requirement))
+        state["expected"] = state["frs"]
+    else:
+        (run_dir / "warmup").mkdir(parents=True, exist_ok=True)
     return WorkflowValue(text=requirement, data=state)
+
+
+# --------------------------------------------------------------------------- Lab 0
 
 
 BRIEF = """请阅读下面的需求文档，列出其中全部功能需求（编号以 FR- 开头的条目）。
@@ -94,31 +109,14 @@ def warmup_brief(value: WorkflowValue) -> WorkflowValue:
     return WorkflowValue(text="\n\n".join(parts), data=state)
 
 
-def combine_warmup(sources) -> WorkflowValue:
-    """汇合「送给智能体的消息」与「智能体的回复」：恢复状态，text 用回复。"""
+def combine_reply(sources) -> WorkflowValue:
+    """汇合「送给智能体的消息」与「智能体的回复」：恢复状态，text 用回复。
+
+    智能体节点被条件连线跳过时只剩一个来源，此时把回复当作空文本。
+    """
     state = dict(sources[0].value.data or {})
-    return WorkflowValue(text=sources[1].value.text or "", data=state)
-
-
-def extract_json(raw: str) -> dict | None:
-    """从回复里找出第一个能解析的 JSON 对象（容忍 ```json 代码块等包装）。"""
-    start = raw.find("{")
-    while start >= 0:
-        try:
-            obj = json.JSONDecoder().raw_decode(raw[start:])[0]
-        except ValueError:
-            start = raw.find("{", start + 1)
-            continue
-        if isinstance(obj, dict):
-            return obj
-        start = raw.find("{", start + 1)
-    return None
-
-
-def normalize_fr_id(value) -> str | None:
-    """FR-1 / fr-001 / FR 001 → FR-001；认不出返回 None。"""
-    m = FR_ID_RE.search(str(value or ""))
-    return f"FR-{int(m.group(1)):03d}" if m else None
+    reply = sources[1].value.text if len(sources) > 1 else ""
+    return WorkflowValue(text=reply or "", data=state)
 
 
 def score_frs(rows: list[dict], expected: list[str]) -> float:
@@ -193,6 +191,9 @@ def finish(value: WorkflowValue) -> WorkflowValue:
     return WorkflowValue(text=value.text, data=value.data)
 
 
+# --------------------------------------------------------------------------- 图
+
+
 def build_warmup(scope):
     """循环体：生成提示 → 智能体列 FR → 校验并写盘。"""
     brief = scope.python("warmup-brief", warmup_brief, timeout=60)
@@ -200,7 +201,29 @@ def build_warmup(scope):
                         retry=Retry(max_attempts=2, backoff=3))
     check = scope.python("warmup-check", warmup_check, timeout=120)
     scope.edge(brief, agent)
-    scope.join([brief, agent], check, combine=combine_warmup)
+    scope.join([brief, agent], check, combine=combine_reply)
+    return brief, check
+
+
+def build_spec_plan(scope):
+    """循环体：整份需求 → 规则表与切片；不合格就带着问题重做。"""
+    brief = scope.python("spec-plan-brief", plan_brief, timeout=60)
+    agent = scope.agent("spec-planner", profile="ldsdt-spec-planner", timeout=300,
+                        retry=Retry(max_attempts=2, backoff=3))
+    check = scope.python("spec-plan-check", plan_check, timeout=120)
+    scope.edge(brief, agent)
+    scope.join([brief, agent], check, combine=combine_reply)
+    return brief, check
+
+
+def build_spec_groups(scope):
+    """循环体：一组小节 → 这一组的 FR 条目；时间预算用尽或全部完成时结束。"""
+    brief = scope.python("spec-group-brief", group_brief, timeout=60)
+    agent = scope.agent("spec-writer", profile="ldsdt-spec-writer", timeout=240,
+                        retry=Retry(max_attempts=2, backoff=3))
+    check = scope.python("spec-group-check", group_check, timeout=120)
+    scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([brief, agent], check, combine=combine_reply)
     return brief, check
 
 
@@ -209,7 +232,16 @@ warmup_loop = wf.loop("warmup-loop", body=build_warmup,
                       until=lambda v: bool((v.data or {}).get("ok")), max_iterations=2)
 finish_node = wf.python("finish", finish)
 
+plan_loop = wf.loop("spec-plan-loop", body=build_spec_plan,
+                    until=lambda v: bool((v.data or {}).get("ok")), max_iterations=3)
+group_loop = wf.loop("spec-group-loop", body=build_spec_groups,
+                     until=lambda v: bool((v.data or {}).get("done")), max_iterations=24)
+finalize_node = wf.python("spec-finalize", spec_finalize, timeout=180)
+
 wf.start(prepare_node)
-wf.chain(prepare_node, warmup_loop, finish_node)
+wf.switch(prepare_node, [(lambda v: (v.data or {}).get("lab") == 1, plan_loop)], default=warmup_loop)
+wf.chain(plan_loop, group_loop, finalize_node)
+wf.chain(warmup_loop, finish_node)
 wf.output(finish_node)
+wf.output(finalize_node)
 workflow = wf.build()

@@ -1,0 +1,60 @@
+section: employees-projects
+title: 员工与项目
+frs:
+- fr: FR-001
+  spec_id: S-001
+  notes: 登记员工，--rate 必填，时薪须符合 R-007（正数、最多两位小数），不符合时报 invalid rate；工号已存在属业务规则错误（退出码 4）。
+  commands:
+  - employee add <工号> <姓名> --rate <时薪>
+  checks:
+  - message: 'error: invalid rate <原值>'
+    exit: 2
+    when: 时薪不符合 R-007
+  - message: 'error: employee <工号> already exists'
+    exit: 4
+    when: 工号已存在
+  output:
+  - Employee <工号> added
+- fr: FR-002
+  spec_id: S-002
+  notes: 列出全部员工，按工号升序，每行三列（工号、姓名、时薪），列间两空格；没有员工时输出 No employees。
+  commands:
+  - employee list
+  checks: []
+  output:
+  - <工号>  <姓名>  <时薪>
+  - No employees
+- fr: FR-003
+  spec_id: S-003
+  notes: 登记项目，--budget 可选，预算必须是正整数小时，否则报 invalid budget；代码已存在属业务规则错误（退出码 4）。
+  commands:
+  - project add <代码> <名称> [--budget <小时数>]
+  checks:
+  - message: 'error: invalid budget <原值>'
+    exit: 2
+    when: 预算不是正整数小时
+  - message: 'error: project <代码> already exists'
+    exit: 4
+    when: 项目代码已存在
+  output:
+  - Project <代码> added
+- fr: FR-004
+  spec_id: S-004
+  notes: 关闭项目；已关闭的项目不能再记录工时，但已有记录照常参与统计；项目已关闭时再关闭属业务规则错误（退出码 4）。
+  commands:
+  - project close <代码>
+  checks:
+  - message: 'error: project <代码> already closed'
+    exit: 4
+    when: 项目已关闭
+  output:
+  - Project <代码> closed
+- fr: FR-005
+  spec_id: S-005
+  notes: 列出全部项目，按代码升序，每行四列（代码、名称、open 或 closed、该项目全部工时），列间两空格，工时按 R-006 格式；没有项目时输出 No projects。
+  commands:
+  - project list
+  checks: []
+  output:
+  - <代码>  <名称>  <open|closed>  <该项目全部工时>
+  - No projects

@@ -1,0 +1,204 @@
+{
+  "requirement_id": "timesheet",
+  "items": [
+    {
+      "fr": "FR-001",
+      "spec_ids": [
+        "S-001"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "spec_ids": [
+        "S-002"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "spec_ids": [
+        "S-003"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "spec_ids": [
+        "S-004"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "spec_ids": [
+        "S-005"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "spec_ids": [
+        "S-006"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "spec_ids": [
+        "S-007"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "spec_ids": [
+        "S-008"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "spec_ids": [
+        "S-009"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "spec_ids": [
+        "S-010"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "spec_ids": [
+        "S-011"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "spec_ids": [
+        "S-012"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "spec_ids": [
+        "S-013"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "spec_ids": [
+        "S-014"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "spec_ids": [
+        "S-015"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-1",
+      "text": "FR-009 中数据行被跳过时在 stderr 输出的 `line <行号>: <原因>` 未规定对应的退出码，假定它只是逐行提示，导入过程始终以退出码 0 结束（即使全部行被跳过）。",
+      "related": [
+        "FR-009"
+      ]
+    },
+    {
+      "id": "ASM-2",
+      "text": "FR-015 的 --from 与 --to 是否必填未明确写出，假定两者都必填，缺省时按命令行用法错误处理（退出码 2）。",
+      "related": [
+        "FR-015"
+      ]
+    },
+    {
+      "id": "ASM-3",
+      "text": "FR-013 的工资计算与 FR-014 的预算百分比「四舍五入」未定义恰好 .5 时的方向，假定一律采用 half-up（0.5 向上舍入）。",
+      "related": [
+        "FR-013",
+        "FR-014"
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "id": "employees-projects",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "entries",
+      "frs": [
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": [
+        "employees-projects"
+      ]
+    },
+    {
+      "id": "stats",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "employees-projects",
+        "entries"
+      ]
+    }
+  ]
+}

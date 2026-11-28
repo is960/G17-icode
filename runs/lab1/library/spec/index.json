@@ -1,0 +1,359 @@
+{
+  "requirement_id": "library",
+  "items": [
+    {
+      "fr": "FR-001",
+      "spec_ids": [
+        "S-001"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "spec_ids": [
+        "S-002"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "spec_ids": [
+        "S-003"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "spec_ids": [
+        "S-004"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "spec_ids": [
+        "S-005"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "spec_ids": [
+        "S-006"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "spec_ids": [
+        "S-007"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "spec_ids": [
+        "S-008"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "spec_ids": [
+        "S-009"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "spec_ids": [
+        "S-010"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "spec_ids": [
+        "S-011"
+      ],
+      "files": [
+        "spec/fr/loans.yml"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "spec_ids": [
+        "S-012"
+      ],
+      "files": [
+        "spec/fr/loans.yml"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "spec_ids": [
+        "S-013"
+      ],
+      "files": [
+        "spec/fr/loans.yml"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "spec_ids": [
+        "S-014"
+      ],
+      "files": [
+        "spec/fr/loans.yml"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "spec_ids": [
+        "S-015"
+      ],
+      "files": [
+        "spec/fr/loans.yml"
+      ]
+    },
+    {
+      "fr": "FR-016",
+      "spec_ids": [
+        "S-016"
+      ],
+      "files": [
+        "spec/fr/holds.yml"
+      ]
+    },
+    {
+      "fr": "FR-017",
+      "spec_ids": [
+        "S-017"
+      ],
+      "files": [
+        "spec/fr/holds.yml"
+      ]
+    },
+    {
+      "fr": "FR-018",
+      "spec_ids": [
+        "S-018"
+      ],
+      "files": [
+        "spec/fr/holds.yml"
+      ]
+    },
+    {
+      "fr": "FR-019",
+      "spec_ids": [
+        "S-019"
+      ],
+      "files": [
+        "spec/fr/fines.yml"
+      ]
+    },
+    {
+      "fr": "FR-020",
+      "spec_ids": [
+        "S-020"
+      ],
+      "files": [
+        "spec/fr/fines.yml"
+      ]
+    },
+    {
+      "fr": "FR-021",
+      "spec_ids": [
+        "S-021"
+      ],
+      "files": [
+        "spec/fr/import-export.yml"
+      ]
+    },
+    {
+      "fr": "FR-022",
+      "spec_ids": [
+        "S-022"
+      ],
+      "files": [
+        "spec/fr/import-export.yml"
+      ]
+    },
+    {
+      "fr": "FR-023",
+      "spec_ids": [
+        "S-023"
+      ],
+      "files": [
+        "spec/fr/import-export.yml"
+      ]
+    },
+    {
+      "fr": "FR-024",
+      "spec_ids": [
+        "S-024"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-025",
+      "spec_ids": [
+        "S-025"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-1",
+      "text": "R-003 中 <字段> 的取值仅列出 name 和 title，作者（author）字段是否也受空值/40 字符长度校验不明确，假定作者不做该校验。"
+    },
+    {
+      "id": "ASM-2",
+      "text": "FR-021 CSV 文件末尾的 trailing newline 是否产生一个空行参与检查未明确，假定文件末尾换行符不额外产生一行。",
+      "related": [
+        "FR-021",
+        "FR-022"
+      ]
+    },
+    {
+      "id": "ASM-3",
+      "text": "命令缺少必填参数（如 --date）时的具体 stderr 错误消息未写明，仅知属退出码 2 的参数错误，假定由 CLI 框架给出通用用法提示。",
+      "related": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-015"
+      ]
+    },
+    {
+      "id": "ASM-4",
+      "text": ".library/ 数据目录的创建时机未明确，假定在首次需要写入数据时自动创建目录及文件。",
+      "related": [
+        "FR-001",
+        "FR-005"
+      ]
+    },
+    {
+      "id": "ASM-5",
+      "text": "FR-013 与 FR-016 中多处引用「同 FR-011」「同 FR-012」表示沿用同一错误消息与退出码，假定不产生新的错误文案。",
+      "related": [
+        "FR-013",
+        "FR-016"
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "id": "readers",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "catalog",
+      "frs": [
+        "FR-005",
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "loans",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog"
+      ]
+    },
+    {
+      "id": "holds",
+      "frs": [
+        "FR-016",
+        "FR-017",
+        "FR-018"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog",
+        "loans"
+      ]
+    },
+    {
+      "id": "fines",
+      "frs": [
+        "FR-019",
+        "FR-020"
+      ],
+      "depends_on": [
+        "readers",
+        "loans"
+      ]
+    },
+    {
+      "id": "import-export",
+      "frs": [
+        "FR-021",
+        "FR-022",
+        "FR-023"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog",
+        "loans"
+      ]
+    },
+    {
+      "id": "stats",
+      "frs": [
+        "FR-024",
+        "FR-025"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog",
+        "loans",
+        "holds",
+        "fines"
+      ]
+    }
+  ]
+}

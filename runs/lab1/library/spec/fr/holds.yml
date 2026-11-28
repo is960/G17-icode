@@ -1,0 +1,43 @@
+section: holds
+title: 预约
+frs:
+- fr: FR-016
+  spec_id: S-016
+  notes: 预约一种书，加入该书预约队列末尾，状态为等待中；输出的 N 为在队列中的位置，从 1 开始且包括已保留的预约。业务规则按列出顺序检查，均为退出码 4；第 1、2 条同 FR-011 的对应错误。
+  commands:
+  - hold <证号> <书号>
+  checks:
+  - message: 'error: reader <证号> is suspended'
+    exit: 4
+    when: 读者已停用（同 FR-011）
+  - message: 'error: reader <证号> already has <书号>'
+    exit: 4
+    when: 读者正在借这种书（同 FR-011）
+  - message: 'error: reader <证号> already holds <书号>'
+    exit: 4
+    when: 读者已在该书的预约队列中
+  - message: 'error: copies available, borrow instead'
+    exit: 4
+    when: 该书有可借副本
+  output:
+  - Hold placed for <证号> on <书号>, position <N>
+- fr: FR-017
+  spec_id: S-017
+  notes: 取消预约，输出取消确认行；若取消的是已保留的预约，按 R-010 处理空出的副本。
+  commands:
+  - unhold <证号> <书号>
+  checks:
+  - message: 'error: reader <证号> has no hold on <书号>'
+    exit: 4
+    when: 读者不在该书预约队列中
+  output:
+  - Hold cancelled for <证号> on <书号>
+- fr: FR-018
+  spec_id: S-018
+  notes: 按队列顺序列出某本书的全部预约，状态为 ready（已保留）或 waiting（等待中）；队列为空时输出 No holds。
+  commands:
+  - holds <书号>
+  checks: []
+  output:
+  - <位置>  <证号>  <状态>
+  - No holds

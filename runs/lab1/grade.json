@@ -1,0 +1,99 @@
+{
+  "lab": 1,
+  "time": "2026-11-28T17:02:21+08:00",
+  "no_run": false,
+  "platform": "Linux-x86_64",
+  "kit_version": "0.3.8",
+  "kit_hash": "ba9da105c571fba1",
+  "git": {
+    "commit": "e44684bad90c59e86f6af2a24d26e6ee9384f25a",
+    "dirty": true
+  },
+  "doctor_ok": true,
+  "design_choices_problems": [],
+  "gate_passed": true,
+  "total": 100.0,
+  "breakdown": {
+    "design_choices": 10,
+    "index": 10.0,
+    "coverage_slices": 15.0,
+    "interface_commands": 25.0,
+    "interface_errors": 30.0,
+    "format": 10.0
+  },
+  "pending": [],
+  "tasks": [
+    {
+      "task_id": "library",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        }
+      },
+      "points": {
+        "index": 10,
+        "coverage_slices": 15.0,
+        "interface_commands": 25.0,
+        "interface_errors": 30.0,
+        "format": 10
+      }
+    },
+    {
+      "task_id": "timesheet",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        }
+      },
+      "points": {
+        "index": 10,
+        "coverage_slices": 15.0,
+        "interface_commands": 25.0,
+        "interface_errors": 30.0,
+        "format": 10
+      }
+    }
+  ]
+}
