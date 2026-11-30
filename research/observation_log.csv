@@ -1,3 +1,13 @@
 episode_id,who,tool,subtask,start,end,goal,delegation,verification,interventions,outcome,problems,recovery,frustration,quote
 G17-E001,B,icode,lab0,2026-11-14 19:25,2026-11-14 19:30,用 ldsdt try 试跑四份需求，确认热身工作流出 fr-list,whole,run,,success,,四次 try 全部 completed，无失败（据 grade-history.jsonl）,1,我是直接把实验要求的网页链接丢给ai让它分析的，没遇到啥问题（B 自述）
 G17-E002,B,icode,lab0,2026-11-15 13:28,2026-11-15 13:32,完成 collect、grade 与提交，拿到 lab0 满分,manual,grade,,success,,grade 100/100，连续 submit 三次，13:31 打标签推送（据 submissions.jsonl）,1,
+G17-E003,B,icode,lab1,2026-11-27 16:48,2026-11-27 16:49,请 iCode 概括 Lab 1 的实现要求,explain_only,none,,success,,会话回溯：先请 iCode 读取课程页,,阅读这个实验要求，讲讲本实验主要需要实现什么。
+G17-E004,B,icode,lab1,2026-11-28 14:28,2026-11-28 14:32,请 iCode 给出设计选择建议,plan_first,none,,partial,P3,会话回溯：iCode 生成了额外的方案文档,,design choices具体怎么设计呢
+G17-E005,B,icode,lab1,2026-11-28 14:37,2026-11-28 14:38,核对方案文档是否属于课程交付,explain_only,ask_ai,reprompt=1,success,,会话回溯：要求省略额外文档并直接给出五项选择建议,,这个方案文档是作业要求中说要写的吗？
+G17-E006,B,icode,lab1,2026-11-28 14:53,2026-11-28 14:55,讨论怎样减少规约 YAML 字段遗漏,explain_only,ask_ai,reprompt=1,success,,会话回溯：追问更自然的规约表达方式,,你说结构化yaml的字段多、智能体易漏？那你觉得怎么做比较自然呢
+G17-E007,B,icode,lab1,2026-11-28 14:57,2026-11-28 15:00,请 iCode 提出更简洁且不易漏项的设计,plan_first,ask_ai,reprompt=1,success,,会话回溯：形成保留原文并由程序派生部分结构的方案,,你帮我仔细想想一个最简洁自然、但是不容易出错且效果好的方案
+G17-E008,B,icode,lab1,2026-11-28 15:06,2026-11-28 15:07,把五项选择写入 design-choices.yaml,stepwise,none,,success,,会话与仓库：B 要求先写五项设计选择供他查看，仓库保留了结果,,你先帮我写design choices我看看
+G17-E009,B,icode,lab1,2026-11-28 15:10,2026-11-28 15:46,委托 iCode 实现 Lab 1 工作流和校验,whole,run,,partial,,会话与评测历史：B 同意由 AI 实现，过程中已有试跑记录,,可以，你来实现吧
+G17-E010,B,icode,lab1,2026-11-28 15:47,2026-11-28 16:08,验证计分需求并完成首轮正式评测,stepwise,grade,,success,P15,B 侧整理稿记载修复了命令合并漏选项的问题。评测历史显示命令项得分回升且首次正式评测为 100 分,,
+G17-E011,B,icode,lab1,2026-11-28 16:43,2026-11-28 17:06,检查提交条件并重跑正式评测,stepwise,grade,,success,P15,B 侧整理稿：将 FORMAT.md 的示例改为使用当前需求 ID；第二次正式评测 100 分,,
+G17-E012,B,icode,lab1,2026-11-28 20:17,2026-11-28 20:19,打包第 2 周会话并提交 Lab 1,manual,none,,success,,仓库日志记录打包和提交；B 确认已上传会话包,,

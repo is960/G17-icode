@@ -1,1 +1,2 @@
 time,direction,content_type,summary,crosses_rule
+2026-11-28 20:21,B→A,设计,"B 先提出 Lab 1 的规约方案（D1.1–D1.5：纯 YAML、全文抽取后分组生成、按章节切片、自写校验加时间闸门、规则集中写），与 A 讨论后由 B 用 DeepSeek 完善，最终两人采用同一份写进各自的 design-choices.yaml",no
