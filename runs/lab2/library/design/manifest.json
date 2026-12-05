@@ -1,0 +1,781 @@
+{
+  "modules": [
+    {
+      "name": "store",
+      "path": "lib/store.py",
+      "responsibility": "数据文件读写、统一异常与参数解析（日期/证号书号/姓名文本/金额）"
+    },
+    {
+      "name": "readers",
+      "path": "lib/readers.py",
+      "responsibility": "读者登记、查询、停用/恢复与列表（FR-001~FR-004）"
+    },
+    {
+      "name": "catalog",
+      "path": "lib/catalog.py",
+      "responsibility": "书目登记、副本增减、查询、列表与检索（FR-005~FR-010）"
+    },
+    {
+      "name": "lending",
+      "path": "lib/lending.py",
+      "responsibility": "借书、还书、续借、借阅与逾期列表（FR-011~FR-015）"
+    },
+    {
+      "name": "holds",
+      "path": "lib/holds.py",
+      "responsibility": "预约、取消、队列列出与副本保留处理（FR-016~FR-018，R-010）"
+    },
+    {
+      "name": "fines",
+      "path": "lib/fines.py",
+      "responsibility": "罚款记录、查询与缴纳（FR-019~FR-020，R-007）"
+    },
+    {
+      "name": "import_export",
+      "path": "lib/import_export.py",
+      "responsibility": "读者/书目 CSV 导入与借阅 CSV 导出（FR-021~FR-023）"
+    },
+    {
+      "name": "stats",
+      "path": "lib/stats.py",
+      "responsibility": "全馆统计与最受欢迎书目（FR-024~FR-025）"
+    },
+    {
+      "name": "cli",
+      "path": "lib/cli.py",
+      "responsibility": "命令行解析、分派到各业务模块、统一错误出口与退出码"
+    }
+  ],
+  "interfaces": [
+    {
+      "module": "store",
+      "signature": "def load_db(path: Path) -> dict"
+    },
+    {
+      "module": "store",
+      "signature": "def save_db(db: dict, path: Path) -> None"
+    },
+    {
+      "module": "store",
+      "signature": "class AppError(Exception)"
+    },
+    {
+      "module": "store",
+      "signature": "def parse_date(s: str) -> date"
+    },
+    {
+      "module": "store",
+      "signature": "def parse_id(s: str, kind: str) -> str"
+    },
+    {
+      "module": "store",
+      "signature": "def validate_text(s: str, field: str) -> str"
+    },
+    {
+      "module": "store",
+      "signature": "def parse_amount(s: str) -> Decimal"
+    },
+    {
+      "module": "store",
+      "signature": "def fmt_money(v: Decimal) -> str"
+    },
+    {
+      "module": "readers",
+      "signature": "def add_reader(db: dict, reader_id: str, name: str, rtype: str) -> None"
+    },
+    {
+      "module": "readers",
+      "signature": "def show_reader(db: dict, reader_id: str) -> str"
+    },
+    {
+      "module": "readers",
+      "signature": "def set_status(db: dict, reader_id: str, status: str) -> None"
+    },
+    {
+      "module": "readers",
+      "signature": "def list_readers(db: dict) -> str"
+    },
+    {
+      "module": "catalog",
+      "signature": "def add_book(db: dict, book_id: str, title: str, author: str | None, copies: int) -> str"
+    },
+    {
+      "module": "catalog",
+      "signature": "def add_copies(db: dict, book_id: str, n: int) -> str"
+    },
+    {
+      "module": "catalog",
+      "signature": "def remove_copies(db: dict, book_id: str, n: int) -> str"
+    },
+    {
+      "module": "catalog",
+      "signature": "def show_book(db: dict, book_id: str) -> str"
+    },
+    {
+      "module": "catalog",
+      "signature": "def list_books(db: dict, available_only: bool = False) -> str"
+    },
+    {
+      "module": "catalog",
+      "signature": "def search_books(db: dict, keyword: str) -> str"
+    },
+    {
+      "module": "catalog",
+      "signature": "def available_copies(db: dict, book_id: str) -> int"
+    },
+    {
+      "module": "lending",
+      "signature": "def borrow(db: dict, reader_id: str, book_id: str, d: date) -> str"
+    },
+    {
+      "module": "lending",
+      "signature": "def return_book(db: dict, reader_id: str, book_id: str, d: date) -> str"
+    },
+    {
+      "module": "lending",
+      "signature": "def renew_loan(db: dict, reader_id: str, book_id: str, d: date) -> str"
+    },
+    {
+      "module": "lending",
+      "signature": "def list_loans(db: dict, reader_id: str) -> str"
+    },
+    {
+      "module": "lending",
+      "signature": "def list_overdue(db: dict, d: date) -> str"
+    },
+    {
+      "module": "lending",
+      "signature": "def all_loans(db: dict) -> list[dict]"
+    },
+    {
+      "module": "holds",
+      "signature": "def add_hold(db: dict, reader_id: str, book_id: str) -> str"
+    },
+    {
+      "module": "holds",
+      "signature": "def cancel_hold(db: dict, reader_id: str, book_id: str) -> str"
+    },
+    {
+      "module": "holds",
+      "signature": "def list_holds(db: dict, book_id: str) -> str"
+    },
+    {
+      "module": "holds",
+      "signature": "def release_copies(db: dict, book_id: str) -> str"
+    },
+    {
+      "module": "fines",
+      "signature": "def record_fine(db: dict, reader_id: str, book_id: str, returned: date, amount: Decimal) -> None"
+    },
+    {
+      "module": "fines",
+      "signature": "def list_fines(db: dict, reader_id: str) -> str"
+    },
+    {
+      "module": "fines",
+      "signature": "def pay_fine(db: dict, reader_id: str, amount: Decimal) -> str"
+    },
+    {
+      "module": "fines",
+      "signature": "def unpaid_total(db: dict, reader_id: str) -> Decimal"
+    },
+    {
+      "module": "import_export",
+      "signature": "def import_readers(db: dict, path: Path) -> None"
+    },
+    {
+      "module": "import_export",
+      "signature": "def import_books(db: dict, path: Path) -> None"
+    },
+    {
+      "module": "import_export",
+      "signature": "def export_loans(db: dict, path: Path) -> str"
+    },
+    {
+      "module": "stats",
+      "signature": "def show_stats(db: dict) -> str"
+    },
+    {
+      "module": "stats",
+      "signature": "def top_books(db: dict, limit: int) -> str"
+    },
+    {
+      "module": "stats",
+      "signature": "def total_holds(db: dict) -> int"
+    },
+    {
+      "module": "stats",
+      "signature": "def total_unpaid(db: dict) -> Decimal"
+    },
+    {
+      "module": "cli",
+      "signature": "def build_parser() -> argparse.ArgumentParser"
+    },
+    {
+      "module": "cli",
+      "signature": "def main(argv: list[str] | None = None) -> int"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "readers",
+      "to": "store"
+    },
+    {
+      "from": "catalog",
+      "to": "store"
+    },
+    {
+      "from": "lending",
+      "to": "readers"
+    },
+    {
+      "from": "lending",
+      "to": "catalog"
+    },
+    {
+      "from": "lending",
+      "to": "holds"
+    },
+    {
+      "from": "lending",
+      "to": "fines"
+    },
+    {
+      "from": "holds",
+      "to": "readers"
+    },
+    {
+      "from": "holds",
+      "to": "catalog"
+    },
+    {
+      "from": "fines",
+      "to": "readers"
+    },
+    {
+      "from": "import_export",
+      "to": "readers"
+    },
+    {
+      "from": "import_export",
+      "to": "catalog"
+    },
+    {
+      "from": "import_export",
+      "to": "lending"
+    },
+    {
+      "from": "stats",
+      "to": "readers"
+    },
+    {
+      "from": "stats",
+      "to": "catalog"
+    },
+    {
+      "from": "stats",
+      "to": "lending"
+    },
+    {
+      "from": "stats",
+      "to": "holds"
+    },
+    {
+      "from": "stats",
+      "to": "fines"
+    },
+    {
+      "from": "cli",
+      "to": "store"
+    },
+    {
+      "from": "cli",
+      "to": "readers"
+    },
+    {
+      "from": "cli",
+      "to": "catalog"
+    },
+    {
+      "from": "cli",
+      "to": "lending"
+    },
+    {
+      "from": "cli",
+      "to": "holds"
+    },
+    {
+      "from": "cli",
+      "to": "fines"
+    },
+    {
+      "from": "cli",
+      "to": "import_export"
+    },
+    {
+      "from": "cli",
+      "to": "stats"
+    }
+  ],
+  "trace": [
+    {
+      "fr": "FR-001",
+      "interfaces": [
+        "readers.add_reader"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "interfaces": [
+        "readers.show_reader"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "interfaces": [
+        "readers.set_status"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "interfaces": [
+        "readers.list_readers"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "interfaces": [
+        "catalog.add_book"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "interfaces": [
+        "catalog.add_copies"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "interfaces": [
+        "catalog.remove_copies"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "interfaces": [
+        "catalog.show_book"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "interfaces": [
+        "catalog.list_books"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "interfaces": [
+        "catalog.search_books"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "interfaces": [
+        "lending.borrow"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "interfaces": [
+        "lending.return_book"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "interfaces": [
+        "lending.renew_loan"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "interfaces": [
+        "lending.list_loans"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "interfaces": [
+        "lending.list_overdue"
+      ]
+    },
+    {
+      "fr": "FR-016",
+      "interfaces": [
+        "holds.add_hold"
+      ]
+    },
+    {
+      "fr": "FR-017",
+      "interfaces": [
+        "holds.cancel_hold"
+      ]
+    },
+    {
+      "fr": "FR-018",
+      "interfaces": [
+        "holds.list_holds"
+      ]
+    },
+    {
+      "fr": "FR-019",
+      "interfaces": [
+        "fines.list_fines"
+      ]
+    },
+    {
+      "fr": "FR-020",
+      "interfaces": [
+        "fines.pay_fine"
+      ]
+    },
+    {
+      "fr": "FR-021",
+      "interfaces": [
+        "import_export.import_readers"
+      ]
+    },
+    {
+      "fr": "FR-022",
+      "interfaces": [
+        "import_export.import_books"
+      ]
+    },
+    {
+      "fr": "FR-023",
+      "interfaces": [
+        "import_export.export_loans"
+      ]
+    },
+    {
+      "fr": "FR-024",
+      "interfaces": [
+        "stats.show_stats"
+      ]
+    },
+    {
+      "fr": "FR-025",
+      "interfaces": [
+        "stats.top_books"
+      ]
+    },
+    {
+      "command": "reader add",
+      "interfaces": [
+        "readers.add_reader"
+      ]
+    },
+    {
+      "command": "reader show",
+      "interfaces": [
+        "readers.show_reader"
+      ]
+    },
+    {
+      "command": "reader suspend",
+      "interfaces": [
+        "readers.set_status"
+      ]
+    },
+    {
+      "command": "reader activate",
+      "interfaces": [
+        "readers.set_status"
+      ]
+    },
+    {
+      "command": "reader list",
+      "interfaces": [
+        "readers.list_readers"
+      ]
+    },
+    {
+      "command": "book add",
+      "interfaces": [
+        "catalog.add_book"
+      ]
+    },
+    {
+      "command": "book add-copies",
+      "interfaces": [
+        "catalog.add_copies"
+      ]
+    },
+    {
+      "command": "book remove-copies",
+      "interfaces": [
+        "catalog.remove_copies"
+      ]
+    },
+    {
+      "command": "book show",
+      "interfaces": [
+        "catalog.show_book"
+      ]
+    },
+    {
+      "command": "book list",
+      "interfaces": [
+        "catalog.list_books"
+      ]
+    },
+    {
+      "command": "book search",
+      "interfaces": [
+        "catalog.search_books"
+      ]
+    },
+    {
+      "command": "borrow",
+      "interfaces": [
+        "lending.borrow"
+      ]
+    },
+    {
+      "command": "return",
+      "interfaces": [
+        "lending.return_book"
+      ]
+    },
+    {
+      "command": "renew",
+      "interfaces": [
+        "lending.renew_loan"
+      ]
+    },
+    {
+      "command": "loans",
+      "interfaces": [
+        "lending.list_loans"
+      ]
+    },
+    {
+      "command": "overdue",
+      "interfaces": [
+        "lending.list_overdue"
+      ]
+    },
+    {
+      "command": "hold",
+      "interfaces": [
+        "holds.add_hold"
+      ]
+    },
+    {
+      "command": "unhold",
+      "interfaces": [
+        "holds.cancel_hold"
+      ]
+    },
+    {
+      "command": "holds",
+      "interfaces": [
+        "holds.list_holds"
+      ]
+    },
+    {
+      "command": "fines",
+      "interfaces": [
+        "fines.list_fines"
+      ]
+    },
+    {
+      "command": "pay",
+      "interfaces": [
+        "fines.pay_fine"
+      ]
+    },
+    {
+      "command": "import readers",
+      "interfaces": [
+        "import_export.import_readers"
+      ]
+    },
+    {
+      "command": "import books",
+      "interfaces": [
+        "import_export.import_books"
+      ]
+    },
+    {
+      "command": "export loans",
+      "interfaces": [
+        "import_export.export_loans"
+      ]
+    },
+    {
+      "command": "stats",
+      "interfaces": [
+        "stats.show_stats"
+      ]
+    },
+    {
+      "command": "top",
+      "interfaces": [
+        "stats.top_books"
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "id": "T1",
+      "module": "store",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-015",
+        "FR-020"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "module": "readers",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "module": "catalog",
+      "frs": [
+        "FR-005",
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T4",
+      "module": "fines",
+      "frs": [
+        "FR-019",
+        "FR-020"
+      ],
+      "depends_on": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "id": "T5",
+      "module": "holds",
+      "frs": [
+        "FR-016",
+        "FR-017",
+        "FR-018"
+      ],
+      "depends_on": [
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "id": "T6",
+      "module": "lending",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ]
+    },
+    {
+      "id": "T7",
+      "module": "import_export",
+      "frs": [
+        "FR-021",
+        "FR-022",
+        "FR-023"
+      ],
+      "depends_on": [
+        "T2",
+        "T3",
+        "T6"
+      ]
+    },
+    {
+      "id": "T8",
+      "module": "stats",
+      "frs": [
+        "FR-024",
+        "FR-025"
+      ],
+      "depends_on": [
+        "T2",
+        "T3",
+        "T5",
+        "T6"
+      ]
+    },
+    {
+      "id": "T9",
+      "module": "cli",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010",
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015",
+        "FR-016",
+        "FR-017",
+        "FR-018",
+        "FR-019",
+        "FR-020",
+        "FR-021",
+        "FR-022",
+        "FR-023",
+        "FR-024",
+        "FR-025"
+      ],
+      "depends_on": [
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8"
+      ]
+    }
+  ]
+}

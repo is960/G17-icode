@@ -1,0 +1,354 @@
+{
+  "requirement_id": "library",
+  "items": [
+    {
+      "fr": "FR-001",
+      "spec_ids": [
+        "S-001"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "spec_ids": [
+        "S-002"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "spec_ids": [
+        "S-003"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "spec_ids": [
+        "S-004"
+      ],
+      "files": [
+        "spec/fr/readers.yml"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "spec_ids": [
+        "S-005"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "spec_ids": [
+        "S-006"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "spec_ids": [
+        "S-007"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "spec_ids": [
+        "S-008"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "spec_ids": [
+        "S-009"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "spec_ids": [
+        "S-010"
+      ],
+      "files": [
+        "spec/fr/catalog.yml"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "spec_ids": [
+        "S-011"
+      ],
+      "files": [
+        "spec/fr/lending.yml"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "spec_ids": [
+        "S-012"
+      ],
+      "files": [
+        "spec/fr/lending.yml"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "spec_ids": [
+        "S-013"
+      ],
+      "files": [
+        "spec/fr/lending.yml"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "spec_ids": [
+        "S-014"
+      ],
+      "files": [
+        "spec/fr/lending.yml"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "spec_ids": [
+        "S-015"
+      ],
+      "files": [
+        "spec/fr/lending.yml"
+      ]
+    },
+    {
+      "fr": "FR-016",
+      "spec_ids": [
+        "S-016"
+      ],
+      "files": [
+        "spec/fr/holds.yml"
+      ]
+    },
+    {
+      "fr": "FR-017",
+      "spec_ids": [
+        "S-017"
+      ],
+      "files": [
+        "spec/fr/holds.yml"
+      ]
+    },
+    {
+      "fr": "FR-018",
+      "spec_ids": [
+        "S-018"
+      ],
+      "files": [
+        "spec/fr/holds.yml"
+      ]
+    },
+    {
+      "fr": "FR-019",
+      "spec_ids": [
+        "S-019"
+      ],
+      "files": [
+        "spec/fr/fines.yml"
+      ]
+    },
+    {
+      "fr": "FR-020",
+      "spec_ids": [
+        "S-020"
+      ],
+      "files": [
+        "spec/fr/fines.yml"
+      ]
+    },
+    {
+      "fr": "FR-021",
+      "spec_ids": [
+        "S-021"
+      ],
+      "files": [
+        "spec/fr/import-export.yml"
+      ]
+    },
+    {
+      "fr": "FR-022",
+      "spec_ids": [
+        "S-022"
+      ],
+      "files": [
+        "spec/fr/import-export.yml"
+      ]
+    },
+    {
+      "fr": "FR-023",
+      "spec_ids": [
+        "S-023"
+      ],
+      "files": [
+        "spec/fr/import-export.yml"
+      ]
+    },
+    {
+      "fr": "FR-024",
+      "spec_ids": [
+        "S-024"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-025",
+      "spec_ids": [
+        "S-025"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-1",
+      "text": "已缴纳的罚款记录仍保留在 fines 列表中显示，只有 Total unpaid 随缴费减少（文档未明确缴费后记录是否移除）。",
+      "related": [
+        "FR-019",
+        "FR-020"
+      ]
+    },
+    {
+      "id": "ASM-2",
+      "text": "book search 时作者为省略（显示为 -）的书不参与作者匹配，即不会命中任何关键词。",
+      "related": [
+        "FR-010"
+      ]
+    },
+    {
+      "id": "ASM-3",
+      "text": "CSV 导入时除姓名/书名/作者按 R-003 去首尾空白外，id、type、copies 等字段也假定先去掉首尾空白再校验（文档未逐字段说明）。",
+      "related": [
+        "FR-021",
+        "FR-022"
+      ]
+    },
+    {
+      "id": "ASM-4",
+      "text": ".library/ 目录内数据文件的具体格式（文件名、结构）文档未规定，假定由实现自行选择，只要求目录或文件不存在时视为没有任何数据。"
+    },
+    {
+      "id": "ASM-5",
+      "text": "还书日期等于借出日期（当天借当天还）视为合法且不算逾期，逾期仅当还书日期晚于应还日期（由 R-008 的“晚于”推定，文档未直接说明）。",
+      "related": [
+        "FR-012"
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "id": "readers",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "catalog",
+      "frs": [
+        "FR-005",
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "lending",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog"
+      ]
+    },
+    {
+      "id": "holds",
+      "frs": [
+        "FR-016",
+        "FR-017",
+        "FR-018"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog"
+      ]
+    },
+    {
+      "id": "fines",
+      "frs": [
+        "FR-019",
+        "FR-020"
+      ],
+      "depends_on": [
+        "readers",
+        "lending"
+      ]
+    },
+    {
+      "id": "import-export",
+      "frs": [
+        "FR-021",
+        "FR-022",
+        "FR-023"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog",
+        "lending"
+      ]
+    },
+    {
+      "id": "stats",
+      "frs": [
+        "FR-024",
+        "FR-025"
+      ],
+      "depends_on": [
+        "readers",
+        "catalog",
+        "lending",
+        "holds",
+        "fines"
+      ]
+    }
+  ]
+}

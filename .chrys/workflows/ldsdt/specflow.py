@@ -211,6 +211,7 @@ PLAN_INSTRUCTIONS = """你在做需求分析的第一步：抽出全局规则与
 4. assumptions：需求没有写清楚、需要假定做法的地方，最多 5 条；没有就写空数组。
 
 抄写错误的硬性要求：
+- 只收针对某个输入的具体报错；只说明输出格式、不指向具体输入的写法（如「错误信息一律写成 error: <说明>」）不算一条错误，rules 的 errors 与第 2 步的 errors 都不要收；
 - message 必须是文档里的原句，连开头的 `error: ` 和冒号后的空格一起抄；
 - 会随输入变化的部分在文档里已经写成 <...>，保持原样，不要换成具体值，也不要自己发明占位符；
 - exit 必须是数字，不能写成「退出码 4」这样的字符串。
@@ -433,7 +434,7 @@ def group_brief(value: WorkflowValue) -> WorkflowValue:
     state = dict(value.data or {})
     groups: list[list[int]] = list(state.get("groups") or [])
     index = int(state.get("gi") or 0)
-    if index >= len(groups) or _elapsed(state) > GATE_SECONDS:
+    if index >= len(groups) or _elapsed(state) > float(state.get("gate_seconds") or GATE_SECONDS):
         state["skip"] = True
         state["done"] = True
         return WorkflowValue(text="", data=state)

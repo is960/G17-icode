@@ -1,0 +1,113 @@
+{
+  "lab": 2,
+  "time": "2026-12-05T21:15:55+08:00",
+  "no_run": false,
+  "platform": "Linux-x86_64",
+  "kit_version": "0.3.8",
+  "kit_hash": "ba9da105c571fba1",
+  "git": {
+    "commit": "45c69691e0ab0376da337b05b6a97d0b2705267c",
+    "dirty": true
+  },
+  "doctor_ok": true,
+  "design_choices_problems": [],
+  "gate_passed": true,
+  "total": 100.0,
+  "breakdown": {
+    "design_choices": 10,
+    "prior_modules": 20.0,
+    "manifest_schema": 10.0,
+    "trace": 20.0,
+    "structure": 20.0,
+    "signatures": 20.0
+  },
+  "pending": [],
+  "tasks": [
+    {
+      "task_id": "library",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        },
+        "A2": {
+          "schema_ok": true,
+          "trace": 1.0,
+          "structure": 1.0,
+          "signatures": 1.0,
+          "problems": []
+        }
+      },
+      "points": {
+        "prior_modules": 20.0,
+        "manifest_schema": 10,
+        "trace": 20.0,
+        "structure": 20.0,
+        "signatures": 20.0
+      }
+    },
+    {
+      "task_id": "timesheet",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        },
+        "A2": {
+          "schema_ok": true,
+          "trace": 1.0,
+          "structure": 1.0,
+          "signatures": 1.0,
+          "problems": []
+        }
+      },
+      "points": {
+        "prior_modules": 20.0,
+        "manifest_schema": 10,
+        "trace": 20.0,
+        "structure": 20.0,
+        "signatures": 20.0
+      }
+    }
+  ]
+}

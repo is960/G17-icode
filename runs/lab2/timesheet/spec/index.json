@@ -1,0 +1,213 @@
+{
+  "requirement_id": "timesheet",
+  "items": [
+    {
+      "fr": "FR-001",
+      "spec_ids": [
+        "S-001"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "spec_ids": [
+        "S-002"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "spec_ids": [
+        "S-003"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "spec_ids": [
+        "S-004"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "spec_ids": [
+        "S-005"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "spec_ids": [
+        "S-006"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "spec_ids": [
+        "S-007"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "spec_ids": [
+        "S-008"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "spec_ids": [
+        "S-009"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "spec_ids": [
+        "S-010"
+      ],
+      "files": [
+        "spec/fr/entries.yml"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "spec_ids": [
+        "S-011"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "spec_ids": [
+        "S-012"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "spec_ids": [
+        "S-013"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "spec_ids": [
+        "S-014"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "spec_ids": [
+        "S-015"
+      ],
+      "files": [
+        "spec/fr/stats.yml"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-1",
+      "text": "备注 note 只在记录时保存，文档中没有任何输出会显示它，故假定它仅被存储、不参与展示与统计。",
+      "related": [
+        "FR-006",
+        "FR-009"
+      ]
+    },
+    {
+      "id": "ASM-2",
+      "text": "import 的 CSV 字段假定不做首尾空白修剪，空白会直接进入格式校验（与 R-003 的姓名修剪规则不同）。",
+      "related": [
+        "FR-009"
+      ]
+    },
+    {
+      "id": "ASM-3",
+      "text": "import 文件只有表头、没有数据行时，假定退出码 0 并输出 Imported 0 entries, skipped 0。",
+      "related": [
+        "FR-009"
+      ]
+    },
+    {
+      "id": "ASM-4",
+      "text": "week、pay、entries 等命令引用不存在的员工时，假定按 R-009 报告 error: employee <工号> not found（退出码 3），验收场景仅验证了退出码与 stderr。",
+      "related": [
+        "FR-008",
+        "FR-011",
+        "FR-013"
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "id": "employees-projects",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "entries",
+      "frs": [
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": [
+        "employees-projects"
+      ]
+    },
+    {
+      "id": "stats",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "employees-projects",
+        "entries"
+      ]
+    }
+  ]
+}

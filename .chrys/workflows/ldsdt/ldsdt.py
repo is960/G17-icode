@@ -3,7 +3,7 @@
 # [tool.chrys]
 # python = "../../../.venv"
 # ///
-"""LDSDT 学生系统入口：需求文档 → 各模块产物。当前实现 Lab 0 与 Lab 1。
+"""LDSDT 学生系统入口：需求文档 → 各模块产物。当前实现 Lab 0、Lab 1 与 Lab 2。
 
 评测工具这样启动本工作流：
     icode-zju workflow run ldsdt --trust --json --timeout <秒> \
@@ -12,7 +12,7 @@
 固定契约（不要改）：
   - 工作流 ID 为 ldsdt（即本文件夹名），模块顶层必须有 `workflow = wf.build()`；
   - 起点节点接收上面的 JSON 文本；
-  - 各 Lab 要求的产物写在 run_dir 下（Lab 0 是 warmup/fr-list.json，Lab 1 是 spec/）；
+  - 各 Lab 要求的产物写在 run_dir 下（Lab 0 是 warmup/fr-list.json，Lab 1 是 spec/，Lab 2 是 design/）；
   - 不得导入或调用课程工具包 ldsdt_kit（包括运行 `ldsdt` 命令），评测运行时导入会直接失败。
 
 Lab 0 的链路：
@@ -22,6 +22,11 @@ Lab 1 的链路：
     prepare ─► loop(spec-plan-brief ─► spec-planner ─► spec-plan-check)   规则表与切片
             ─► loop(spec-group-brief ─► spec-writer ─► spec-group-check)  逐组整理 FR
             ─► spec-finalize                                              派生索引与接口目录
+
+Lab 2 在 Lab 1 之后接上设计模块：
+    … ─► spec-finalize ─► loop(design-arch-brief ─► design-architect ─► design-arch-check
+                              ─► design-plan-brief ─► design-planner ─► design-plan-check)
+                       ─► design-done
 
 智能体只回复 JSON；校验、编号、参数派生、写盘全部在 Python 节点里完成。
 """
@@ -42,6 +47,7 @@ from specflow import (
     spec_finalize,
     split_head,
 )
+from designflow import arch_brief, arch_check, plan_brief as design_plan_brief, plan_check as design_plan_check
 
 wf = WorkflowBuilder("LDSDT system", description="需求文档 → 各模块产物")
 
@@ -79,10 +85,12 @@ def prepare(value: WorkflowValue) -> WorkflowValue:
         "attempt": 0,
         "best_score": -1.0,
     }
-    if lab == 1:
+    if lab >= 1:
         state.update(lab1_prepare(requirement))
         state["expected"] = state["frs"]
-    else:
+        # Lab 2 起单次运行的上限从 15 分钟放宽到 25 分钟，分组任务可以多跑一会儿
+        state["gate_seconds"] = 720 if lab >= 2 else 660
+    if lab == 0:
         (run_dir / "warmup").mkdir(parents=True, exist_ok=True)
     return WorkflowValue(text=requirement, data=state)
 
@@ -227,21 +235,47 @@ def build_spec_groups(scope):
     return brief, check
 
 
+def build_design(scope):
+    """循环体：模块与接口 → 追溯与计划；不合格就带着问题重做需要重做的那一步。"""
+    arch = scope.python("design-arch-brief", arch_brief, timeout=60)
+    architect = scope.agent("design-architect", profile="ldsdt-design-architect", timeout=420,
+                            retry=Retry(max_attempts=2, backoff=3))
+    arch_check_node = scope.python("design-arch-check", arch_check, timeout=120)
+    scope.edge(arch, architect, when=lambda v: not (v.data or {}).get("arch_skip"))
+    scope.join([arch, architect], arch_check_node, combine=combine_reply)
+
+    plan = scope.python("design-plan-brief", design_plan_brief, timeout=60)
+    planner = scope.agent("design-planner", profile="ldsdt-design-planner", timeout=420,
+                          retry=Retry(max_attempts=2, backoff=3))
+    plan_check_node = scope.python("design-plan-check", design_plan_check, timeout=120)
+    scope.edge(arch_check_node, plan)
+    scope.edge(plan, planner, when=lambda v: not (v.data or {}).get("plan_skip"))
+    scope.join([plan, planner], plan_check_node, combine=combine_reply)
+    return arch, plan_check_node
+
+
 prepare_node = wf.python("prepare", prepare)
 warmup_loop = wf.loop("warmup-loop", body=build_warmup,
                       until=lambda v: bool((v.data or {}).get("ok")), max_iterations=2)
 finish_node = wf.python("finish", finish)
+spec_done_node = wf.python("spec-done", finish)
+design_done_node = wf.python("design-done", finish)
 
 plan_loop = wf.loop("spec-plan-loop", body=build_spec_plan,
                     until=lambda v: bool((v.data or {}).get("ok")), max_iterations=3)
 group_loop = wf.loop("spec-group-loop", body=build_spec_groups,
                      until=lambda v: bool((v.data or {}).get("done")), max_iterations=24)
 finalize_node = wf.python("spec-finalize", spec_finalize, timeout=180)
+design_loop = wf.loop("design-loop", body=build_design,
+                      until=lambda v: bool((v.data or {}).get("design_done")), max_iterations=2)
 
 wf.start(prepare_node)
-wf.switch(prepare_node, [(lambda v: (v.data or {}).get("lab") == 1, plan_loop)], default=warmup_loop)
+wf.switch(prepare_node, [(lambda v: (v.data or {}).get("lab") >= 1, plan_loop)], default=warmup_loop)
 wf.chain(plan_loop, group_loop, finalize_node)
+wf.switch(finalize_node, [(lambda v: (v.data or {}).get("lab") == 2, design_loop)], default=spec_done_node)
 wf.chain(warmup_loop, finish_node)
+wf.chain(design_loop, design_done_node)
 wf.output(finish_node)
-wf.output(finalize_node)
+wf.output(spec_done_node)
+wf.output(design_done_node)
 workflow = wf.build()

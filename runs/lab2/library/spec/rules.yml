@@ -1,0 +1,48 @@
+requirement: library
+rules:
+- id: R-001
+  text: 日期一律写作 YYYY-MM-DD，且必须是真实存在的日期。
+  errors:
+  - message: 'error: invalid date <原值>'
+    exit: 2
+- id: R-002
+  text: 读者证号和书号都是 1 个大写英文字母加 3 位数字（如 S001、B101）。
+  errors:
+  - message: 'error: invalid id <原值>'
+    exit: 2
+- id: R-003
+  text: 姓名、书名、作者先去掉首尾空白，去掉后为空或超过 40 个字符时报错；作者可以省略，省略时显示为 -。
+  errors:
+  - message: 'error: empty <字段>'
+    exit: 2
+  - message: 'error: <字段> too long'
+    exit: 2
+- id: R-004
+  text: 输入的金额必须是正数、最多两位小数；所有金额输出保留两位小数，计算用十进制精确运算，舍入时四舍五入到分。
+  errors:
+  - message: 'error: invalid amount <原值>'
+    exit: 2
+- id: R-005
+  text: '错误信息一律输出到 stderr（格式 error: <说明>），stdout 不输出内容；退出码 2 为参数错误，3 为读者、书或文件不存在，4 为违反业务规则。'
+  errors: []
+- id: R-006
+  text: 一条命令同时有多个错误时只报告第一个：先按参数出现顺序检查参数格式，再检查读者、书是否存在，最后按各 FR 列出的顺序检查业务规则。
+  errors: []
+- id: R-007
+  text: student 同时在借上限 3 本、借期 14 天、逾期每天罚款 0.50；staff 上限 10 本、借期 28 天、每天 0.20；每一次借阅的罚款最多 20.00。
+  errors: []
+- id: R-008
+  text: 应还日期为借出日期 D 加上借期天数；当日期 D 晚于应还日期时该借阅已逾期，逾期天数为二者相差的天数。
+  errors: []
+- id: R-009
+  text: 一种书的可借副本数 = 副本总数 − 借出中的副本数 − 已为预约读者保留的副本数。
+  errors: []
+- id: R-010
+  text: 每当有副本空出且该书有等待中的预约，立即保留给排在最前的等待中读者，预约变为已保留并输出 Held for <证号>（每保留一个副本输出一行）；只有没有等待中的预约时副本才计入可借。
+  errors: []
+- id: R-011
+  text: 列表输出各列之间用两个空格分隔，列表为空时输出对应 FR 规定的提示语；数量为 1 用英文单数（1 copy、1 day），否则用复数。
+  errors: []
+- id: R-012
+  text: 命令行中的整数参数按十进制解析，允许前导零（--copies 03 等同于 --copies 3）。
+  errors: []

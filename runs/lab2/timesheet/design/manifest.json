@@ -1,0 +1,497 @@
+{
+  "modules": [
+    {
+      "name": "store",
+      "path": "lib/store.py",
+      "responsibility": "data.json 的读写与空库初始化，文件缺失时抛 NotFoundError"
+    },
+    {
+      "name": "errors",
+      "path": "lib/errors.py",
+      "responsibility": "统一异常层次：TsError 及按退出码 2/3/4 划分的三个子类"
+    },
+    {
+      "name": "format",
+      "path": "lib/format.py",
+      "responsibility": "R-001~R-003、R-005~R-007 的解析、取整与格式化：日期、时刻、工号/项目代码、时薪、时长、金额"
+    },
+    {
+      "name": "employee_project",
+      "path": "lib/employee_project.py",
+      "responsibility": "员工与项目功能切片（FR-001~FR-005）的登记、关闭与列表"
+    },
+    {
+      "name": "entries",
+      "path": "lib/entries.py",
+      "responsibility": "工时记录功能切片（FR-006~FR-010）：记录、删除、按范围列出、CSV 导入导出"
+    },
+    {
+      "name": "stats",
+      "path": "lib/stats.py",
+      "responsibility": "统计功能切片（FR-011~FR-015）：周报表、加班拆分、工资、项目报告、工时汇总"
+    },
+    {
+      "name": "cli",
+      "path": "ts.py",
+      "responsibility": "命令行入口：参数解析、分发到业务模块、捕获 TsError 并映射退出码"
+    }
+  ],
+  "interfaces": [
+    {
+      "module": "store",
+      "signature": "def load(path: Path) -> dict"
+    },
+    {
+      "module": "store",
+      "signature": "def save(path: Path, db: dict) -> None"
+    },
+    {
+      "module": "store",
+      "signature": "def new_db() -> dict"
+    },
+    {
+      "module": "errors",
+      "signature": "class TsError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "class FormatError(TsError)"
+    },
+    {
+      "module": "errors",
+      "signature": "class NotFoundError(TsError)"
+    },
+    {
+      "module": "errors",
+      "signature": "class RuleError(TsError)"
+    },
+    {
+      "module": "format",
+      "signature": "def parse_date(text: str) -> date"
+    },
+    {
+      "module": "format",
+      "signature": "def parse_time(text: str) -> tuple[int, int]"
+    },
+    {
+      "module": "format",
+      "signature": "def parse_rate(text: str) -> Decimal"
+    },
+    {
+      "module": "format",
+      "signature": "def valid_employee_id(text: str) -> bool"
+    },
+    {
+      "module": "format",
+      "signature": "def valid_project_code(text: str) -> bool"
+    },
+    {
+      "module": "format",
+      "signature": "def round15(minutes: int) -> int"
+    },
+    {
+      "module": "format",
+      "signature": "def format_duration(minutes: int) -> str"
+    },
+    {
+      "module": "format",
+      "signature": "def format_money(amount: Decimal) -> str"
+    },
+    {
+      "module": "employee_project",
+      "signature": "def add_employee(db: dict, emp_id: str, name: str, rate: Decimal) -> None"
+    },
+    {
+      "module": "employee_project",
+      "signature": "def list_employees(db: dict) -> list[str]"
+    },
+    {
+      "module": "employee_project",
+      "signature": "def add_project(db: dict, code: str, name: str, budget: int | None) -> None"
+    },
+    {
+      "module": "employee_project",
+      "signature": "def close_project(db: dict, code: str) -> None"
+    },
+    {
+      "module": "employee_project",
+      "signature": "def list_projects(db: dict) -> list[str]"
+    },
+    {
+      "module": "entries",
+      "signature": "def add_entry(db: dict, emp_id: str, code: str, d: date, start: tuple[int, int], end: tuple[int, int], note: str) -> int"
+    },
+    {
+      "module": "entries",
+      "signature": "def delete_entry(db: dict, entry_id: int) -> None"
+    },
+    {
+      "module": "entries",
+      "signature": "def list_entries(db: dict, emp_id: str, from_date: date | None, to_date: date | None) -> list[str]"
+    },
+    {
+      "module": "entries",
+      "signature": "def import_csv(db: dict, path: Path) -> tuple[int, int]"
+    },
+    {
+      "module": "entries",
+      "signature": "def export_csv(db: dict, path: Path, from_date: date | None, to_date: date | None) -> int"
+    },
+    {
+      "module": "stats",
+      "signature": "def week_report(db: dict, emp_id: str, d: date) -> list[str]"
+    },
+    {
+      "module": "stats",
+      "signature": "def split_overtime(per_day: dict[date, int]) -> tuple[int, int]"
+    },
+    {
+      "module": "stats",
+      "signature": "def pay_report(db: dict, emp_id: str, d: date) -> list[str]"
+    },
+    {
+      "module": "stats",
+      "signature": "def project_report(db: dict, code: str) -> list[str]"
+    },
+    {
+      "module": "stats",
+      "signature": "def summary_report(db: dict, from_date: date | None, to_date: date | None) -> list[str]"
+    },
+    {
+      "module": "cli",
+      "signature": "def build_parser() -> argparse.ArgumentParser"
+    },
+    {
+      "module": "cli",
+      "signature": "def main(argv: list[str] | None = None) -> int"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "store",
+      "to": "errors"
+    },
+    {
+      "from": "format",
+      "to": "errors"
+    },
+    {
+      "from": "employee_project",
+      "to": "format"
+    },
+    {
+      "from": "employee_project",
+      "to": "errors"
+    },
+    {
+      "from": "entries",
+      "to": "employee_project"
+    },
+    {
+      "from": "entries",
+      "to": "format"
+    },
+    {
+      "from": "entries",
+      "to": "errors"
+    },
+    {
+      "from": "stats",
+      "to": "employee_project"
+    },
+    {
+      "from": "stats",
+      "to": "entries"
+    },
+    {
+      "from": "stats",
+      "to": "format"
+    },
+    {
+      "from": "stats",
+      "to": "errors"
+    },
+    {
+      "from": "cli",
+      "to": "store"
+    },
+    {
+      "from": "cli",
+      "to": "format"
+    },
+    {
+      "from": "cli",
+      "to": "errors"
+    },
+    {
+      "from": "cli",
+      "to": "employee_project"
+    },
+    {
+      "from": "cli",
+      "to": "entries"
+    },
+    {
+      "from": "cli",
+      "to": "stats"
+    }
+  ],
+  "trace": [
+    {
+      "fr": "FR-001",
+      "interfaces": [
+        "employee_project.add_employee"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "interfaces": [
+        "employee_project.list_employees"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "interfaces": [
+        "employee_project.add_project"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "interfaces": [
+        "employee_project.close_project"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "interfaces": [
+        "employee_project.list_projects"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "interfaces": [
+        "entries.add_entry"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "interfaces": [
+        "entries.delete_entry"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "interfaces": [
+        "entries.list_entries"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "interfaces": [
+        "entries.import_csv"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "interfaces": [
+        "entries.export_csv"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "interfaces": [
+        "stats.week_report"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "interfaces": [
+        "stats.split_overtime"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "interfaces": [
+        "stats.pay_report"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "interfaces": [
+        "stats.project_report"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "interfaces": [
+        "stats.summary_report"
+      ]
+    },
+    {
+      "command": "employee add",
+      "interfaces": [
+        "employee_project.add_employee"
+      ]
+    },
+    {
+      "command": "employee list",
+      "interfaces": [
+        "employee_project.list_employees"
+      ]
+    },
+    {
+      "command": "project add",
+      "interfaces": [
+        "employee_project.add_project"
+      ]
+    },
+    {
+      "command": "project close",
+      "interfaces": [
+        "employee_project.close_project"
+      ]
+    },
+    {
+      "command": "project list",
+      "interfaces": [
+        "employee_project.list_projects"
+      ]
+    },
+    {
+      "command": "log",
+      "interfaces": [
+        "entries.add_entry"
+      ]
+    },
+    {
+      "command": "delete",
+      "interfaces": [
+        "entries.delete_entry"
+      ]
+    },
+    {
+      "command": "entries",
+      "interfaces": [
+        "entries.list_entries"
+      ]
+    },
+    {
+      "command": "import",
+      "interfaces": [
+        "entries.import_csv"
+      ]
+    },
+    {
+      "command": "export",
+      "interfaces": [
+        "entries.export_csv"
+      ]
+    },
+    {
+      "command": "week",
+      "interfaces": [
+        "stats.week_report"
+      ]
+    },
+    {
+      "command": "pay",
+      "interfaces": [
+        "stats.pay_report"
+      ]
+    },
+    {
+      "command": "project report",
+      "interfaces": [
+        "stats.project_report"
+      ]
+    },
+    {
+      "command": "summary",
+      "interfaces": [
+        "stats.summary_report"
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "id": "T1",
+      "module": "errors",
+      "frs": [],
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "module": "store",
+      "frs": [],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "module": "format",
+      "frs": [],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T4",
+      "module": "employee_project",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005"
+      ],
+      "depends_on": [
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "id": "T5",
+      "module": "entries",
+      "frs": [
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": [
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "id": "T6",
+      "module": "stats",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "T3",
+        "T5"
+      ]
+    },
+    {
+      "id": "T7",
+      "module": "cli",
+      "frs": [],
+      "depends_on": [
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ]
+    }
+  ]
+}
