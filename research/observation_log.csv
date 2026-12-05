@@ -11,3 +11,10 @@ G17-E009,B,icode,lab1,2026-11-28 15:10,2026-11-28 15:46,委托 iCode 实现 Lab 
 G17-E010,B,icode,lab1,2026-11-28 15:47,2026-11-28 16:08,验证计分需求并完成首轮正式评测,stepwise,grade,,success,P15,B 侧整理稿记载修复了命令合并漏选项的问题。评测历史显示命令项得分回升且首次正式评测为 100 分,,
 G17-E011,B,icode,lab1,2026-11-28 16:43,2026-11-28 17:06,检查提交条件并重跑正式评测,stepwise,grade,,success,P15,B 侧整理稿：将 FORMAT.md 的示例改为使用当前需求 ID；第二次正式评测 100 分,,
 G17-E012,B,icode,lab1,2026-11-28 20:17,2026-11-28 20:19,打包第 2 周会话并提交 Lab 1,manual,none,,success,,仓库日志记录打包和提交；B 确认已上传会话包,,
+G17-E013,B,icode,lab2,,,明确 Lab 2 要求和 A、B 需要对齐的范围,explain_only,ask_ai,reprompt=1,success,P1,会话回溯：B 追问后，iCode 收回了对齐设计智能体 JSON 契约的建议,,好像要求AB的design-choices.yaml一致，但是并没有要求AB的接口什么的都一样？
+G17-E014,B,icode,lab2,,,按已确定的六项选择实现并测试设计模块,whole,run,,success,,会话与仓库：B 委托 iCode 实现，工作流在需求分析后接设计链路，由两个串行智能体生成清单和说明,,目前这个design-choices.yaml已经和A一致了。你来开始动手做吧，把代码写完然后做测试
+G17-E015,B,icode,lab2,,2026-12-05 18:05,用 todo-cli 试跑 Lab 2,whole,run,,success,,评测历史：试跑完成，清单格式、追溯、结构及签名均满分,,
+G17-E016,B,icode,lab2,,2026-12-05 18:53,定位 library 首次单题评测的追溯失分,whole,grade,,success,P14,iCode 回报有一次模型调用耗时约 5 分钟，需求分析阶段跳过一组切片。Lab 2 的需求分析闸门由 660 秒放宽至 720 秒，单题得分由 91.39 升至 100,,
+G17-E017,B,icode,lab2,,2026-12-05 19:37,跑首轮完整评测并定位剩余扣分,whole,grade,,partial,P12,评测历史为 99.95 分。iCode 将扣分定位到前序模块把 R-005 的格式示例当作实际错误，并补充提示词约束,,
+G17-E018,B,icode,lab2,2026-12-05 21:07,2026-12-05 21:15,用两份计分需求验证最终产物,whole,grade,,success,,运行日志：library 用时 321.1 秒，timesheet 用时 183.3 秒，最终完整评测 100 分,,
+G17-E019,B,icode,lab2,2026-12-05 21:25,2026-12-05 21:26,打包第 3 周会话并提交 Lab 2,manual,none,,success,,仓库日志记录打包 26 个 iCode 会话，其中 3 个为聊天会话，并记录 Lab 2 提交,,
