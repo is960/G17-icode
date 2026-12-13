@@ -1,3 +1,6 @@
 time,direction,content_type,summary,crosses_rule
 2026-11-28 20:21,B→A,设计,"B 先提出 Lab 1 的规约方案（D1.1–D1.5：纯 YAML、全文抽取后分组生成、按章节切片、自写校验加时间闸门、规则集中写），与 A 讨论后由 B 用 DeepSeek 完善，最终两人采用同一份写进各自的 design-choices.yaml",no
 ,A→B,设计,"据 B 在 iCode 会话中的自述，A 已确定 D2.1–D2.6，B 将同一套设计选择写入自己的 design-choices.yaml。",no
+2026-12-12 16:57,B→A,设计,"B 发送 Lab 3 的 design-choices (2).yaml，提出按依赖顺序分批并发填充、入口优先生成、每批结束后执行场景自检的方案。",no
+2026-12-12 17:11,A→B,设计,"A 回传调整后的设计选择，允许入口模块采用 parser 与 cli 分离或单一 cli 的组织方式，并调整规约上下文的读取描述，使设计选择能够适用于双方的独立实现。",no
+2026-12-13 13:56,B→A,设计,"B 发送最终版 design-choices (3).yaml 和 Lab 3 系统设计笔记，说明两轨并行执行、上下文组织、全量自检、时间预算及重试策略的取舍，并将设计选择调整为概念层面的统一表述。",no
