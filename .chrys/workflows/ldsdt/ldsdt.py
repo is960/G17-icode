@@ -3,7 +3,7 @@
 # [tool.chrys]
 # python = "../../../.venv"
 # ///
-"""LDSDT 学生系统入口：需求文档 → 各模块产物。当前实现 Lab 0、Lab 1 与 Lab 2。
+"""LDSDT 学生系统入口：需求文档 → 各模块产物。当前实现 Lab 0–Lab 3。
 
 评测工具这样启动本工作流：
     icode-zju workflow run ldsdt --trust --json --timeout <秒> \
@@ -12,7 +12,8 @@
 固定契约（不要改）：
   - 工作流 ID 为 ldsdt（即本文件夹名），模块顶层必须有 `workflow = wf.build()`；
   - 起点节点接收上面的 JSON 文本；
-  - 各 Lab 要求的产物写在 run_dir 下（Lab 0 是 warmup/fr-list.json，Lab 1 是 spec/，Lab 2 是 design/）；
+  - 各 Lab 要求的产物写在 run_dir 下（Lab 0 是 warmup/fr-list.json，Lab 1 是 spec/，
+    Lab 2 是 design/，Lab 3 是 repo/）；
   - 不得导入或调用课程工具包 ldsdt_kit（包括运行 `ldsdt` 命令），评测运行时导入会直接失败。
 
 Lab 0 的链路：
@@ -20,7 +21,8 @@ Lab 0 的链路：
 
 Lab 1 的链路：
     prepare ─► loop(spec-plan-brief ─► spec-planner ─► spec-plan-check)   规则表与切片
-            ─► loop(spec-group-brief ─► spec-writer ─► spec-group-check)  逐组整理 FR
+            ─► spec-group-loop-{0,1,2} 三路并行，各整理自己那一组 FR
+            ─► spec-groups-merge                                         把三路条目合成一份
             ─► spec-finalize                                              派生索引与接口目录
 
 Lab 2 在 Lab 1 之后接上设计模块：
@@ -28,26 +30,66 @@ Lab 2 在 Lab 1 之后接上设计模块：
                               ─► design-plan-brief ─► design-planner ─► design-plan-check)
                        ─► design-done
 
-智能体只回复 JSON；校验、编号、参数派生、写盘全部在 Python 节点里完成。
+Lab 3 在 Lab 2 之后接上实现模块（详见 implflow.py）：
+    … ─► design-loop ─► impl-setup
+      ─► loop(scaffold-brief ─► impl-scaffold ─► scaffold-check)          写打包文件与 ldsdt-run.json
+      ─► impl-stubs                                                      按 manifest 生成只有签名的存根
+      ─► loop(batch-brief ─► {task-brief-0..2 ─► impl-writer-0..2} ─► join ─► task-check)
+                                                                         一批 3 个模块，入口排最前
+      ─► loop(verify-brief ─► impl-fixer ─► verify-check)                安装、跑场景、按失败项修复
+      ─► impl-done
+
+时间策略：只有「失败有替代路径」的步骤才有超时（Python 装跑检查的子进程、以及启动前的跳过
+闸门）；智能体节点一律不设 timeout、不设节点级重试——节点失败就是整次运行失败，没有补偿分支。
 """
 
 import json
 import re
 from pathlib import Path
 
-from chrys.workflows import Retry, WorkflowBuilder, WorkflowValue
+from chrys.workflows import WorkflowBuilder, WorkflowValue
 
 from specformat import extract_json, normalize_fr_id
 from specflow import (
-    group_brief,
-    group_check,
+    group_brief_at,
+    group_check_at,
     lab1_prepare,
-    plan_brief,
+    plan_start,
+    plan_rules_brief,
+    plan_slices_brief,
+    combine_plan,
     plan_check,
     spec_finalize,
     split_head,
 )
 from designflow import arch_brief, arch_check, plan_brief as design_plan_brief, plan_check as design_plan_check
+from implflow import (
+    BATCH_SIZE,
+    TASK_TRIES,
+    combine_batch,
+    combine_entry,
+    combine_tracks,
+    impl_setup,
+    impl_scaffold_brief,
+    impl_scaffold_check,
+    impl_stubs,
+    impl_batch_brief,
+    impl_entry_brief,
+    impl_entry_check,
+    make_task_brief,
+    impl_task_check,
+    impl_verify_brief,
+    impl_verify_check,
+    impl_finish,
+)
+
+# 课程系统统一用 ldsdt-qwen；显式指定，避免跟随交互会话的默认模型。
+MODEL = "ldsdt-qwen"
+
+# 需求分析的分组并行度：iCode 单次运行最多 4 个并发智能体，留一个余量。
+SPEC_BRANCHES = 3
+# 每组最多重做几次（含第一次）：与 specflow.MAX_ATTEMPTS 一致。
+SPEC_ATTEMPTS = 2
 
 wf = WorkflowBuilder("LDSDT system", description="需求文档 → 各模块产物")
 
@@ -88,8 +130,9 @@ def prepare(value: WorkflowValue) -> WorkflowValue:
     if lab >= 1:
         state.update(lab1_prepare(requirement))
         state["expected"] = state["frs"]
-        # Lab 2 起单次运行的上限从 15 分钟放宽到 25 分钟，分组任务可以多跑一会儿
-        state["gate_seconds"] = 720 if lab >= 2 else 660
+        # 单次运行的上限：Lab 1 用 15 分钟，Lab 2 起 25 分钟；Lab 3 要同时走设计、
+        # 实现与自检，需求也比前两轮大，需求分析留到 1000 秒。
+        state["gate_seconds"] = 1000 if lab >= 3 else (720 if lab >= 2 else 660)
     if lab == 0:
         (run_dir / "warmup").mkdir(parents=True, exist_ok=True)
     return WorkflowValue(text=requirement, data=state)
@@ -125,6 +168,28 @@ def combine_reply(sources) -> WorkflowValue:
     state = dict(sources[0].value.data or {})
     reply = sources[1].value.text if len(sources) > 1 else ""
     return WorkflowValue(text=reply or "", data=state)
+
+
+def combine_groups(sources) -> WorkflowValue:
+    """把几路并行分组的状态合成一份：条目取并集，被闸门跳过的组也合并。"""
+    base = dict(sources[0].value.data or {})
+    entries: dict[str, dict] = {}
+    skipped: list[list[int]] = []
+    gate = False
+    for source in sources:
+        data = dict(source.value.data or {})
+        entries.update(data.get("entries") or {})
+        for group in data.get("skipped_groups") or []:
+            if list(group) not in skipped:
+                skipped.append(list(group))
+        gate = gate or bool(data.get("group_gate_hit"))
+    base.update(entries=entries, skipped_groups=skipped, group_gate_hit=gate)
+    return WorkflowValue(text="", data=base)
+
+
+def spec_groups_merge(value: WorkflowValue) -> WorkflowValue:
+    """合并后的状态交给 spec-finalize。"""
+    return WorkflowValue(text=value.text, data=value.data)
 
 
 def score_frs(rows: list[dict], expected: list[str]) -> float:
@@ -205,8 +270,7 @@ def finish(value: WorkflowValue) -> WorkflowValue:
 def build_warmup(scope):
     """循环体：生成提示 → 智能体列 FR → 校验并写盘。"""
     brief = scope.python("warmup-brief", warmup_brief, timeout=60)
-    agent = scope.agent("warmup", profile="ldsdt-warmup", timeout=240,
-                        retry=Retry(max_attempts=2, backoff=3))
+    agent = scope.agent("warmup", model=MODEL, profile="ldsdt-warmup")
     check = scope.python("warmup-check", warmup_check, timeout=120)
     scope.edge(brief, agent)
     scope.join([brief, agent], check, combine=combine_reply)
@@ -214,22 +278,25 @@ def build_warmup(scope):
 
 
 def build_spec_plan(scope):
-    """循环体：整份需求 → 规则表与切片；不合格就带着问题重做。"""
-    brief = scope.python("spec-plan-brief", plan_brief, timeout=60)
-    agent = scope.agent("spec-planner", profile="ldsdt-spec-planner", timeout=300,
-                        retry=Retry(max_attempts=2, backoff=3))
+    """循环体：规则与切片两半并行做；哪一半不合格就只重跑那一半。"""
+    start = scope.python("spec-plan-start", plan_start, timeout=60)
+    rules_brief = scope.python("spec-rules-brief", plan_rules_brief, timeout=60)
+    slices_brief = scope.python("spec-slices-brief", plan_slices_brief, timeout=60)
+    rules_agent = scope.agent("spec-plan-rules", model=MODEL, profile="ldsdt-spec-planner")
+    slices_agent = scope.agent("spec-plan-slices", model=MODEL, profile="ldsdt-spec-planner")
     check = scope.python("spec-plan-check", plan_check, timeout=120)
-    scope.edge(brief, agent)
-    scope.join([brief, agent], check, combine=combine_reply)
-    return brief, check
+    for brief, agent in ((rules_brief, rules_agent), (slices_brief, slices_agent)):
+        scope.edge(start, brief)
+        scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([start, rules_agent, slices_agent], check, combine=combine_plan)
+    return start, check
 
 
-def build_spec_groups(scope):
-    """循环体：一组小节 → 这一组的 FR 条目；时间预算用尽或全部完成时结束。"""
-    brief = scope.python("spec-group-brief", group_brief, timeout=60)
-    agent = scope.agent("spec-writer", profile="ldsdt-spec-writer", timeout=240,
-                        retry=Retry(max_attempts=2, backoff=3))
-    check = scope.python("spec-group-check", group_check, timeout=120)
+def build_spec_group(scope, index):
+    """一路分组：只整理第 index 组小节；不合格就地重做这一组，与其他组互不影响。"""
+    brief = scope.python(f"spec-group-brief-{index}", group_brief_at(index), timeout=60)
+    agent = scope.agent(f"spec-writer-{index}", model=MODEL, profile="ldsdt-spec-writer")
+    check = scope.python(f"spec-group-check-{index}", group_check_at(index), timeout=120)
     scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
     scope.join([brief, agent], check, combine=combine_reply)
     return brief, check
@@ -238,20 +305,65 @@ def build_spec_groups(scope):
 def build_design(scope):
     """循环体：模块与接口 → 追溯与计划；不合格就带着问题重做需要重做的那一步。"""
     arch = scope.python("design-arch-brief", arch_brief, timeout=60)
-    architect = scope.agent("design-architect", profile="ldsdt-design-architect", timeout=420,
-                            retry=Retry(max_attempts=2, backoff=3))
+    architect = scope.agent("design-architect", model=MODEL, profile="ldsdt-design-architect")
     arch_check_node = scope.python("design-arch-check", arch_check, timeout=120)
     scope.edge(arch, architect, when=lambda v: not (v.data or {}).get("arch_skip"))
     scope.join([arch, architect], arch_check_node, combine=combine_reply)
 
     plan = scope.python("design-plan-brief", design_plan_brief, timeout=60)
-    planner = scope.agent("design-planner", profile="ldsdt-design-planner", timeout=420,
-                          retry=Retry(max_attempts=2, backoff=3))
+    planner = scope.agent("design-planner", model=MODEL, profile="ldsdt-design-planner")
     plan_check_node = scope.python("design-plan-check", design_plan_check, timeout=120)
     scope.edge(arch_check_node, plan)
     scope.edge(plan, planner, when=lambda v: not (v.data or {}).get("plan_skip"))
     scope.join([plan, planner], plan_check_node, combine=combine_reply)
     return arch, plan_check_node
+
+
+def build_impl_scaffold(scope):
+    """循环体：脚手架智能体写 pyproject/README/包入口，安装探针校验。"""
+    brief = scope.python("impl-scaffold-brief", impl_scaffold_brief, timeout=60)
+    agent = scope.agent("impl-scaffold", model=MODEL, profile="ldsdt-impl-scaffold")
+    check = scope.python("impl-scaffold-check", impl_scaffold_check, timeout=420)
+    scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([brief, agent], check, combine=combine_reply)
+    return brief, check
+
+
+def build_impl_entry(scope):
+    """循环体（入口专轨）：只写入口模块；它单次最长，单独占一路，不拖住业务模块的批次。"""
+    brief = scope.python("impl-entry-brief", impl_entry_brief, timeout=60)
+    slot = scope.python("impl-entry-task-brief", make_task_brief(0), timeout=60)
+    writer = scope.agent("impl-writer-entry", model=MODEL, profile="ldsdt-impl-writer")
+    check = scope.python("impl-entry-check", impl_entry_check, timeout=420)
+    scope.edge(brief, slot)
+    scope.edge(slot, writer, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([brief, writer], check, combine=combine_entry)
+    return brief, check
+
+
+def build_impl_tasks(scope):
+    """循环体：一批同时填 BATCH_SIZE 个业务模块；不合格的模块留在队列里下一批重做。"""
+    brief = scope.python("impl-batch-brief", impl_batch_brief, timeout=60)
+    writers = []
+    for index in range(BATCH_SIZE):
+        slot = scope.python(f"impl-task-brief-{index}", make_task_brief(index), timeout=60)
+        writer = scope.agent(f"impl-writer-{index}", model=MODEL, profile="ldsdt-impl-writer")
+        scope.edge(brief, slot)
+        scope.edge(slot, writer, when=lambda v: not (v.data or {}).get("skip"))
+        writers.append(writer)
+    check = scope.python("impl-task-check", impl_task_check, timeout=420)
+    scope.join([brief, *writers], check, combine=combine_batch)
+    return brief, check
+
+
+def build_impl_verify(scope):
+    """循环体：安装 → 跑验收场景 → 只把失败项反馈给智能体；最多两轮修复。"""
+    brief = scope.python("impl-verify-brief", impl_verify_brief, timeout=60)
+    agent = scope.agent("impl-fixer", model=MODEL, profile="ldsdt-impl-integrator")
+    check = scope.python("impl-verify-check", impl_verify_check, timeout=900)
+    scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([brief, agent], check, combine=combine_reply)
+    return brief, check
 
 
 prepare_node = wf.python("prepare", prepare)
@@ -263,19 +375,42 @@ design_done_node = wf.python("design-done", finish)
 
 plan_loop = wf.loop("spec-plan-loop", body=build_spec_plan,
                     until=lambda v: bool((v.data or {}).get("ok")), max_iterations=3)
-group_loop = wf.loop("spec-group-loop", body=build_spec_groups,
-                     until=lambda v: bool((v.data or {}).get("done")), max_iterations=24)
+group_loops = [
+    wf.loop(f"spec-group-loop-{index}", body=lambda scope, index=index: build_spec_group(scope, index),
+            until=lambda v: bool((v.data or {}).get("done")), max_iterations=SPEC_ATTEMPTS)
+    for index in range(SPEC_BRANCHES)
+]
+groups_merge_node = wf.python("spec-groups-merge", spec_groups_merge, timeout=60)
 finalize_node = wf.python("spec-finalize", spec_finalize, timeout=180)
 design_loop = wf.loop("design-loop", body=build_design,
                       until=lambda v: bool((v.data or {}).get("design_done")), max_iterations=2)
+impl_setup_node = wf.python("impl-setup", impl_setup, timeout=180)
+impl_scaffold_loop = wf.loop("impl-scaffold-loop", body=build_impl_scaffold,
+                             until=lambda v: bool((v.data or {}).get("scaffold_done")), max_iterations=2)
+impl_stub_node = wf.python("impl-stubs", impl_stubs, timeout=120)
+impl_task_loop = wf.loop("impl-task-loop", body=build_impl_tasks,
+                         until=lambda v: bool((v.data or {}).get("impl_done")), max_iterations=10)
+impl_entry_loop = wf.loop("impl-entry-loop", body=build_impl_entry,
+                          until=lambda v: bool((v.data or {}).get("impl_entry_done")), max_iterations=TASK_TRIES)
+impl_verify_loop = wf.loop("impl-verify-loop", body=build_impl_verify,
+                           until=lambda v: bool((v.data or {}).get("impl_verify_done")), max_iterations=4)
+impl_done_node = wf.python("impl-done", impl_finish, timeout=300)
 
 wf.start(prepare_node)
 wf.switch(prepare_node, [(lambda v: (v.data or {}).get("lab") >= 1, plan_loop)], default=warmup_loop)
-wf.chain(plan_loop, group_loop, finalize_node)
-wf.switch(finalize_node, [(lambda v: (v.data or {}).get("lab") == 2, design_loop)], default=spec_done_node)
+for group_loop in group_loops:
+    wf.edge(plan_loop, group_loop)
+wf.join([plan_loop, *group_loops], groups_merge_node, combine=combine_groups)
+wf.chain(groups_merge_node, finalize_node)
+wf.switch(finalize_node, [(lambda v: (v.data or {}).get("lab") >= 2, design_loop)], default=spec_done_node)
+wf.switch(design_loop, [(lambda v: (v.data or {}).get("lab") >= 3, impl_setup_node)], default=design_done_node)
+wf.chain(impl_setup_node, impl_scaffold_loop, impl_stub_node, impl_task_loop)
+wf.edge(impl_stub_node, impl_entry_loop)
+wf.join([impl_stub_node, impl_task_loop, impl_entry_loop], impl_verify_loop, combine=combine_tracks)
+wf.chain(impl_verify_loop, impl_done_node)
 wf.chain(warmup_loop, finish_node)
-wf.chain(design_loop, design_done_node)
 wf.output(finish_node)
 wf.output(spec_done_node)
 wf.output(design_done_node)
+wf.output(impl_done_node)
 workflow = wf.build()

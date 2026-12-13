@@ -1,0 +1,468 @@
+{
+  "lab": 3,
+  "time": "2026-12-13T13:36:11+08:00",
+  "no_run": true,
+  "platform": "Linux-x86_64",
+  "kit_version": "0.3.10",
+  "kit_hash": "c95180dcf0723f02",
+  "git": {
+    "commit": "cb226d1b9535647a2cc5007ee112e2cf51c43dc8",
+    "dirty": true
+  },
+  "doctor_ok": true,
+  "design_choices_problems": [],
+  "gate_passed": true,
+  "total": 100.0,
+  "breakdown": {
+    "design_choices": 10,
+    "prior_modules": 10.0,
+    "contract": 5.0,
+    "install_start": 10.0,
+    "conformance": 15.0,
+    "scenarios": 50.0
+  },
+  "pending": [],
+  "tasks": [
+    {
+      "task_id": "library",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        },
+        "A2": {
+          "schema_ok": true,
+          "trace": 1.0,
+          "structure": 1.0,
+          "signatures": 1.0,
+          "problems": []
+        },
+        "A3": {
+          "conformance": 1.0,
+          "problems": []
+        }
+      },
+      "acceptance": {
+        "contract_ok": true,
+        "contract_detail": "",
+        "readme_ok": true,
+        "install_ok": true,
+        "install_detail": "",
+        "help_ok": true,
+        "pass_rate": 1.0,
+        "scenarios": [
+          {
+            "id": "AS-001",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-002",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-003",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-004",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-005",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-006",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-007",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-008",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-009",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-010",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-011",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-012",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-013",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-014",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-015",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-016",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-017",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-018",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-019",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-020",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-021",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-022",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-023",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-024",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-025",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-026",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-027",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-028",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-029",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-030",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-031",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-032",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-033",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-034",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-035",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-036",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-037",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-038",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-039",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-040",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-041",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-042",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-043",
+            "passed": true,
+            "failures": []
+          }
+        ]
+      },
+      "points": {
+        "prior_modules": 10.0,
+        "contract": 5.0,
+        "install_start": 10,
+        "conformance": 15.0,
+        "scenarios": 50.0
+      }
+    },
+    {
+      "task_id": "timesheet",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        },
+        "A2": {
+          "schema_ok": true,
+          "trace": 1.0,
+          "structure": 1.0,
+          "signatures": 1.0,
+          "problems": []
+        },
+        "A3": {
+          "conformance": 1.0,
+          "problems": []
+        }
+      },
+      "acceptance": {
+        "contract_ok": true,
+        "contract_detail": "",
+        "readme_ok": true,
+        "install_ok": true,
+        "install_detail": "",
+        "help_ok": true,
+        "pass_rate": 1.0,
+        "scenarios": [
+          {
+            "id": "AS-001",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-002",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-003",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-004",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-005",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-006",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-007",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-008",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-009",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-010",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-011",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-012",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-013",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-014",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-015",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-016",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-017",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-018",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-019",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-020",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-021",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-022",
+            "passed": true,
+            "failures": []
+          }
+        ]
+      },
+      "points": {
+        "prior_modules": 10.0,
+        "contract": 5.0,
+        "install_start": 10,
+        "conformance": 15.0,
+        "scenarios": 50.0
+      }
+    }
+  ]
+}

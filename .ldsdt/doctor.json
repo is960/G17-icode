@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-05T21:18:36+08:00",
+  "time": "2026-12-10T17:43:26+08:00",
   "passed": true,
   "checks": [
     {
@@ -50,7 +50,7 @@
     {
       "name": "工作流 ldsdt",
       "ok": true,
-      "detail": "PASS ldsdt (package) · 29 nodes · 29 edges"
+      "detail": "PASS ldsdt (package) · 57 nodes · 57 edges"
     }
   ]
 }

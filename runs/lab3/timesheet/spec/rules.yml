@@ -1,0 +1,51 @@
+requirement: timesheet
+rules:
+- id: R-001
+  text: '日期写作 `YYYY-MM-DD`，必须是真实存在的日期，否则报错 `error: invalid date <原值>`（退出码 2）。'
+  errors:
+  - message: 'error: invalid date <原值>'
+    exit: 2
+- id: R-002
+  text: '时刻写作 `HH:MM`（两位小时、两位分钟，00:00 到 23:59），否则报错 `error: invalid time <原值>`（退出码 2）。'
+  errors:
+  - message: 'error: invalid time <原值>'
+    exit: 2
+- id: R-003
+  text: '工号是大写字母 `E` 加 3 位数字（如 `E001`），否则报错 `error: invalid id <原值>`；项目代码是 3 到 6 个大写英文字母（如 `ABC`），否则报错 `error: invalid project code <原值>`。两者退出码都是 2。姓名与项目名称先去掉首尾空白，为空时报错 `error: empty name`（退出码 2）。'
+  errors:
+  - message: 'error: invalid id <原值>'
+    exit: 2
+  - message: 'error: invalid project code <原值>'
+    exit: 2
+  - message: 'error: empty name'
+    exit: 2
+- id: R-004
+  text: '一条工时记录有开始时刻与结束时刻。结束时刻早于开始时刻表示跨过午夜、在第二天结束；两者相同报错 `error: zero duration`（退出码 2）。一条记录属于它的开始日期。'
+  errors:
+  - message: 'error: zero duration'
+    exit: 2
+- id: R-005
+  text: 每条记录的时长先按 15 分钟取整再参与任何统计：时长除以 15 分钟的余数小于 8 分钟时舍去，否则进到下一个 15 分钟（例如 2 小时 37 分记为 2:30，2 小时 38 分记为 2:45，7 分钟记为 0:00）。以下所说「工时」都指取整后的时长。
+  errors: []
+- id: R-006
+  text: 时长一律显示为 `<小时>:<两位分钟>`，小时不补零（如 `0:15`、`8:00`、`41:30`）。
+  errors: []
+- id: R-007
+  text: 金额（时薪、工资）是正数，最多两位小数；输出保留两位小数，计算时使用十进制精确运算，需要舍入时四舍五入到分。
+  errors: []
+- id: R-008
+  text: 一周从周一开始到周日结束。
+  errors: []
+- id: R-009
+  text: '错误信息一律输出到 stderr，格式为 `error: <说明>`，stdout 不输出任何内容。退出码：2 表示参数错误（包括命令行用法错误），3 表示员工、项目、记录或文件不存在，4 表示违反业务规则。一条命令有多个错误时，先按参数在命令中出现的顺序检查参数格式（R-001 至 R-004），再检查员工、项目是否存在，最后按各 FR 中列出的顺序检查业务规则，只报告第一个。员工不存在：`error: employee <工号> not found`；项目不存在：`error: project <代码> not found`。'
+  errors:
+  - message: 'error: employee <工号> not found'
+    exit: 3
+  - message: 'error: project <代码> not found'
+    exit: 3
+- id: R-010
+  text: 列表输出时各列之间用两个空格分隔；数量为 1 时用单数（`1 entry`），否则用复数（`3 entries`）。
+  errors: []
+- id: R-011
+  text: 命令行中的整数参数（如编号、数量、上限）按十进制解析，允许前导零，例如 `ts delete 01` 等同于 `ts delete 1`。
+  errors: []

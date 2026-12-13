@@ -1,0 +1,27 @@
+{
+  "lab": 3,
+  "task_id": "timesheet",
+  "started_at": "2026-12-13T06:39:22+08:00",
+  "elapsed_seconds": 2187.5,
+  "timeout_seconds": 2700,
+  "exit_code": 0,
+  "outcome": "completed",
+  "reason": "",
+  "failed_node": "",
+  "error": "",
+  "session_id": "20898e13-3f69-4405-83e0-ae69f831af50",
+  "run_id": "1159983461d3c44d13b8fba7b33c185f",
+  "icode_version": "0.35.2+zju.6",
+  "kit_version": "0.3.10",
+  "platform": "Linux-x86_64",
+  "usage": {
+    "total_tokens": 592081,
+    "tool_calls": 48,
+    "input_tokens": 531832,
+    "output_tokens": 60249,
+    "model_calls": 47,
+    "models": [
+      "qwen3.8-27b"
+    ]
+  }
+}

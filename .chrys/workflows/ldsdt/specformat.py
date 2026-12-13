@@ -107,15 +107,50 @@ def normalize_fr_id(value) -> str | None:
     return f"FR-{int(match.group(1)):03d}" if match else None
 
 
+def _close_unbalanced(text: str) -> str | None:
+    """把被截断的 JSON 补齐：按括号深度补上缺的收尾符号，字符串没闭合就先补引号。"""
+    stack: list[str] = []
+    in_str = False
+    escaped = False
+    for ch in text:
+        if in_str:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]":
+            if stack:
+                stack.pop()
+    if not stack and not in_str:
+        return None
+    return text + ('"' if in_str else "") + "".join(reversed(stack))
+
+
 def extract_json(raw: str) -> dict | None:
-    """从回复里找出第一个能解析的 JSON 对象（容忍 ```json 代码块等包装）。"""
+    """从回复里找出第一个能解析的 JSON 对象（容忍 ```json 代码块、末尾缺收尾符号等包装）。"""
     start = raw.find("{")
     while start >= 0:
+        rest = raw[start:]
         try:
-            obj = json.JSONDecoder().raw_decode(raw[start:])[0]
+            obj = json.JSONDecoder().raw_decode(rest)[0]
         except ValueError:
-            start = raw.find("{", start + 1)
-            continue
+            repaired = _close_unbalanced(rest)
+            obj = None
+            if repaired is not None:
+                try:
+                    obj = json.loads(repaired)
+                except ValueError:
+                    obj = None
+            if obj is None:
+                start = raw.find("{", start + 1)
+                continue
         if isinstance(obj, dict):
             return obj
         start = raw.find("{", start + 1)

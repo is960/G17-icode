@@ -1,0 +1,27 @@
+section: statistics
+title: 统计
+frs:
+- fr: FR-024
+  spec_id: S-024
+  notes: 输出全馆统计，按给定固定格式；括号内分别是被暂停的读者数和副本总数，Loans 为当前借阅数，Holds 为全部预约队列的总长度，Unpaid fines 按金额两位小数输出。
+  commands:
+  - stats
+  checks: []
+  output:
+  - 'Readers: 3 (suspended 1)'
+  - 'Books: 2 (copies 5)'
+  - 'Loans: 2'
+  - 'Holds: 1'
+  - 'Unpaid fines: 3.50'
+- fr: FR-025
+  spec_id: S-025
+  notes: 按历史借出次数列出最受欢迎的书，次数包括已归还的借阅，续借不算新的借出；按次数降序、次数相同按书号升序，名次在次数相同时并列、下一名次跳过（如 1、1、3）。只列次数大于 0 的书，最多 N 行，N 默认 5 且必须是正整数；没有任何借出记录时输出提示语。
+  commands:
+  - top [--limit <N>]
+  checks:
+  - message: 'error: invalid limit <原值>'
+    exit: 2
+    when: N 不是正整数
+  output:
+  - <名次>  <书号>  <书名>  <次数>
+  - No loans yet

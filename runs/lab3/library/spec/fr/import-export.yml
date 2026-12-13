@@ -1,0 +1,33 @@
+section: import-export
+title: 导入导出
+frs:
+- fr: FR-021
+  spec_id: S-021
+  notes: '从 UTF-8 CSV 文件导入读者，表头必须恰好为 id,name,type；每非空行一位读者，type 为空视为 student。有问题的行跳过并在 stderr 输出 line <行号>: <原因>（物理行号，表头为第 1 行），原因按顺序：wrong number of fields、invalid id、empty name、name too long、invalid type、duplicate id（与已有读者或文件中前面的行重复）。'
+  commands:
+  - import readers <文件>
+  checks:
+  - message: 'error: bad header'
+    exit: 2
+    when: 第一行不是恰好 id,name,type
+  - message: 'error: file not found: <文件>'
+    exit: 3
+    when: 文件不存在
+  output:
+  - Imported <K> readers, skipped <M>
+- fr: FR-022
+  spec_id: S-022
+  notes: '从 CSV 导入书，表头必须恰好为 id,title,author,copies；author 为空表示省略，copies 为空视为 1。其余规则同 FR-021，问题行跳过并在 stderr 输出 line <行号>: <原因>，原因依次为：wrong number of fields、invalid id、empty title、title too long、invalid copies、duplicate id。'
+  commands:
+  - import books <文件>
+  checks: []
+  output:
+  - Imported <K> books, skipped <M>
+- fr: FR-023
+  spec_id: S-023
+  notes: 把当前全部借阅写入 CSV 文件（覆盖已有文件），表头为 reader,book,borrowed,due,renewals，行按读者证号、书号升序排列；N 为 1 时输出单数 1 loan。
+  commands:
+  - export loans <文件>
+  checks: []
+  output:
+  - Exported <N> loans

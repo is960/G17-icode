@@ -1,0 +1,85 @@
+section: lending
+title: 借还
+frs:
+- fr: FR-011
+  spec_id: S-011
+  notes: 借书命令。成功输出借用确认；业务规则按 R-006 顺序检查（读者停用→逾期未还→未缴罚款超过 10.00，恰好 10.00 可以借→在借数量达上限→已在借这种书→无副本），全部为退出码 4。若该书有为该读者保留的副本，则借出该副本并移除这条预约。
+  commands:
+  - borrow <证号> <书号> --date <日期>
+  checks:
+  - message: 'error: reader <证号> is suspended'
+    exit: 4
+    when: 读者已停用
+  - message: 'error: reader <证号> has overdue loans'
+    exit: 4
+    when: 读者在该日期有逾期未还的借阅（R-008）
+  - message: 'error: reader <证号> has unpaid fines over 10.00'
+    exit: 4
+    when: 未缴罚款总额超过 10.00（恰好 10.00 可以借）
+  - message: 'error: loan limit reached'
+    exit: 4
+    when: 在借数量已达该读者类型的上限（R-007）
+  - message: 'error: reader <证号> already has <书号>'
+    exit: 4
+    when: 读者正在借这种书
+  - message: 'error: no copies available'
+    exit: 4
+    when: 该书没有为此读者保留的副本且可借副本为 0
+  output:
+  - Borrowed <书号> by <证号>, due <应还日期>
+- fr: FR-012
+  spec_id: S-012
+  notes: 还书命令。成功输出还书确认；若逾期（R-008）按 R-007 计算罚款记入读者罚款记录，并在第二行输出逾期天数与罚款（1 天时为 1 day）。之后按 R-010 处理空出的副本。
+  commands:
+  - return <证号> <书号> --date <日期>
+  checks:
+  - message: 'error: reader <证号> does not have <书号>'
+    exit: 4
+    when: 读者没有在借这种书
+  - message: 'error: return date before borrow date'
+    exit: 4
+    when: 还书日期早于借出日期
+  output:
+  - Returned <书号> by <证号>
+  - Overdue <天数> days, fine <金额>
+- fr: FR-013
+  spec_id: S-013
+  notes: 续借命令。新的应还日期为原应还日期加上一个借期；业务规则按列出顺序检查，均为退出码 4。前两条错误与 FR-012、FR-011 相同。
+  commands:
+  - renew <证号> <书号> --date <日期>
+  checks:
+  - message: 'error: reader <证号> does not have <书号>'
+    exit: 4
+    when: 读者没有在借这种书（同 FR-012）
+  - message: 'error: reader <证号> is suspended'
+    exit: 4
+    when: 读者已停用（同 FR-011）
+  - message: 'error: loan is overdue'
+    exit: 4
+    when: 这次借阅在该日期已逾期
+  - message: 'error: renewal limit reached'
+    exit: 4
+    when: 这次借阅已续借 2 次
+  - message: 'error: book has pending holds'
+    exit: 4
+    when: 这种书的预约队列不为空
+  output:
+  - Renewed <书号> for <证号>, due <新应还日期>
+- fr: FR-014
+  spec_id: S-014
+  notes: 列出读者当前的借阅，按应还日期升序，相同时按书号升序；没有借阅时输出 No loans。
+  commands:
+  - loans <证号>
+  checks: []
+  output:
+  - <书号>  <书名>  due <应还日期>  renewed <续借次数>
+  - No loans
+- fr: FR-015
+  spec_id: S-015
+  notes: 列出在指定日期已逾期的全部借阅，按逾期天数降序，再按证号、书号升序；预计罚款按 R-007 计算并含 20.00 上限；1 天时用单数 1 day；没有逾期时输出 No overdue loans。
+  commands:
+  - overdue --date <日期>
+  checks: []
+  output:
+  - <证号>  <书号>  <天数> days  <预计罚款>
+  - No overdue loans

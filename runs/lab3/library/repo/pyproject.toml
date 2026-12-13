@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "library"
+version = "0.1.0"
+description = "命令行图书管理系统"
+requires-python = ">=3.12"
+
+[tool.setuptools]
+packages = ["lib"]

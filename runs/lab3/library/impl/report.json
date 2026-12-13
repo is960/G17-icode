@@ -1,0 +1,72 @@
+{
+  "restored": "last",
+  "last_score": [
+    1.0,
+    1.0
+  ],
+  "layout": {
+    "entry": "lib.cli",
+    "entry_module": "cli",
+    "entry_path": "lib/cli.py",
+    "install": [
+      [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        "."
+      ]
+    ],
+    "package": "lib",
+    "py_modules": [],
+    "repo": "/home/yuki/Courses/Assignment/LDSDT/G17-icode/runs/lab3/library/repo",
+    "run": [
+      "python",
+      "-m",
+      "lib.cli"
+    ]
+  },
+  "modules": [
+    "lib/errors.py",
+    "lib/store.py",
+    "lib/readers.py",
+    "lib/catalog.py",
+    "lib/lending.py",
+    "lib/reservations.py",
+    "lib/fines.py",
+    "lib/importexport.py",
+    "lib/statistics.py",
+    "lib/parser.py",
+    "lib/cli.py"
+  ],
+  "finished": [
+    "parser",
+    "errors",
+    "store",
+    "readers",
+    "catalog",
+    "lending",
+    "reservations",
+    "fines",
+    "importexport",
+    "statistics",
+    "cli"
+  ],
+  "unfinished": [],
+  "gate_hit": false,
+  "smoke": {},
+  "spec_gaps": [],
+  "reopened": [],
+  "rounds": 3,
+  "install_ok": true,
+  "help_ok": true,
+  "pass_rate": 1.0,
+  "conformance": 1.0,
+  "conformance_problems": [],
+  "failures": [],
+  "notes": [
+    "lib/errors.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/store.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。"
+  ]
+}

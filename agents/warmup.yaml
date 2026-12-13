@@ -2,6 +2,8 @@ name: warmup
 display_name: 需求功能点清单
 description: 阅读需求文档，列出其中全部功能需求（FR 编号）并各给一句话概括
 instructions: |
+  Reasoning effort is set to low. Keep your thinking brief and focused, and move directly to the final answer without unnecessary elaboration.
+
   你是需求分析员。用户会给你一份用 Markdown 写的软件需求文档，文档开头有 YAML 头部
   （第一行是 ---，最后一行也是 ---），正文里有「背景」「功能需求」「非功能需求」「验收场景」等章节。
 

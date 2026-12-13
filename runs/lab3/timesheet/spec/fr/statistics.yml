@@ -1,0 +1,53 @@
+section: statistics
+title: 统计
+frs:
+- fr: FR-011
+  spec_id: S-011
+  notes: week 命令输出指定日期所在周（周一到周日，R-008）的工时：先是 7 行按 Mon 到 Sun 顺序的每日工时，没有记录的日子显示 0:00，日期列应为该周实际的各天日期；其后是 Total（本周工时合计）与 Overtime（加班工时）两行，时长格式见 R-006。
+  commands:
+  - week <工号> <日期>
+  checks: []
+  output:
+  - <星期>  <日期>  <当天工时>
+  - Total  <本周工时>
+  - Overtime  <加班工时>
+- fr: FR-012
+  spec_id: S-012
+  notes: 定义加班的计算规则（纯计算型，无命令与输出）：周六、周日的工时全部算加班；周一至周五的工时合计超过 40:00 的超出部分也算加班；其余为正常工时。
+  commands: []
+  checks: []
+  output: []
+- fr: FR-013
+  spec_id: S-013
+  notes: pay 命令计算该日期所在周的工资并输出三行：正常工资 = 正常工时（小时）× 时薪，加班工资 = 加班工时（小时）× 时薪 × 1.5，两者各自四舍五入到分，Total 为两者之和（金额保留两位小数，见 R-007）。
+  commands:
+  - pay <工号> <日期>
+  checks: []
+  output:
+  - Regular  <正常工时>  <正常工资>
+  - Overtime  <加班工时>  <加班工资>
+  - Total  <合计>
+- fr: FR-014
+  spec_id: S-014
+  notes: project report 命令按员工汇总项目全部工时，每行 工号、姓名、工时，按工时降序、相同时按工号升序，随后是 Total 行。项目有预算时再输出 Budget 行，百分比 = 合计 ÷ 预算 × 100，保留一位小数并四舍五入；百分比超过 100% 时在行末再加两个空格和 OVER（等于 100% 不加）。项目没有任何记录时只输出 No entries。
+  commands:
+  - project report <代码>
+  checks: []
+  output:
+  - <工号>  <姓名>  <工时>
+  - Total  <合计>
+  - Budget  <预算工时>  used <百分比>%
+  - No entries
+- fr: FR-015
+  spec_id: S-015
+  notes: summary 命令按项目代码升序列出范围内（按记录开始日期，含两端）工时大于 0 的项目，每行 代码与工时，最后一行 Total 合计。--from 晚于 --to 时报错 invalid range；范围内没有任何工时（无符合条件的项目）时只输出 No entries。
+  commands:
+  - summary --from <日期> --to <日期>
+  checks:
+  - message: 'error: invalid range'
+    exit: 2
+    when: --from 晚于 --to 时
+  output:
+  - <代码>  <工时>
+  - Total  <合计>
+  - No entries

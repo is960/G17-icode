@@ -31,16 +31,22 @@ MODULE_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 ARCH_INSTRUCTIONS = """你在做架构与接口设计的第一步：读规约，给出模块划分、接口签名、依赖与设计说明。
 
 模块划分：
-- 5–10 个模块，一个模块一个 Python 文件；path 是相对于目标仓库根目录的路径，如 lib/store.py。
+- 6–11 个模块，一个模块一个 Python 文件；path 是相对于目标仓库根目录的路径，如 lib/store.py。
 - 按固定分层组织：存储与错误 → 各业务模块 → 命令行入口。业务模块按需求里的功能切片划分。
-- name 用小写英文短名（store、readers、cli 这类），不能与 path 里的文件名冲突。
+- 命令行入口拆成**两个**模块：parser 模块（一个 def build_parser() -> argparse.ArgumentParser，
+  只声明子命令、位置参数与选项，不调用业务模块）与 cli 模块（def main(argv: list[str] | None = None) -> int，
+  负责按命令调用业务模块、打印返回的行、把异常映射成退出码）。这样一个文件只有几十行，
+  Lab 3 可以分两次写完，也不会因为写太长而前后不一致。
+- name 用小写英文短名（store、readers、cli、parser 这类），不能与 path 里的文件名冲突。
 
 接口签名：
 - 只写模块**顶层**的函数与类，不写类的方法，也不写模块内部函数。
 - signature 是一行 Python 函数头或类头，例如 def borrow(db: dict, reader: str, book: str) -> None、class Loan。
   必须能被 Python 解析：有 def/class 关键字、参数完整、不带冒号后的函数体。
-- 每个业务模块 3–8 个接口；命令行模块至少有一个入口函数（如 def main(argv: list[str] | None = None) -> int）。
+- 每个业务模块 3–8 个接口；parser 模块有 build_parser，cli 模块有 main。
 - 签名要足够具体，Lab 3 会照着它实现：函数名与参数个数必须对得上。
+- 返回值要能承载这个接口对应的输出：规约里 output 非空的功能需求，它的接口必须返回 list[str]（只有一行也用
+  list[str]）或该行文本，不要写成 -> None；只有确实不产出输出的接口（纯校验、纯保存、纯计算中间值）才用 -> None。
 
 依赖：
 - from 依赖 to（导入或调用）。只能引用上面声明的模块；不能成环；每个模块至少出现在一条依赖边上。
@@ -52,7 +58,7 @@ manifest 装不下数据格式、错误传递与输出排版，这些约定要�
 2. 错误与退出码映射：退出码各表示什么，各类错误在哪个模块抛出、怎样传到命令行。
 3. 输出约定：stdout/stderr 分工、列表分隔、单复数、金额与日期格式、排序规则。
 写的时候引用规约条目编号（S-xxx）与规则编号（R-xxx）说明依据；不要复述需求正文，不要写每个函数的行为说明。
-readme 用 Markdown，控制在 600–1200 字，篇幅放在约定上而不是需求说明上。
+readme 用 Markdown，控制在 500–900 字，篇幅放在约定上而不是需求说明上；整份 JSON 越短越不容易在网关超时。
 
 只回复一个 JSON 对象，不要代码块、不要前言、不要解释。形状：
 {
@@ -72,7 +78,8 @@ PLAN_INSTRUCTIONS = """你在做架构与接口设计的第二步：为已经定
 - 一条需求涉及多个接口时，写最主要的 1–3 个即可。
 
 实现计划：
-- plan：一个任务只负责一个模块，按模块依赖的拓扑序排列：先存储与错误，再各业务模块，最后命令行入口。
+- plan：一个任务只负责一个模块，按模块依赖的拓扑序排列：先存储与错误，再各业务模块，最后命令行入口
+  （parser 与 cli 两个模块各一个任务，它们的 frs 可以是空数组，但任务本身必须有）。
 - id 用 T1、T2……且唯一；module 必须是已声明的模块；frs 是这个任务负责的功能需求编号。
 - depends_on 只能指向已有任务的 id，不能成环、不能指向自己；全部任务合起来要覆盖全部模块与全部功能需求。
 
@@ -397,7 +404,8 @@ def _read_interfaces(raw, module_names: set[str], problems: list[str]) -> tuple[
     return interfaces, parsed
 
 
-def _read_dependencies(raw, module_names: set[str], problems: list[str]) -> list[dict]:
+def _read_dependencies(raw, module_names: set[str], problems: list[str],
+                       warnings: list[str] | None = None) -> list[dict]:
     dependencies: list[dict] = []
     if not isinstance(raw, list):
         problems.append("dependencies 必须是数组")
@@ -431,7 +439,9 @@ def _read_dependencies(raw, module_names: set[str], problems: list[str]) -> list
     linked = {value for dep in dependencies for value in (dep["from"], dep["to"])}
     orphans = [name for name in module_names if name not in linked] if len(module_names) > 1 else []
     if orphans:
-        problems.append("这些模块没有任何依赖边（孤立模块）：" + "、".join(orphans))
+        # 孤立模块只影响图的完整度，不影响实现：记成提醒，不值得为它重跑一次架构
+        (warnings if warnings is not None else problems).append(
+            "这些模块没有任何依赖边（孤立模块）：" + "、".join(orphans))
     return dependencies
 
 
@@ -443,6 +453,7 @@ def arch_check(value: WorkflowValue) -> WorkflowValue:
         return WorkflowValue(text="沿用上一轮的架构与设计说明。", data=state)
 
     problems: list[str] = []
+    warnings: list[str] = []
     data = extract_json(value.text or "")
     modules: list[dict] = []
     interfaces: list[dict] = []
@@ -460,7 +471,7 @@ def arch_check(value: WorkflowValue) -> WorkflowValue:
         interfaces, parsed = _read_interfaces(data.get("interfaces"), module_names, problems)
         if not interfaces:
             problems.append("interfaces 为空：至少要为每个模块写出顶层接口")
-        dependencies = _read_dependencies(data.get("dependencies"), module_names, problems)
+        dependencies = _read_dependencies(data.get("dependencies"), module_names, problems, warnings)
         readme = str(data.get("readme") or "").strip()
         if len(readme) < README_MIN_CHARS:
             problems.append("readme 太短：要写数据文件布局、错误与退出码映射、输出约定三部分")
@@ -486,6 +497,7 @@ def arch_check(value: WorkflowValue) -> WorkflowValue:
         design_dir.mkdir(parents=True, exist_ok=True)
         (design_dir / "README.md").write_text(readme.rstrip() + "\n", encoding="utf-8")
 
+    state["arch_warnings"] = warnings
     state["arch_ok"] = not problems and bool(modules) and bool(interfaces)
     if problems:
         state["design_feedback"] = "\n".join(problems)
