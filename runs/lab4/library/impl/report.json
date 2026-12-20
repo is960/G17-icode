@@ -1,0 +1,478 @@
+{
+  "restored": "last",
+  "last_score": [
+    0.0,
+    1.0
+  ],
+  "layout": {
+    "entry": "lib.cli",
+    "entry_module": "cli",
+    "entry_path": "lib/cli.py",
+    "install": [
+      [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        "."
+      ]
+    ],
+    "package": "lib",
+    "packages": [
+      "lib"
+    ],
+    "py_modules": [],
+    "repo": "/home/yuki/Courses/Assignment/LDSDT/G17-icode/runs/lab4/library/repo",
+    "run": [
+      "python",
+      "-m",
+      "lib.cli"
+    ]
+  },
+  "modules": [
+    "lib/store.py",
+    "lib/readers.py",
+    "lib/catalog.py",
+    "lib/borrowing.py",
+    "lib/reservations.py",
+    "lib/fines.py",
+    "lib/import_export.py",
+    "lib/statistics.py",
+    "lib/parser.py",
+    "lib/cli.py"
+  ],
+  "finished": [
+    "parser",
+    "store",
+    "readers",
+    "catalog",
+    "borrowing",
+    "reservations",
+    "fines",
+    "import_export",
+    "statistics",
+    "cli"
+  ],
+  "unfinished": [],
+  "gate_hit": false,
+  "smoke": {},
+  "spec_gaps": [],
+  "reopened": [],
+  "install_ok": true,
+  "help_ok": false,
+  "pass_rate": 0.0,
+  "conformance": 1.0,
+  "conformance_problems": [],
+  "failures": [
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "第 1 步 ['reader', 'add', 'S001', '张三']：stdout 缺少 'Reader S001 added'",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-001",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 's001', '张三']：期望退出码 2，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-002",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'show', 'S404']：期望退出码 3，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-003",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'list']：期望退出码 0，实际 1",
+        "第 1 步 ['reader', 'list']：stdout 缺少 'No readers'",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-004",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['book', 'add', 'B101', '三体', '--author', '刘慈欣', '--copies', '3']：期望退出码 0，实际 1",
+        "第 1 步 ['book', 'add', 'B101', '三体', '--author', '刘慈欣', '--copies', '3']：stdout 缺少 'Book B101 added with 3 copies'",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-005",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['book', 'add', 'B101', '三体', '--copies', '0']：期望退出码 2，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-006",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['book', 'add', 'B101', '三体', '--copies', '2']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-007",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-008",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['book', 'add', 'B101', '三体', '--copies', '2']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-009",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['book', 'list']：期望退出码 0，实际 1",
+        "第 1 步 ['book', 'list']：stdout 缺少 'No books'",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-010",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['book', 'add', 'B102', 'Harry Potter', '--author', 'J. K. Rowling']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-011",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-012",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-013",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-014",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-015",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-016",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-017",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-018",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-019",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-020",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-021",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-022",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-023",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-024",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-025",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-026",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'T001', '李老师', '--type', 'staff']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-027",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S002', '李四']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-028",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-029",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-030",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-031",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-032",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-033",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-034",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S005', '已存在']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-035",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['import', 'readers', 'readers.csv']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-036",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['import', 'books', 'books.csv']：期望退出码 0，实际 1",
+        "第 1 步 ['import', 'books', 'books.csv']：stdout 缺少 'Imported 3 books, skipped 4'",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-037",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S002', '李四']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-038",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['stats']：期望退出码 0，实际 1",
+        "第 1 步 ['stats']：stdout 缺少 'Readers: 0 (suspended 0)'",
+        "第 1 步 ['stats']：stdout 缺少 'Books: 0 (copies 0)'",
+        "第 1 步 ['stats']：stdout 缺少 'Loans: 0'",
+        "第 1 步 ['stats']：stdout 缺少 'Holds: 0'",
+        "第 1 步 ['stats']：stdout 缺少 'Unpaid fines: 0.00'",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-039",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['top']：期望退出码 0，实际 1",
+        "第 1 步 ['top']：stdout 缺少 'No loans yet'",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-040",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'T001', '李老师', '--type', 'staff']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-041",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['reader', 'add', 'S001', '张三']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-042",
+      "passed": false
+    },
+    {
+      "failures": [
+        "第 1 步 ['--help']：期望退出码 0，实际 1",
+        "实际退出码 1；实际 stdout：''",
+        "stderr 末尾：       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/yuki/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/argparse.py\", line 1606, in _get_optional_kwargs\n    raise ValueError(msg % args)\nValueError: invalid option string 'reader_id': must start with a character '-'"
+      ],
+      "id": "AS-043",
+      "passed": false
+    }
+  ],
+  "notes": [
+    "lib/parser.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/readers.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/store.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/borrowing.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/catalog.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/fines.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/import_export.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/reservations.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/statistics.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。"
+  ]
+}

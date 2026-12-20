@@ -1,0 +1,198 @@
+{
+  "requirement_id": "timesheet",
+  "items": [
+    {
+      "fr": "FR-001",
+      "spec_ids": [
+        "S-001"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "spec_ids": [
+        "S-002"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "spec_ids": [
+        "S-003"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "spec_ids": [
+        "S-004"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "spec_ids": [
+        "S-005"
+      ],
+      "files": [
+        "spec/fr/employees-projects.yml"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "spec_ids": [
+        "S-006"
+      ],
+      "files": [
+        "spec/fr/time-records.yml"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "spec_ids": [
+        "S-007"
+      ],
+      "files": [
+        "spec/fr/time-records.yml"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "spec_ids": [
+        "S-008"
+      ],
+      "files": [
+        "spec/fr/time-records.yml"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "spec_ids": [
+        "S-009"
+      ],
+      "files": [
+        "spec/fr/time-records.yml"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "spec_ids": [
+        "S-010"
+      ],
+      "files": [
+        "spec/fr/time-records.yml"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "spec_ids": [
+        "S-011"
+      ],
+      "files": [
+        "spec/fr/statistics.yml"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "spec_ids": [
+        "S-012"
+      ],
+      "files": [
+        "spec/fr/statistics.yml"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "spec_ids": [
+        "S-013"
+      ],
+      "files": [
+        "spec/fr/statistics.yml"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "spec_ids": [
+        "S-014"
+      ],
+      "files": [
+        "spec/fr/statistics.yml"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "spec_ids": [
+        "S-015"
+      ],
+      "files": [
+        "spec/fr/statistics.yml"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-1",
+      "text": "工时记录引用的员工或项目不存在时的行为未写清，假定记录/修改操作报错并保留原数据"
+    },
+    {
+      "id": "ASM-2",
+      "text": "统计是否包含已删除或已停用的员工与项目未写清，假定仅统计当前有效记录"
+    },
+    {
+      "id": "ASM-3",
+      "text": "跨天或跨时区的工时如何归属日期未写清，假定按本地自然日归属"
+    },
+    {
+      "id": "ASM-4",
+      "text": "统计口径（按员工、按项目、按日期）未逐一写明，假定同时支持这三种维度"
+    }
+  ],
+  "slices": [
+    {
+      "id": "employees-projects",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "time-records",
+      "frs": [
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": [
+        "employees-projects"
+      ]
+    },
+    {
+      "id": "statistics",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "time-records",
+        "employees-projects"
+      ]
+    }
+  ]
+}

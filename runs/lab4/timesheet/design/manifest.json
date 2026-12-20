@@ -1,0 +1,466 @@
+{
+  "modules": [
+    {
+      "name": "errors",
+      "path": "lib/errors.py",
+      "responsibility": "异常类（带退出码）与参数校验函数（日期/时刻/工号/项目代码，R-001~R-003）"
+    },
+    {
+      "name": "store",
+      "path": "lib/store.py",
+      "responsibility": "数据文件读写、记录编号分配、15 分钟取整与时长格式化（R-005/R-006）"
+    },
+    {
+      "name": "employees",
+      "path": "lib/employees.py",
+      "responsibility": "员工与项目的登记、列出、关闭（FR-001~FR-005）"
+    },
+    {
+      "name": "records",
+      "path": "lib/records.py",
+      "responsibility": "工时记录的记录、删除、列出、CSV 导入导出（FR-006~FR-010）"
+    },
+    {
+      "name": "stats",
+      "path": "lib/stats.py",
+      "responsibility": "周工时、工资、项目报表与区间汇总（FR-011~FR-015）"
+    },
+    {
+      "name": "parser",
+      "path": "lib/parser.py",
+      "responsibility": "argparse 子命令与参数声明，不调用业务模块"
+    },
+    {
+      "name": "cli",
+      "path": "ts.py",
+      "responsibility": "按命令调用业务模块、打印返回的行、把异常映射为退出码"
+    }
+  ],
+  "interfaces": [
+    {
+      "module": "errors",
+      "signature": "class TsError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "class ValidationError(TsError)"
+    },
+    {
+      "module": "errors",
+      "signature": "class NotFoundError(TsError)"
+    },
+    {
+      "module": "errors",
+      "signature": "class BusinessError(TsError)"
+    },
+    {
+      "module": "errors",
+      "signature": "def parse_date(value: str)"
+    },
+    {
+      "module": "errors",
+      "signature": "def parse_time(value: str)"
+    },
+    {
+      "module": "errors",
+      "signature": "def check_id(value: str) -> str"
+    },
+    {
+      "module": "errors",
+      "signature": "def check_project_code(value: str) -> str"
+    },
+    {
+      "module": "store",
+      "signature": "def load(path: str) -> dict"
+    },
+    {
+      "module": "store",
+      "signature": "def save(path: str, db: dict) -> None"
+    },
+    {
+      "module": "store",
+      "signature": "def next_id(db: dict) -> int"
+    },
+    {
+      "module": "store",
+      "signature": "def round_minutes(minutes: int) -> int"
+    },
+    {
+      "module": "store",
+      "signature": "def fmt_hours(total_minutes: int) -> str"
+    },
+    {
+      "module": "employees",
+      "signature": "def add_employee(db: dict, employee_id: str, name: str, rate: str) -> str"
+    },
+    {
+      "module": "employees",
+      "signature": "def list_employees(db: dict) -> list[str]"
+    },
+    {
+      "module": "employees",
+      "signature": "def add_project(db: dict, code: str, name: str, budget: str | None) -> str"
+    },
+    {
+      "module": "employees",
+      "signature": "def close_project(db: dict, code: str) -> str"
+    },
+    {
+      "module": "employees",
+      "signature": "def list_projects(db: dict) -> list[str]"
+    },
+    {
+      "module": "records",
+      "signature": "def add_entry(db: dict, employee_id: str, project_code: str, date_s: str, start_s: str, end_s: str, note: str) -> str"
+    },
+    {
+      "module": "records",
+      "signature": "def delete_entry(db: dict, entry_id: str) -> str"
+    },
+    {
+      "module": "records",
+      "signature": "def list_entries(db: dict, employee_id: str, dfrom: str | None, dto: str | None) -> list[str]"
+    },
+    {
+      "module": "records",
+      "signature": "def import_csv(db: dict, path: str) -> list[str]"
+    },
+    {
+      "module": "records",
+      "signature": "def export_csv(db: dict, path: str, dfrom: str | None, dto: str | None) -> str"
+    },
+    {
+      "module": "stats",
+      "signature": "def week_report(db: dict, employee_id: str, date_s: str) -> list[str]"
+    },
+    {
+      "module": "stats",
+      "signature": "def pay_report(db: dict, employee_id: str, date_s: str) -> list[str]"
+    },
+    {
+      "module": "stats",
+      "signature": "def project_report(db: dict, code: str) -> list[str]"
+    },
+    {
+      "module": "stats",
+      "signature": "def summary(db: dict, dfrom: str, dto: str) -> list[str]"
+    },
+    {
+      "module": "parser",
+      "signature": "def build_parser() -> argparse.ArgumentParser"
+    },
+    {
+      "module": "cli",
+      "signature": "def main(argv: list[str] | None = None) -> int"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "store",
+      "to": "errors"
+    },
+    {
+      "from": "employees",
+      "to": "store"
+    },
+    {
+      "from": "employees",
+      "to": "errors"
+    },
+    {
+      "from": "records",
+      "to": "store"
+    },
+    {
+      "from": "records",
+      "to": "errors"
+    },
+    {
+      "from": "stats",
+      "to": "store"
+    },
+    {
+      "from": "stats",
+      "to": "errors"
+    },
+    {
+      "from": "cli",
+      "to": "parser"
+    },
+    {
+      "from": "cli",
+      "to": "errors"
+    },
+    {
+      "from": "cli",
+      "to": "employees"
+    },
+    {
+      "from": "cli",
+      "to": "records"
+    },
+    {
+      "from": "cli",
+      "to": "stats"
+    }
+  ],
+  "trace": [
+    {
+      "fr": "FR-001",
+      "interfaces": [
+        "employees.add_employee"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "interfaces": [
+        "employees.list_employees"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "interfaces": [
+        "employees.add_project"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "interfaces": [
+        "employees.close_project"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "interfaces": [
+        "employees.list_projects"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "interfaces": [
+        "records.add_entry",
+        "store.next_id"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "interfaces": [
+        "records.delete_entry"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "interfaces": [
+        "records.list_entries"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "interfaces": [
+        "records.import_csv"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "interfaces": [
+        "records.export_csv"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "interfaces": [
+        "stats.week_report"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "interfaces": [
+        "stats.week_report",
+        "stats.pay_report"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "interfaces": [
+        "stats.pay_report"
+      ]
+    },
+    {
+      "fr": "FR-014",
+      "interfaces": [
+        "stats.project_report"
+      ]
+    },
+    {
+      "fr": "FR-015",
+      "interfaces": [
+        "stats.summary"
+      ]
+    },
+    {
+      "command": "employee add",
+      "interfaces": [
+        "employees.add_employee"
+      ]
+    },
+    {
+      "command": "employee list",
+      "interfaces": [
+        "employees.list_employees"
+      ]
+    },
+    {
+      "command": "project add",
+      "interfaces": [
+        "employees.add_project"
+      ]
+    },
+    {
+      "command": "project close",
+      "interfaces": [
+        "employees.close_project"
+      ]
+    },
+    {
+      "command": "project list",
+      "interfaces": [
+        "employees.list_projects"
+      ]
+    },
+    {
+      "command": "log",
+      "interfaces": [
+        "records.add_entry"
+      ]
+    },
+    {
+      "command": "delete",
+      "interfaces": [
+        "records.delete_entry"
+      ]
+    },
+    {
+      "command": "entries",
+      "interfaces": [
+        "records.list_entries"
+      ]
+    },
+    {
+      "command": "import",
+      "interfaces": [
+        "records.import_csv"
+      ]
+    },
+    {
+      "command": "export",
+      "interfaces": [
+        "records.export_csv"
+      ]
+    },
+    {
+      "command": "week",
+      "interfaces": [
+        "stats.week_report"
+      ]
+    },
+    {
+      "command": "pay",
+      "interfaces": [
+        "stats.pay_report"
+      ]
+    },
+    {
+      "command": "project report",
+      "interfaces": [
+        "stats.project_report"
+      ]
+    },
+    {
+      "command": "summary",
+      "interfaces": [
+        "stats.summary"
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "id": "T1",
+      "module": "errors",
+      "frs": [],
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "module": "store",
+      "frs": [],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "module": "employees",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005"
+      ],
+      "depends_on": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "id": "T4",
+      "module": "records",
+      "frs": [
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "id": "T5",
+      "module": "stats",
+      "frs": [
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "id": "T6",
+      "module": "parser",
+      "frs": [],
+      "depends_on": []
+    },
+    {
+      "id": "T7",
+      "module": "cli",
+      "frs": [],
+      "depends_on": [
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ]
+    }
+  ]
+}

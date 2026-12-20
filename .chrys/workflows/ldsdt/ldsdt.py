@@ -36,18 +36,30 @@ Lab 3 在 Lab 2 之后接上实现模块（详见 implflow.py）：
       ─► impl-stubs                                                      按 manifest 生成只有签名的存根
       ─► loop(batch-brief ─► {task-brief-0..2 ─► impl-writer-0..2} ─► join ─► task-check)
                                                                          一批 3 个模块，入口排最前
-      ─► loop(verify-brief ─► impl-fixer ─► verify-check)                安装、跑场景、按失败项修复
+      ─► impl-verify                                                      安装、跑全部验收场景、留最好一版
       ─► impl-done
 
-时间策略：只有「失败有替代路径」的步骤才有超时（Python 装跑检查的子进程、以及启动前的跳过
-闸门）；智能体节点一律不设 timeout、不设节点级重试——节点失败就是整次运行失败，没有补偿分支。
+Lab 4 在实现之后接上测试模块（详见 testflow.py）：
+    … ─► impl-done ─► test-setup
+      ─► 8 路窄目标测试设计（边界值、错误优先级、状态序列、输出格式、功能交叉各拆窄目标），
+         每波 4 路并行，每路独立校验重做
+      ─► test-merge
+      ─► loop(test-run ─► 机械分诊 ─► 歧义按同因分组交分诊智能体 ─► 每轮只派一个修复者 ─► fix-check
+              ─► 覆盖补缺（可跳过）)
+                                                                         最多 5 轮，验收优先保留最好版本
+      ─► test-finish
+
+时间策略：只有「失败有替代路径」的步骤才有超时，且只用在 Python 节点的子进程上（安装、单场景、
+--help）与启动前的跳过闸门。智能体节点一律不设 timeout、不设节点级重试——节点失败会取消它所在的
+循环并终止整轮，没有补偿分支；时间控制只在 Python 闸门里做（不够就置 skip 跳过这一步）。
+网关卡住时由人手动重启整轮。框架内部的请求级重试照常生效。
 """
 
 import json
 import re
 from pathlib import Path
 
-from chrys.workflows import WorkflowBuilder, WorkflowValue
+from chrys.workflows import Retry, WorkflowBuilder, WorkflowValue
 
 from specformat import extract_json, normalize_fr_id
 from specflow import (
@@ -78,13 +90,46 @@ from implflow import (
     impl_entry_check,
     make_task_brief,
     impl_task_check,
-    impl_verify_brief,
-    impl_verify_check,
+    impl_verify,
     impl_finish,
+)
+from testflow import (
+    MAX_FIX_ROUNDS,
+    TEST_ATTEMPTS,
+    TEST_METHODS,
+    combine_parts,
+    coverage_brief,
+    coverage_merge,
+    test_cases_check,
+    test_fix_brief,
+    test_fix_check,
+    test_finish,
+    test_impl_brief,
+    test_merge,
+    test_part_brief_at,
+    test_part_check_at,
+    test_part_wave_gate,
+    test_run,
+    test_setup,
+    test_triage_brief,
+    test_triage_check,
 )
 
 # 课程系统统一用 ldsdt-qwen；显式指定，避免跟随交互会话的默认模型。
 MODEL = "ldsdt-qwen"
+
+# 智能体节点一律不设 timeout、不设节点级重试：
+#   · 框架内部已经对流停滞、断连、限流做请求级重试，重试会接着已有对话继续，不会重跑
+#     已完成的工具调用。外面再叠一层节点级超时+重试，只会把「网关慢」变成「节点失败」。
+#   · 节点失败会取消它所在的循环并终止整轮运行（DSL 没有「失败后继续」），所以即便
+#     是选做步骤（分诊、修复者、覆盖补缺）也不能靠 timeout 兜底——一次 300 秒的超时
+#     反而会把还剩半小时预算的运行提前判死（实测 library 的分诊在 5.0 分钟超时，整轮
+#     以 node_failed 结束，后面的修复一轮都没跑到）。
+#   · 时间控制只在 Python 节点的闸门里做：剩余时间不够就置 skip 跳过这一步。
+# 网关卡住时由人手动重启整轮，不让设计为了迁就网关而变差。
+def agent_node(builder, name: str, profile: str, *, suffix: str | None = None):
+    return builder.agent(name, model=MODEL, profile=profile, timeout=None,
+                         retry=Retry(max_attempts=1), instructions_suffix=suffix)
 
 # 需求分析的分组并行度：iCode 单次运行最多 4 个并发智能体，留一个余量。
 SPEC_BRANCHES = 3
@@ -133,6 +178,9 @@ def prepare(value: WorkflowValue) -> WorkflowValue:
         # 单次运行的上限：Lab 1 用 15 分钟，Lab 2 起 25 分钟；Lab 3 要同时走设计、
         # 实现与自检，需求也比前两轮大，需求分析留到 1000 秒。
         state["gate_seconds"] = 1000 if lab >= 3 else (720 if lab >= 2 else 660)
+        # 总时限只是「还开不开下一步」的闸门：Lab 4 要在 90 分钟里放下四个模块，
+        # 留 100 秒给评测工具收尾；智能体节点本身不设超时。
+        state["deadline"] = 5300 if lab >= 4 else 2700
     if lab == 0:
         (run_dir / "warmup").mkdir(parents=True, exist_ok=True)
     return WorkflowValue(text=requirement, data=state)
@@ -270,7 +318,7 @@ def finish(value: WorkflowValue) -> WorkflowValue:
 def build_warmup(scope):
     """循环体：生成提示 → 智能体列 FR → 校验并写盘。"""
     brief = scope.python("warmup-brief", warmup_brief, timeout=60)
-    agent = scope.agent("warmup", model=MODEL, profile="ldsdt-warmup")
+    agent = agent_node(scope, "warmup", "ldsdt-warmup")
     check = scope.python("warmup-check", warmup_check, timeout=120)
     scope.edge(brief, agent)
     scope.join([brief, agent], check, combine=combine_reply)
@@ -282,8 +330,8 @@ def build_spec_plan(scope):
     start = scope.python("spec-plan-start", plan_start, timeout=60)
     rules_brief = scope.python("spec-rules-brief", plan_rules_brief, timeout=60)
     slices_brief = scope.python("spec-slices-brief", plan_slices_brief, timeout=60)
-    rules_agent = scope.agent("spec-plan-rules", model=MODEL, profile="ldsdt-spec-planner")
-    slices_agent = scope.agent("spec-plan-slices", model=MODEL, profile="ldsdt-spec-planner")
+    rules_agent = agent_node(scope, "spec-plan-rules", "ldsdt-spec-planner")
+    slices_agent = agent_node(scope, "spec-plan-slices", "ldsdt-spec-planner")
     check = scope.python("spec-plan-check", plan_check, timeout=120)
     for brief, agent in ((rules_brief, rules_agent), (slices_brief, slices_agent)):
         scope.edge(start, brief)
@@ -295,7 +343,7 @@ def build_spec_plan(scope):
 def build_spec_group(scope, index):
     """一路分组：只整理第 index 组小节；不合格就地重做这一组，与其他组互不影响。"""
     brief = scope.python(f"spec-group-brief-{index}", group_brief_at(index), timeout=60)
-    agent = scope.agent(f"spec-writer-{index}", model=MODEL, profile="ldsdt-spec-writer")
+    agent = agent_node(scope, f"spec-writer-{index}", "ldsdt-spec-writer")
     check = scope.python(f"spec-group-check-{index}", group_check_at(index), timeout=120)
     scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
     scope.join([brief, agent], check, combine=combine_reply)
@@ -305,13 +353,13 @@ def build_spec_group(scope, index):
 def build_design(scope):
     """循环体：模块与接口 → 追溯与计划；不合格就带着问题重做需要重做的那一步。"""
     arch = scope.python("design-arch-brief", arch_brief, timeout=60)
-    architect = scope.agent("design-architect", model=MODEL, profile="ldsdt-design-architect")
+    architect = agent_node(scope, "design-architect", "ldsdt-design-architect")
     arch_check_node = scope.python("design-arch-check", arch_check, timeout=120)
     scope.edge(arch, architect, when=lambda v: not (v.data or {}).get("arch_skip"))
     scope.join([arch, architect], arch_check_node, combine=combine_reply)
 
     plan = scope.python("design-plan-brief", design_plan_brief, timeout=60)
-    planner = scope.agent("design-planner", model=MODEL, profile="ldsdt-design-planner")
+    planner = agent_node(scope, "design-planner", "ldsdt-design-planner")
     plan_check_node = scope.python("design-plan-check", design_plan_check, timeout=120)
     scope.edge(arch_check_node, plan)
     scope.edge(plan, planner, when=lambda v: not (v.data or {}).get("plan_skip"))
@@ -322,7 +370,7 @@ def build_design(scope):
 def build_impl_scaffold(scope):
     """循环体：脚手架智能体写 pyproject/README/包入口，安装探针校验。"""
     brief = scope.python("impl-scaffold-brief", impl_scaffold_brief, timeout=60)
-    agent = scope.agent("impl-scaffold", model=MODEL, profile="ldsdt-impl-scaffold")
+    agent = agent_node(scope, "impl-scaffold", "ldsdt-impl-scaffold")
     check = scope.python("impl-scaffold-check", impl_scaffold_check, timeout=420)
     scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
     scope.join([brief, agent], check, combine=combine_reply)
@@ -333,7 +381,7 @@ def build_impl_entry(scope):
     """循环体（入口专轨）：只写入口模块；它单次最长，单独占一路，不拖住业务模块的批次。"""
     brief = scope.python("impl-entry-brief", impl_entry_brief, timeout=60)
     slot = scope.python("impl-entry-task-brief", make_task_brief(0), timeout=60)
-    writer = scope.agent("impl-writer-entry", model=MODEL, profile="ldsdt-impl-writer")
+    writer = agent_node(scope, "impl-writer-entry", "ldsdt-impl-writer")
     check = scope.python("impl-entry-check", impl_entry_check, timeout=420)
     scope.edge(brief, slot)
     scope.edge(slot, writer, when=lambda v: not (v.data or {}).get("skip"))
@@ -347,7 +395,7 @@ def build_impl_tasks(scope):
     writers = []
     for index in range(BATCH_SIZE):
         slot = scope.python(f"impl-task-brief-{index}", make_task_brief(index), timeout=60)
-        writer = scope.agent(f"impl-writer-{index}", model=MODEL, profile="ldsdt-impl-writer")
+        writer = agent_node(scope, f"impl-writer-{index}", "ldsdt-impl-writer")
         scope.edge(brief, slot)
         scope.edge(slot, writer, when=lambda v: not (v.data or {}).get("skip"))
         writers.append(writer)
@@ -356,14 +404,48 @@ def build_impl_tasks(scope):
     return brief, check
 
 
-def build_impl_verify(scope):
-    """循环体：安装 → 跑验收场景 → 只把失败项反馈给智能体；最多两轮修复。"""
-    brief = scope.python("impl-verify-brief", impl_verify_brief, timeout=60)
-    agent = scope.agent("impl-fixer", model=MODEL, profile="ldsdt-impl-integrator")
-    check = scope.python("impl-verify-check", impl_verify_check, timeout=900)
+def build_test_part(scope, index):
+    """一路测试设计：写自己的场景文件；格式不合格就只重做这一路。"""
+    brief = scope.python(f"test-part-brief-{index}", test_part_brief_at(index), timeout=60)
+    agent = agent_node(scope, f"test-designer-{index}", "ldsdt-test-designer")
+    check = scope.python(f"test-part-check-{index}", test_part_check_at(index), timeout=60)
     scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
     scope.join([brief, agent], check, combine=combine_reply)
     return brief, check
+
+
+def build_test_iter(scope):
+    run = scope.python("test-run", test_run, timeout=900)
+    triage_brief = scope.python("test-triage-brief", test_triage_brief, timeout=60)
+    triage = agent_node(scope, "test-triage", "ldsdt-test-triage")
+    triage_check = scope.python("test-triage-check", test_triage_check, timeout=60)
+    fix_brief = scope.python("test-fix-brief", test_fix_brief, timeout=300)
+    test_agent = agent_node(
+        scope, "test-fixer-cases", "ldsdt-test-designer",
+        suffix="这次不是新写场景文件，而是修正被判为测试写错的场景："
+               "只写消息里给出的 fix-cases.yaml 补丁文件，不要改 tests/scenarios.yaml，也不要改代码。")
+    cases_check = scope.python("test-cases-check", test_cases_check, timeout=180)
+    impl_brief = scope.python("test-impl-brief", test_impl_brief, timeout=300)
+    impl_agent = agent_node(scope, "test-fixer-impl", "ldsdt-impl-integrator")
+    fix_check = scope.python("test-fix-check", test_fix_check, timeout=180)
+
+    scope.chain(run, triage_brief)
+    scope.edge(triage_brief, triage, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([triage_brief, triage], triage_check, combine=combine_reply)
+    scope.chain(triage_check, fix_brief)
+    # 同一轮里先修场景（只动 tests/）再修实现（只动 repo/），两段各自审计。
+    scope.edge(fix_brief, test_agent, when=lambda v: bool((v.data or {}).get("fix_cases")))
+    scope.join([fix_brief, test_agent], cases_check, combine=combine_reply)
+    scope.chain(cases_check, impl_brief)
+    scope.edge(impl_brief, impl_agent, when=lambda v: bool((v.data or {}).get("fix_impl")))
+    scope.join([impl_brief, impl_agent], fix_check, combine=combine_reply)
+    coverage_brief_node = scope.python("test-coverage-brief", coverage_brief, timeout=60)
+    coverage_agent = agent_node(scope, "test-coverage", "ldsdt-test-designer")
+    coverage_merge_node = scope.python("test-coverage-merge", coverage_merge, timeout=120)
+    scope.chain(fix_check, coverage_brief_node)
+    scope.edge(coverage_brief_node, coverage_agent, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([coverage_brief_node, coverage_agent], coverage_merge_node, combine=combine_reply)
+    return run, coverage_merge_node
 
 
 prepare_node = wf.python("prepare", prepare)
@@ -392,9 +474,28 @@ impl_task_loop = wf.loop("impl-task-loop", body=build_impl_tasks,
                          until=lambda v: bool((v.data or {}).get("impl_done")), max_iterations=10)
 impl_entry_loop = wf.loop("impl-entry-loop", body=build_impl_entry,
                           until=lambda v: bool((v.data or {}).get("impl_entry_done")), max_iterations=TASK_TRIES)
-impl_verify_loop = wf.loop("impl-verify-loop", body=build_impl_verify,
-                           until=lambda v: bool((v.data or {}).get("impl_verify_done")), max_iterations=4)
+impl_verify_node = wf.python("impl-verify", impl_verify, timeout=900)
 impl_done_node = wf.python("impl-done", impl_finish, timeout=300)
+impl_lab3_done_node = wf.python("impl-lab3-done", finish, timeout=60)
+
+test_setup_node = wf.python("test-setup", test_setup, timeout=180)
+test_part_loops = [
+    wf.loop(f"test-part-loop-{index}",
+            body=lambda scope, index=index: build_test_part(scope, index),
+            until=lambda v: bool((v.data or {}).get("test_part_done")),
+            max_iterations=TEST_ATTEMPTS)
+    for index in range(TEST_METHODS)
+]
+# 12 路窄目标分三波、每波 4 路并行：网关单请求有 600 秒时限，实测每路约 25 token/s，
+# 一次回复连同推理超过约 1.4 万 token 就会超时（超时后框架整段重发，一次白等十分钟）。
+# 所以把测试设计拆成 12 个窄目标、每路只写 4 条场景、只给与本路相关的规约条目，
+# 单次回复远低于时限；每波 4 路用满 iCode 的并发上限。
+TEST_WAVE = 4
+test_merge_node = wf.python("test-merge", test_merge, timeout=120)
+test_iter_loop = wf.loop("test-iter-loop", body=build_test_iter,
+                         until=lambda v: bool((v.data or {}).get("test_done")),
+                         max_iterations=MAX_FIX_ROUNDS + 1)
+test_finish_node = wf.python("test-finish", test_finish, timeout=300)
 
 wf.start(prepare_node)
 wf.switch(prepare_node, [(lambda v: (v.data or {}).get("lab") >= 1, plan_loop)], default=warmup_loop)
@@ -403,14 +504,31 @@ for group_loop in group_loops:
 wf.join([plan_loop, *group_loops], groups_merge_node, combine=combine_groups)
 wf.chain(groups_merge_node, finalize_node)
 wf.switch(finalize_node, [(lambda v: (v.data or {}).get("lab") >= 2, design_loop)], default=spec_done_node)
-wf.switch(design_loop, [(lambda v: (v.data or {}).get("lab") >= 3, impl_setup_node)], default=design_done_node)
+# Lab 4 按「需求 → 设计 → 实现 → 测试」的顺序推进：先把 40 分的验收产物做出来，
+# 再做场景设计与迭代。每写完一路场景都会立刻落盘，后续智能体卡住也不丢已经生成的场景。
+wf.switch(design_loop, [(lambda v: (v.data or {}).get("lab") >= 3, impl_setup_node)],
+          default=design_done_node)
 wf.chain(impl_setup_node, impl_scaffold_loop, impl_stub_node, impl_task_loop)
 wf.edge(impl_stub_node, impl_entry_loop)
-wf.join([impl_stub_node, impl_task_loop, impl_entry_loop], impl_verify_loop, combine=combine_tracks)
-wf.chain(impl_verify_loop, impl_done_node)
+wf.join([impl_stub_node, impl_task_loop, impl_entry_loop], impl_verify_node, combine=combine_tracks)
+wf.chain(impl_verify_node, impl_done_node)
+wf.switch(impl_done_node, [(lambda v: (v.data or {}).get("lab") >= 4, test_setup_node)],
+          default=impl_lab3_done_node)
+test_waves = [test_part_loops[i:i + TEST_WAVE] for i in range(0, TEST_METHODS, TEST_WAVE)]
+for part_loop in test_waves[0]:
+    wf.edge(test_setup_node, part_loop)
+for wave_index, wave in enumerate(test_waves[1:], start=1):
+    gate = wf.python(f"test-part-wave-{wave_index}", test_part_wave_gate, timeout=60)
+    wf.join(test_waves[wave_index - 1], gate, combine=combine_parts)
+    for part_loop in wave:
+        wf.edge(gate, part_loop)
+wf.join(test_waves[-1], test_merge_node, combine=combine_parts)
+wf.chain(test_merge_node, test_iter_loop)
+wf.chain(test_iter_loop, test_finish_node)
 wf.chain(warmup_loop, finish_node)
 wf.output(finish_node)
 wf.output(spec_done_node)
 wf.output(design_done_node)
-wf.output(impl_done_node)
+wf.output(impl_lab3_done_node)
+wf.output(test_finish_node)
 workflow = wf.build()

@@ -1,0 +1,2367 @@
+- id: T-001
+  covers:
+  - FR-001
+  - R-007
+  steps:
+  - run:
+    - employee
+    - add
+    - E100
+    - Alice
+    - --rate
+    - '12.345'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid rate 12.345'
+  - run:
+    - employee
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - No employees
+- id: T-002
+  covers:
+  - FR-007
+  - FR-008
+  - R-011
+  steps:
+  - run:
+    - employee
+    - add
+    - E200
+    - Bob
+    - --rate
+    - '10.00'
+    expect:
+      stdout_contains:
+      - Employee E200 added
+  - run:
+    - project
+    - add
+    - PRJ
+    - Work
+    expect:
+      stdout_contains:
+      - Project PRJ added
+  - run:
+    - log
+    - E200
+    - PRJ
+    - '2026-12-01'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (1:00)'
+  - run:
+    - delete
+    - '01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Deleted #1'
+  - run:
+    - entries
+    - E200
+    expect:
+      exit: 0
+      stdout_contains:
+      - No entries
+- id: T-003
+  covers:
+  - FR-006
+  - R-004
+  steps:
+  - run:
+    - employee
+    - add
+    - E300
+    - Cara
+    - --rate
+    - '20.00'
+    expect:
+      stdout_contains:
+      - Employee E300 added
+  - run:
+    - project
+    - add
+    - PRJ
+    - Dev
+    expect:
+      stdout_contains:
+      - Project PRJ added
+  - run:
+    - log
+    - E300
+    - PRJ
+    - '2026-12-02'
+    - 09:00
+    - '21:00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Logged #1 (12:00)'
+  - run:
+    - log
+    - E300
+    - PRJ
+    - '2026-12-03'
+    - 00:00
+    - '12:01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: entry longer than 12 hours'
+  - run:
+    - entries
+    - E300
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1'
+      stdout_not_contains:
+      - '2026-12-03'
+- id: T-004
+  covers:
+  - FR-009
+  - R-010
+  files:
+    fixtures/one.csv: 'employee,project,date,start,end,note
+
+      E400,PRJ,2026-12-01,09:00,10:30,ok
+
+      '
+  steps:
+  - run:
+    - employee
+    - add
+    - E400
+    - Dan
+    - --rate
+    - '8.00'
+    expect:
+      stdout_contains:
+      - Employee E400 added
+  - run:
+    - project
+    - add
+    - PRJ
+    - Ops
+    expect:
+      stdout_contains:
+      - Project PRJ added
+  - run:
+    - import
+    - fixtures/one.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Imported 1 entry, skipped 0
+      stdout_not_contains:
+      - Imported 1 entries
+  - run:
+    - entries
+    - E400
+    expect:
+      exit: 0
+      stdout_regex: (?s)#1.*PRJ.*1:30
+- id: T-005
+  covers:
+  - FR-008
+  - R-004
+  - R-006
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '20'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-15'
+    - '22:00'
+    - 02:00
+    expect:
+      stdout_contains:
+      - 'Logged #1 (4:00)'
+  - run:
+    - entries
+    - E001
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  2026-12-15  22:00-02:00+1  ABC  4:00'
+- id: T-006
+  covers:
+  - R-002
+  - FR-006
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '20'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-15'
+    - '23:59'
+    - 00:30
+    expect:
+      stdout_contains:
+      - 'Logged #1 (0:30)'
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-16'
+    - 09:60
+    - '10:00'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid time 09:60'
+- id: T-007
+  covers:
+  - R-001
+  - FR-006
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '20'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-02-28'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (1:00)'
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-02-30'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid date 2026-02-30'
+- id: T-008
+  covers:
+  - FR-011
+  - FR-012
+  - R-008
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '20'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-18'
+    - 09:00
+    - '18:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (9:00)'
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-19'
+    - 09:00
+    - '17:00'
+    expect:
+      stdout_contains:
+      - 'Logged #2 (8:00)'
+  - run:
+    - week
+    - E001
+    - '2026-12-15'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Fri  2026-12-18  9:00
+      - Sat  2026-12-19  8:00
+      - Total  17:00
+      - Overtime  8:00
+- id: T-009
+  covers:
+  - FR-001
+  - FR-002
+  - R-007
+  steps:
+  - run:
+    - employee
+    - add
+    - E002
+    - Lin
+    - --rate
+    - '0.01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E002 added
+  - run:
+    - employee
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - E002  Lin  0.01
+  - run:
+    - employee
+    - add
+    - E003
+    - Zero
+    - --rate
+    - '0'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid rate 0'
+  - run:
+    - employee
+    - add
+    - E004
+    - Many
+    - --rate
+    - '1.999'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid rate 1.999'
+- id: T-010
+  covers:
+  - FR-013
+  - FR-006
+  - R-005
+  - R-007
+  steps:
+  - run:
+    - employee
+    - add
+    - E010
+    - Ana
+    - --rate
+    - '10.01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E010 added
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect:
+      exit: 0
+      stdout_contains:
+      - Project ABC added
+  - run:
+    - log
+    - E010
+    - ABC
+    - '2026-12-15'
+    - 09:00
+    - '11:30'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Logged #1 (2:30)'
+  - run:
+    - pay
+    - E010
+    - '2026-12-15'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Regular  2:30  25.03
+      - Overtime  0:00  0.00
+      - Total  25.03
+- id: T-011
+  covers:
+  - FR-003
+  - FR-005
+  - R-003
+  steps:
+  - run:
+    - project
+    - add
+    - ＡＢＣ
+    - Test
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid project code ＡＢＣ'
+  - run:
+    - project
+    - add
+    - XYZ
+    - Café
+    expect:
+      exit: 0
+      stdout_contains:
+      - Project XYZ added
+  - run:
+    - project
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - XYZ  Café  open
+- id: T-012
+  covers:
+  - FR-003
+  - FR-005
+  - R-003
+  steps:
+  - run:
+    - project
+    - add
+    - ABCDEF
+    - Six
+    expect:
+      exit: 0
+      stdout_contains:
+      - Project ABCDEF added
+  - run:
+    - project
+    - add
+    - ABCDEFG
+    - Seven
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid project code ABCDEFG'
+  - run:
+    - project
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - ABCDEF  Six
+- id: T-013
+  covers:
+  - FR-001
+  - R-009
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '0'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid rate 0'
+      stdout_not_contains:
+      - Employee E001 added
+- id: T-014
+  covers:
+  - FR-006
+  - R-001
+  - R-009
+  steps:
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-02-30'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid date 2026-02-30'
+      stdout_not_contains:
+      - Logged
+- id: T-015
+  covers:
+  - FR-001
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '25.00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '30.00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: employee E001 already exists'
+      stdout_not_contains:
+      - Employee E001 added
+- id: T-016
+  covers:
+  - FR-009
+  - R-010
+  files:
+    fixtures/bad.csv: 'employee,project,date,start,end,note
+
+      E999,ABC,2026-01-01,09:00,10:00,x
+
+      E888,ABC,2026-01-01,09:00,10:00,x
+
+      '
+  steps:
+  - run:
+    - import
+    - fixtures/bad.csv
+    expect:
+      exit: 0
+      stderr_contains:
+      - 'line 2: unknown employee'
+      - 'line 3: unknown employee'
+      stdout_contains:
+      - Imported 0 entries, skipped 2
+- id: T-017
+  covers:
+  - FR-006
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - project
+    - add
+    - ABC
+    - Core
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-19'
+    - 00:00
+    - '13:00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: entry longer than 12 hours'
+      stdout_not_contains:
+      - Logged
+- id: T-018
+  covers:
+  - FR-006
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - project
+    - add
+    - ABC
+    - Core
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-19'
+    - '10:00'
+    - '11:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (1:00)'
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-19'
+    - '10:30'
+    - '11:30'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: overlaps entry #1'
+      stdout_not_contains:
+      - Logged
+- id: T-019
+  covers:
+  - FR-006
+  - R-009
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - project
+    - add
+    - ABC
+    - Core
+    expect: {}
+  - run:
+    - project
+    - close
+    - ABC
+    expect:
+      stdout_contains:
+      - Project ABC closed
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-19'
+    - 00:00
+    - '13:00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: project ABC is closed'
+      stdout_not_contains:
+      - Logged
+- id: T-020
+  covers:
+  - FR-006
+  - R-005
+  - R-006
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - project
+    - add
+    - ABC
+    - Core
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-19'
+    - 00:00
+    - '12:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (12:00)'
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-12-19'
+    - '12:00'
+    - '13:00'
+    expect:
+      stdout_contains:
+      - 'Logged #2 (1:00)'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_regex: (?s)#1  2026-12-19  00:00-12:00  ABC  12:00.*#2  2026-12-19  12:00-13:00  ABC  1:00
+- id: T-021
+  covers:
+  - FR-006
+  - FR-007
+  - FR-008
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '50'
+    expect: {}
+  - run:
+    - project
+    - add
+    - P1
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-01-01'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (1:00)'
+  - run:
+    - delete
+    - '1'
+    expect:
+      stdout_contains:
+      - 'Deleted #1'
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-01-02'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #2 (1:00)'
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-01-03'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #3 (1:00)'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#2  '
+      - '#3  '
+      stdout_not_contains:
+      - '#1  '
+- id: T-022
+  covers:
+  - FR-006
+  - FR-008
+  - R-009
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '50'
+    expect: {}
+  - run:
+    - project
+    - add
+    - P1
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-01-01'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (1:00)'
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-01-01'
+    - 09:30
+    - '10:00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: overlaps entry #1'
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-01-02'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #2 (1:00)'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#1  '
+      - '#2  '
+      stdout_not_contains:
+      - '#3  '
+- id: T-023
+  covers:
+  - FR-007
+  - FR-008
+  - R-011
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '50'
+    expect: {}
+  - run:
+    - project
+    - add
+    - P1
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-01-01'
+    - 09:00
+    - '10:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (1:00)'
+  - run:
+    - delete
+    - '99'
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: entry 99 not found'
+  - run:
+    - delete
+    - '01'
+    expect:
+      stdout_contains:
+      - 'Deleted #1'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - No entries
+- id: T-024
+  covers:
+  - FR-004
+  - FR-005
+  - FR-006
+  - FR-014
+  - R-010
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10'
+    expect:
+      exit: 0
+  - run:
+    - project
+    - add
+    - P1
+    - Alpha
+    expect:
+      exit: 0
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-12-14'
+    - 09:00
+    - '12:00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Logged #1 (3:00)'
+  - run:
+    - project
+    - close
+    - P1
+    expect:
+      exit: 0
+      stdout_contains:
+      - Project P1 closed
+  - run:
+    - project
+    - close
+    - P1
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: project P1 already closed'
+  - run:
+    - log
+    - E001
+    - P1
+    - '2026-12-15'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: project P1 is closed'
+  - run:
+    - project
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - P1  Alpha  closed  3:00
+  - run:
+    - project
+    - report
+    - P1
+    expect:
+      exit: 0
+      stdout_contains:
+      - E001  Alice  3:00
+      - Total  3:00
+- id: T-025
+  covers:
+  - FR-004
+  - FR-005
+  - FR-006
+  - FR-014
+  steps:
+  - run:
+    - employee
+    - add
+    - E002
+    - Bob
+    - --rate
+    - '10'
+    expect:
+      exit: 0
+  - run:
+    - project
+    - add
+    - P2
+    - Beta
+    expect:
+      exit: 0
+  - run:
+    - project
+    - close
+    - P2
+    expect:
+      exit: 0
+      stdout_contains:
+      - Project P2 closed
+  - run:
+    - log
+    - E002
+    - P2
+    - '2026-12-14'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: project P2 is closed'
+  - run:
+    - project
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - P2  Beta  closed  0:00
+  - run:
+    - project
+    - report
+    - P2
+    expect:
+      exit: 0
+      stdout_contains:
+      - No entries
+      stdout_not_contains:
+      - E002
+- id: T-026
+  covers:
+  - FR-004
+  - FR-005
+  - FR-006
+  - R-010
+  steps:
+  - run:
+    - employee
+    - add
+    - E003
+    - Carol
+    - --rate
+    - '10'
+    expect:
+      exit: 0
+  - run:
+    - project
+    - add
+    - P3
+    - Gamma
+    expect:
+      exit: 0
+  - run:
+    - project
+    - add
+    - P4
+    - Delta
+    expect:
+      exit: 0
+  - run:
+    - log
+    - E003
+    - P3
+    - '2026-12-14'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Logged #1 (1:00)'
+  - run:
+    - project
+    - close
+    - P3
+    expect:
+      exit: 0
+      stdout_contains:
+      - Project P3 closed
+  - run:
+    - log
+    - E003
+    - P4
+    - '2026-12-14'
+    - '11:00'
+    - '12:00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Logged #2 (1:00)'
+  - run:
+    - project
+    - list
+    expect:
+      exit: 0
+      stdout_regex: (?s)P3  Gamma  closed  1:00.*P4  Delta  open  1:00
+- id: T-027
+  covers:
+  - FR-001
+  - FR-003
+  - FR-004
+  - FR-006
+  - FR-011
+  - FR-012
+  - FR-013
+  - FR-014
+  - FR-015
+  - R-006
+  - R-008
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect:
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - employee
+    - add
+    - E002
+    - Bob
+    - --rate
+    - '20.00'
+    expect: {}
+  - run:
+    - project
+    - add
+    - PROJ
+    - Alpha
+    - --budget
+    - '100'
+    expect:
+      stdout_contains:
+      - Project PROJ added
+  - run:
+    - log
+    - E001
+    - PROJ
+    - '2026-12-14'
+    - 09:00
+    - '17:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (8:00)'
+  - run:
+    - log
+    - E002
+    - PROJ
+    - '2026-12-14'
+    - '10:00'
+    - '18:00'
+    expect:
+      stdout_contains:
+      - 'Logged #2 (8:00)'
+  - run:
+    - log
+    - E001
+    - PROJ
+    - '2026-12-19'
+    - 09:00
+    - '18:00'
+    expect:
+      stdout_contains:
+      - 'Logged #3 (9:00)'
+  - run:
+    - project
+    - close
+    - PROJ
+    expect:
+      stdout_contains:
+      - Project PROJ closed
+  - run:
+    - log
+    - E001
+    - PROJ
+    - '2026-12-16'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: project PROJ is closed'
+  - run:
+    - project
+    - report
+    - PROJ
+    expect:
+      stdout_regex: (?s)E001  Alice  17:00.*E002  Bob  8:00.*Total  25:00
+      stdout_contains:
+      - used 25.0%
+  - run:
+    - week
+    - E001
+    - '2026-12-15'
+    expect:
+      stdout_contains:
+      - Total  17:00
+      - Overtime  9:00
+  - run:
+    - pay
+    - E001
+    - '2026-12-15'
+    expect:
+      stdout_contains:
+      - Regular  8:00  80.00
+      - Overtime  9:00  135.00
+      - Total  215.00
+  - run:
+    - summary
+    - --from
+    - '2026-12-14'
+    - --to
+    - '2026-12-20'
+    expect:
+      stdout_contains:
+      - PROJ  25:00
+      - Total  25:00
+- id: T-028
+  covers:
+  - FR-009
+  - FR-008
+  - FR-014
+  - R-010
+  files:
+    data.csv: 'employee,project,date,start,end,note
+
+      E001,PROJ,2026-12-14,09:00,13:00,a
+
+      E001,PROJ,2026-12-14,12:00,14:00,b
+
+      E002,PROJ,2026-12-15,09:00,13:00,c
+
+      E001,NOPROJ,2026-12-15,09:00,10:00,d
+
+      '
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - employee
+    - add
+    - E002
+    - Bob
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - project
+    - add
+    - PROJ
+    - Alpha
+    expect: {}
+  - run:
+    - import
+    - data.csv
+    expect:
+      stdout_contains:
+      - Imported 2 entries, skipped 2
+      stderr_contains:
+      - 'line 3: overlaps entry #1'
+      - 'line 5: unknown project'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#1  2026-12-14  09:00-13:00  PROJ  4:00'
+      stdout_not_contains:
+      - '12:00'
+  - run:
+    - project
+    - report
+    - PROJ
+    expect:
+      stdout_regex: (?s)E001  Alice  4:00.*E002  Bob  4:00.*Total  8:00
+- id: T-029
+  covers:
+  - FR-006
+  - FR-014
+  - R-005
+  - R-006
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - employee
+    - add
+    - E002
+    - Bob
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - project
+    - add
+    - PROJ
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - PROJ
+    - '2026-12-14'
+    - 09:00
+    - '11:37'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (2:30)'
+  - run:
+    - log
+    - E002
+    - PROJ
+    - '2026-12-14'
+    - '13:00'
+    - '15:43'
+    expect:
+      stdout_contains:
+      - 'Logged #2 (2:45)'
+  - run:
+    - project
+    - report
+    - PROJ
+    expect:
+      stdout_regex: (?s)E002  Bob  2:45.*E001  Alice  2:30.*Total  5:15
+- id: T-030
+  covers:
+  - FR-006
+  - FR-008
+  - R-009
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - project
+    - add
+    - PROJ
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - PROJ
+    - '2026-12-14'
+    - 09:00
+    - '17:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (8:00)'
+  - run:
+    - log
+    - E001
+    - PROJ
+    - '2026-12-14'
+    - 08:00
+    - '22:00'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: entry longer than 12 hours'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#1  2026-12-14  09:00-17:00  PROJ  8:00'
+      stdout_not_contains:
+      - 08:00
+- id: T-031
+  covers:
+  - FR-001
+  - FR-002
+  - R-007
+  - R-010
+  steps:
+  - run:
+    - employee
+    - list
+    expect:
+      stdout_contains:
+      - No employees
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '20.5'
+    expect:
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - employee
+    - list
+    expect:
+      stdout_contains:
+      - E001  Alice  20.50
+- id: T-032
+  covers:
+  - FR-001
+  - FR-003
+  - FR-008
+  - FR-009
+  - R-006
+  - R-010
+  files:
+    data.csv: 'employee,project,date,start,end,note
+
+      E001,ABC,2026-01-12,09:00,09:15,
+
+      '
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '20'
+    expect:
+      stdout_contains:
+      - Employee E001 added
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect:
+      stdout_contains:
+      - Project ABC added
+  - run:
+    - import
+    - data.csv
+    expect:
+      stdout_contains:
+      - Imported 1 entry, skipped 0
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#1  2026-01-12  09:00-09:15  ABC  0:15'
+- id: T-033
+  covers:
+  - FR-006
+  - FR-013
+  - R-006
+  - R-007
+  steps:
+  - run:
+    - employee
+    - add
+    - E101
+    - Bob
+    - --rate
+    - '10'
+    expect:
+      stdout_contains:
+      - Employee E101 added
+  - run:
+    - project
+    - add
+    - XYZ
+    - Zeta
+    expect:
+      stdout_contains:
+      - Project XYZ added
+  - run:
+    - log
+    - E101
+    - XYZ
+    - '2026-01-12'
+    - 09:00
+    - '17:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (8:00)'
+  - run:
+    - pay
+    - E101
+    - '2026-01-12'
+    expect:
+      stdout_contains:
+      - Regular  8:00  80.00
+      - Overtime  0:00  0.00
+      - Total  80.00
+- id: T-034
+  covers:
+  - FR-003
+  - FR-006
+  - FR-014
+  - R-007
+  steps:
+  - run:
+    - employee
+    - add
+    - E201
+    - Carol
+    - --rate
+    - '5'
+    expect:
+      stdout_contains:
+      - Employee E201 added
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    - --budget
+    - '100'
+    expect:
+      stdout_contains:
+      - Project ABC added
+  - run:
+    - log
+    - E201
+    - ABC
+    - '2026-01-12'
+    - 09:00
+    - '17:00'
+    expect:
+      stdout_contains:
+      - 'Logged #1 (8:00)'
+  - run:
+    - project
+    - report
+    - ABC
+    expect:
+      stdout_contains:
+      - E201  Carol  8:00
+      - Total  8:00
+      - used 8.0%
+- id: T-035
+  covers:
+  - FR-014
+  - R-010
+  steps:
+  - run:
+    - employee
+    - add
+    - E002
+    - Bob
+    - --rate
+    - '12.00'
+    expect: {}
+  - run:
+    - employee
+    - add
+    - E003
+    - Carol
+    - --rate
+    - '15.00'
+    expect: {}
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - project
+    - add
+    - AAA
+    - Alpha
+    - --budget
+    - '7'
+    expect: {}
+  - run:
+    - log
+    - E002
+    - AAA
+    - '2026-01-05'
+    - 09:00
+    - '12:00'
+    expect: {}
+  - run:
+    - log
+    - E003
+    - AAA
+    - '2026-01-05'
+    - '13:00'
+    - '15:00'
+    expect: {}
+  - run:
+    - log
+    - E001
+    - AAA
+    - '2026-01-06'
+    - 09:00
+    - '12:00'
+    expect: {}
+  - run:
+    - project
+    - report
+    - AAA
+    expect:
+      stdout_regex: (?s)E001.*E002.*E003.*Total  8:00.*Budget  7:00  used 114.3%  OVER
+- id: T-036
+  covers:
+  - FR-015
+  - R-010
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ZZZ
+    - Zed
+    expect: {}
+  - run:
+    - project
+    - add
+    - MMM
+    - Mid
+    expect: {}
+  - run:
+    - project
+    - add
+    - AAA
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ZZZ
+    - '2026-03-10'
+    - 09:00
+    - '13:00'
+    expect: {}
+  - run:
+    - log
+    - E001
+    - AAA
+    - '2026-03-11'
+    - 09:00
+    - '11:00'
+    expect: {}
+  - run:
+    - log
+    - E001
+    - MMM
+    - '2026-03-12'
+    - 09:00
+    - '10:30'
+    expect: {}
+  - run:
+    - summary
+    - --from
+    - '2026-03-10'
+    - --to
+    - '2026-03-12'
+    expect:
+      stdout_regex: (?s)AAA  2:00.*MMM  1:30.*ZZZ  4:00.*Total  7:30
+- id: T-037
+  covers:
+  - FR-014
+  - FR-015
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10.00'
+    expect: {}
+  - run:
+    - project
+    - add
+    - AAA
+    - Alpha
+    expect: {}
+  - run:
+    - project
+    - report
+    - AAA
+    expect:
+      stdout_contains:
+      - No entries
+  - run:
+    - summary
+    - --from
+    - '2026-05-01'
+    - --to
+    - '2026-05-02'
+    expect:
+      stdout_contains:
+      - No entries
+- id: T-038
+  covers:
+  - FR-009
+  - FR-008
+  - FR-004
+  - FR-006
+  - R-001
+  - R-002
+  - R-005
+  - R-006
+  files:
+    fixtures/imp.csv: 'employee,project,date,start,end,note
+
+      E001,ABC,2026-01-05,09:00,10:07,ok
+
+      E001,ABC,2026-01-05,11:00,12:00,ok
+
+      E001,ABC,2026-01-05,09:00,10:00
+
+      E999,XYZ,2026-02-30,25:00,26:00,x
+
+      E001,XYZ,2026-01-05,09:00,10:00,x
+
+      E001,ABC,2026-02-30,09:00,10:00,x
+
+      E001,ABC,2026-01-05,25:00,10:00,x
+
+      E001,ABC,2026-01-05,10:00,10:00,x
+
+      E001,DEF,2026-01-05,09:00,10:00,x
+
+      E001,ABC,2026-01-08,08:00,21:00,x
+
+      E001,ABC,2026-01-05,11:30,12:00,x
+
+      E001,ABC,2026-01-06,08:00,09:30,"a, b"
+
+      '
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect: {}
+  - run:
+    - project
+    - add
+    - DEF
+    - Delta
+    expect: {}
+  - run:
+    - project
+    - close
+    - DEF
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-01-04'
+    - 09:00
+    - '10:00'
+    expect: {}
+  - run:
+    - import
+    - fixtures/imp.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Imported 3 entries, skipped 9
+      stderr_contains:
+      - 'line 4: wrong number of fields'
+      - 'line 5: unknown employee'
+      - 'line 6: unknown project'
+      - 'line 7: invalid date'
+      - 'line 8: invalid time'
+      - 'line 9: zero duration'
+      - 'line 10: project closed'
+      - 'line 11: longer than 12 hours'
+      - 'line 12: overlaps entry #3'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#1  2026-01-04  09:00-10:00  ABC  1:00'
+      - '#2  2026-01-05  09:00-10:07  ABC  1:00'
+      - '#4  2026-01-06  08:00-09:30  ABC  1:30'
+- id: T-039
+  covers:
+  - FR-010
+  - FR-009
+  - R-010
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-01-05'
+    - 09:00
+    - '10:00'
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-01-06'
+    - 09:00
+    - '10:00'
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-01-06'
+    - '14:00'
+    - '15:00'
+    expect: {}
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-01-07'
+    - 08:00
+    - 09:00
+    expect: {}
+  - run:
+    - export
+    - fixtures/out.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Exported 4 entries
+  - run:
+    - export
+    - fixtures/out.csv
+    - --from
+    - '2026-01-06'
+    - --to
+    - '2026-01-06'
+    expect:
+      stdout_contains:
+      - Exported 2 entries
+  - run:
+    - import
+    - fixtures/out.csv
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: bad header'
+- id: T-040
+  covers:
+  - FR-009
+  - FR-008
+  - FR-004
+  - R-010
+  - R-006
+  files:
+    fixtures/hdr.csv: 'employee,project,date,start,end
+
+      E001,ABC,2026-01-05,09:00,10:00
+
+      '
+    fixtures/one.csv: 'employee,project,date,start,end,note
+
+      E001,ABC,2026-01-05,09:00,10:00,ok
+
+      '
+    fixtures/mid.csv: 'employee,project,date,start,end,note
+
+      E001,ABC,2026-01-05,23:00,01:00,night
+
+      E001,ABC,2026-01-06,00:30,02:00,next
+
+      '
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - Alice
+    - --rate
+    - '10'
+    expect: {}
+  - run:
+    - project
+    - add
+    - ABC
+    - Alpha
+    expect: {}
+  - run:
+    - import
+    - fixtures/hdr.csv
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: bad header'
+  - run:
+    - import
+    - fixtures/sub/missing.csv
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: file not found: fixtures/sub/missing.csv'
+  - run:
+    - import
+    - fixtures/mid.csv
+    expect:
+      stdout_contains:
+      - Imported 1 entry, skipped 1
+      stderr_contains:
+      - 'line 3: overlaps entry #1'
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#1  2026-01-05  23:00-01:00  ABC  2:00'
+  - run:
+    - import
+    - fixtures/one.csv
+    expect:
+      stdout_contains:
+      - Imported 1 entry, skipped 0
+  - run:
+    - entries
+    - E001
+    expect:
+      stdout_contains:
+      - '#2  2026-01-05  09:00-10:00  ABC  1:00'
+- id: T-041
+  covers:
+  - FR-001
+  - FR-003
+  - FR-006
+  - FR-008
+  steps:
+  - run:
+    - employee
+    - add
+    - E101
+    - Alice
+    - --rate
+    - '20.00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Employee E101 added
+  - run:
+    - project
+    - add
+    - PRJ
+    - Widget
+    expect:
+      stdout_contains:
+      - Project PRJ added
+  - run:
+    - log
+    - E101
+    - PRJ
+    - '2026-02-25'
+    - 09:00
+    - '10:30'
+    expect: {}
+  - run:
+    - log
+    - E101
+    - PRJ
+    - '2026-03-02'
+    - 09:00
+    - '12:00'
+    expect: {}
+  - run:
+    - log
+    - E101
+    - PRJ
+    - '2026-03-05'
+    - 09:00
+    - '11:00'
+    expect:
+      stdout_contains:
+      - 'Logged #3 (2:00)'
+  - run:
+    - entries
+    - E101
+    - --to
+    - '2026-03-04'
+    expect:
+      exit: 0
+      stdout_regex: (?s)#1  2026-02-25  09:00-10:30  PRJ  1:30.*#2  2026-03-02  09:00-12:00  PRJ  3:00
+      stdout_not_contains:
+      - '2026-03-05'
+- id: T-042
+  covers:
+  - FR-006
+  - FR-008
+  - FR-010
+  - R-004
+  - R-010
+  steps:
+  - run:
+    - employee
+    - add
+    - E201
+    - Bob
+    - --rate
+    - '10'
+    expect: {}
+  - run:
+    - project
+    - add
+    - XYZ
+    - Gadget
+    expect: {}
+  - run:
+    - log
+    - E201
+    - XYZ
+    - '2026-04-01'
+    - '22:30'
+    - 01:15
+    expect:
+      stdout_contains:
+      - 'Logged #1 (2:45)'
+  - run:
+    - entries
+    - E201
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  2026-04-01  22:30-01:15+1  XYZ  2:45'
+  - run:
+    - export
+    - out.csv
+    expect:
+      stdout_contains:
+      - Exported 1 entry
+- id: T-043
+  covers:
+  - FR-007
+  - FR-015
+  - R-005
+  steps:
+  - run:
+    - employee
+    - add
+    - E301
+    - Carol
+    - --rate
+    - '15'
+    expect: {}
+  - run:
+    - project
+    - add
+    - AAA
+    - One
+    expect: {}
+  - run:
+    - project
+    - add
+    - BBB
+    - Two
+    expect: {}
+  - run:
+    - log
+    - E301
+    - AAA
+    - '2026-05-04'
+    - 08:00
+    - '10:00'
+    expect: {}
+  - run:
+    - log
+    - E301
+    - BBB
+    - '2026-05-18'
+    - 08:00
+    - 08:37
+    expect:
+      stdout_contains:
+      - 'Logged #2 (0:30)'
+  - run:
+    - summary
+    - --from
+    - '2026-05-01'
+    - --to
+    - '2026-05-18'
+    expect:
+      stdout_regex: AAA  2:00\nBBB  0:30\nTotal  2:30
+  - run:
+    - delete
+    - '2'
+    expect:
+      stdout_contains:
+      - 'Deleted #2'
+  - run:
+    - summary
+    - --from
+    - '2026-05-01'
+    - --to
+    - '2026-05-18'
+    expect:
+      exit: 0
+      stdout_contains:
+      - AAA  2:00
+      - Total  2:00
+      stdout_not_contains:
+      - BBB
+- id: T-044
+  covers:
+  - FR-006
+  - FR-008
+  - FR-015
+  - R-005
+  steps:
+  - run:
+    - employee
+    - add
+    - E401
+    - Dan
+    - --rate
+    - '12'
+    expect: {}
+  - run:
+    - project
+    - add
+    - CCC
+    - Thing
+    expect: {}
+  - run:
+    - log
+    - E401
+    - CCC
+    - '2026-06-01'
+    - 09:00
+    - 09:23
+    expect:
+      stdout_contains:
+      - 'Logged #1 (0:30)'
+  - run:
+    - log
+    - E401
+    - CCC
+    - '2026-06-01'
+    - '10:00'
+    - '10:07'
+    - --note
+    - misc stuff
+    expect:
+      stdout_contains:
+      - 'Logged #2 (0:00)'
+  - run:
+    - entries
+    - E401
+    expect:
+      stdout_regex: (?s)#1  2026-06-01  09:00-09:23  CCC  0:30.*#2  2026-06-01  10:00-10:07  CCC  0:00
+  - run:
+    - summary
+    - --from
+    - '2026-07-01'
+    - --to
+    - '2026-07-31'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No entries
+- id: T-045
+  covers:
+  - R-003
+  steps:
+  - run:
+    - log
+    - e001
+    - ABC
+    - '2026-01-15'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid id e001'
+- id: T-046
+  covers:
+  - R-003
+  steps:
+  - run:
+    - project
+    - add
+    - ABC
+    - '   '
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: empty name'
+- id: T-047
+  covers:
+  - R-004
+  steps:
+  - run:
+    - log
+    - E001
+    - ABC
+    - '2026-01-15'
+    - 09:00
+    - 09:00
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: zero duration'
+- id: T-048
+  covers:
+  - R-009
+  steps:
+  - run:
+    - log
+    - E999
+    - ABC
+    - '2026-01-15'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: employee E999 not found'
+- id: T-049
+  covers:
+  - R-009
+  steps:
+  - run:
+    - employee
+    - add
+    - E001
+    - 张三
+    - --rate
+    - '100'
+    expect:
+      exit: 0
+  - run:
+    - log
+    - E001
+    - ZZZ
+    - '2026-01-15'
+    - 09:00
+    - '10:00'
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: project ZZZ not found'
+- id: T-050
+  covers:
+  - FR-003
+  steps:
+  - run:
+    - project
+    - add
+    - ABC
+    - 测试
+    - --budget
+    - '0'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid budget 0'
+- id: T-051
+  covers:
+  - FR-003
+  steps:
+  - run:
+    - project
+    - add
+    - ABC
+    - 测试
+    expect:
+      exit: 0
+      stdout_contains:
+      - Project ABC added
+  - run:
+    - project
+    - add
+    - ABC
+    - 测试二
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: project ABC already exists'
+- id: T-052
+  covers:
+  - FR-007
+  steps:
+  - run:
+    - delete
+    - abc
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid entry abc'

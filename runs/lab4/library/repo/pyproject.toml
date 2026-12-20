@@ -1,0 +1,14 @@
+[project]
+name = "library"
+version = "0.1.0"
+description = "Command-line library management program (Python 3.12 standard library only)"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["lib"]
+py-modules = []

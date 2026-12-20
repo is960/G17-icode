@@ -1,0 +1,2860 @@
+- id: T-001
+  covers:
+  - FR-013
+  - FR-014
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-01-15
+  - run:
+    - renew
+    - S001
+    - B101
+    - --date
+    - '2026-01-10'
+    expect:
+      stdout_contains:
+      - Renewed B101 for S001, due 2026-01-29
+  - run:
+    - renew
+    - S001
+    - B101
+    - --date
+    - '2026-01-20'
+    expect:
+      stdout_contains:
+      - Renewed B101 for S001, due 2026-02-12
+  - run:
+    - renew
+    - S001
+    - B101
+    - --date
+    - '2026-01-25'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: renewal limit reached'
+  - run:
+    - loans
+    - S001
+    expect:
+      exit: 0
+      stdout_contains:
+      - B101  三体  due 2026-02-12  renewed 2
+- id: T-002
+  covers:
+  - FR-011
+  - FR-014
+  - R-007
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S002
+    - 李四
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 甲
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B102
+    - 乙
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B103
+    - 丙
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B104
+    - 丁
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S002
+    - B101
+    - --date
+    - '2026-03-01'
+    expect: {}
+  - run:
+    - borrow
+    - S002
+    - B102
+    - --date
+    - '2026-03-01'
+    expect: {}
+  - run:
+    - borrow
+    - S002
+    - B103
+    - --date
+    - '2026-03-01'
+    expect:
+      stdout_contains:
+      - Borrowed B103 by S002, due 2026-03-15
+  - run:
+    - borrow
+    - S002
+    - B104
+    - --date
+    - '2026-03-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: loan limit reached'
+  - run:
+    - loans
+    - S002
+    expect:
+      exit: 0
+      stdout_regex: (?s)B101  甲.*B102  乙.*B103  丙
+- id: T-003
+  covers:
+  - FR-025
+  - R-012
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 王五
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 甲
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B202
+    - 乙
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-04-01'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B202
+    - --date
+    - '2026-04-01'
+    expect: {}
+  - run:
+    - return
+    - S001
+    - B101
+    - --date
+    - '2026-04-02'
+    expect: {}
+  - run:
+    - return
+    - S001
+    - B202
+    - --date
+    - '2026-04-02'
+    expect: {}
+  - run:
+    - top
+    - --limit
+    - '01'
+    expect:
+      exit: 0
+      stdout_regex: (?m)^1  B101  甲  1$
+      stdout_not_contains:
+      - B202
+  - run:
+    - top
+    - --limit
+    - '0'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid limit 0'
+- id: T-004
+  covers:
+  - FR-007
+  - FR-008
+  steps:
+  - run:
+    - book
+    - add
+    - B101
+    - 甲
+    - --copies
+    - '3'
+    expect:
+      stdout_contains:
+      - Book B101 added with 3 copies
+  - run:
+    - book
+    - remove-copies
+    - B101
+    - '3'
+    expect:
+      stdout_contains:
+      - Book B101 now has 0 copies
+  - run:
+    - book
+    - remove-copies
+    - B101
+    - '1'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: only 0 available to remove'
+  - run:
+    - book
+    - show
+    - B101
+    expect:
+      stdout_contains:
+      - 'Copies: 0'
+      - 'Available: 0'
+- id: T-005
+  covers:
+  - FR-011
+  - FR-014
+  - R-007
+  - R-008
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    - --type
+    - student
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S002
+    - Bob
+    - --type
+    - staff
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - The Hobbit
+    - --copies
+    - '2'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-01-15
+  - run:
+    - borrow
+    - S002
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B101 by S002, due 2026-01-29
+  - run:
+    - loans
+    - S002
+    expect:
+      exit: 0
+      stdout_contains:
+      - B101  The Hobbit  due 2026-01-29  renewed 0
+      stdout_not_contains:
+      - due 2026-01-15
+- id: T-006
+  covers:
+  - FR-012
+  - FR-015
+  - FR-019
+  - R-007
+  - R-008
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S002
+    - Bob
+    - --type
+    - staff
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - The Hobbit
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S002
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B101 by S002, due 2026-01-29
+  - run:
+    - overdue
+    - --date
+    - '2026-01-29'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No overdue loans
+  - run:
+    - return
+    - S002
+    - B101
+    - --date
+    - '2026-01-30'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Returned B101 by S002
+      - Overdue 1 day, fine 0.20
+  - run:
+    - fines
+    - S002
+    expect:
+      exit: 0
+      stdout_contains:
+      - 2026-01-30  B101  0.20
+      - 'Total unpaid: 0.20'
+- id: T-007
+  covers:
+  - FR-012
+  - FR-015
+  - FR-019
+  - R-007
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - The Hobbit
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-01-15
+  - run:
+    - overdue
+    - --date
+    - '2026-02-25'
+    expect:
+      exit: 0
+      stdout_contains:
+      - S001  B101  41 days  20.00
+  - run:
+    - return
+    - S001
+    - B101
+    - --date
+    - '2026-02-25'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Returned B101 by S001
+      - Overdue 41 days, fine 20.00
+  - run:
+    - fines
+    - S001
+    expect:
+      exit: 0
+      stdout_contains:
+      - 2026-02-25  B101  20.00
+      - 'Total unpaid: 20.00'
+- id: T-008
+  covers:
+  - FR-011
+  - FR-022
+  - R-007
+  files:
+    books.csv: 'id,title,author,copies
+
+      B101,Alpha,
+
+      B102,Bravo,
+
+      B103,Charlie,
+
+      B104,Delta,
+
+      '
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    - --type
+    - student
+    expect: {}
+  - run:
+    - import
+    - books
+    - books.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Imported 4 books, skipped 0
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+  - run:
+    - borrow
+    - S001
+    - B102
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+  - run:
+    - borrow
+    - S001
+    - B103
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+  - run:
+    - borrow
+    - S001
+    - B104
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: loan limit reached'
+- id: T-009
+  covers:
+  - R-009
+  steps:
+  - run:
+    - book
+    - add
+    - B201
+    - T
+    - --copies
+    - '2'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Book B201 added with 2 copies
+  - run:
+    - book
+    - remove-copies
+    - B201
+    - '2'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Book B201 now has 0 copies
+  - run:
+    - book
+    - remove-copies
+    - B201
+    - '1'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: only 0 available to remove'
+  - run:
+    - book
+    - show
+    - B201
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Copies: 0'
+      - 'Available: 0'
+- id: T-010
+  covers:
+  - FR-011
+  - FR-012
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S301
+    - Ann
+    expect: {}
+  - run:
+    - book
+    - add
+    - B301
+    - BookX
+    - --copies
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Book B301 added with 1 copy
+  - run:
+    - borrow
+    - S301
+    - B301
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B301 by S301, due 2026-01-15
+  - run:
+    - return
+    - S301
+    - B301
+    - --date
+    - '2026-02-04'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Returned B301 by S301
+      - Overdue 20 days, fine 10.00
+  - run:
+    - borrow
+    - S301
+    - B301
+    - --date
+    - '2026-02-05'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B301 by S301, due 2026-02-19
+  - run:
+    - return
+    - S301
+    - B301
+    - --date
+    - '2026-02-20'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Overdue 1 day, fine 0.50
+  - run:
+    - borrow
+    - S301
+    - B301
+    - --date
+    - '2026-02-21'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S301 has unpaid fines over 10.00'
+- id: T-011
+  covers:
+  - FR-012
+  - FR-020
+  - R-004
+  steps:
+  - run:
+    - reader
+    - add
+    - S401
+    - Bo
+    expect: {}
+  - run:
+    - book
+    - add
+    - B401
+    - Y
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S401
+    - B401
+    - --date
+    - '2026-03-01'
+    expect: {}
+  - run:
+    - return
+    - S401
+    - B401
+    - --date
+    - '2026-03-16'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Overdue 1 day, fine 0.50
+  - run:
+    - pay
+    - S401
+    - '0'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid amount 0'
+  - run:
+    - pay
+    - S401
+    - '0.01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Paid 0.01, remaining 0.49
+  - run:
+    - pay
+    - S401
+    - '0.49'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Paid 0.49, remaining 0.00
+- id: T-012
+  covers:
+  - R-002
+  - R-003
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S１０１
+    - Ann
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid id S１０１'
+  - run:
+    - reader
+    - add
+    - S501
+    - café
+    expect:
+      exit: 0
+      stdout_contains:
+      - Reader S501 added
+  - run:
+    - book
+    - add
+    - B501
+    - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    expect:
+      exit: 0
+      stdout_contains:
+      - Book B501 added with 1 copy
+  - run:
+    - book
+    - add
+    - B502
+    - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: title too long'
+- id: T-013
+  covers:
+  - R-001
+  - R-005
+  - R-006
+  steps:
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-02-30'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid date 2026-02-30'
+      stdout_not_contains:
+      - Borrowed
+- id: T-014
+  covers:
+  - R-002
+  - R-005
+  steps:
+  - run:
+    - reader
+    - show
+    - S1
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid id S1'
+      stdout_not_contains:
+      - 'Reader:'
+- id: T-015
+  covers:
+  - FR-001
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    expect:
+      exit: 0
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - reader
+    - add
+    - S001
+    - 李四
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 already exists'
+      stdout_not_contains:
+      - Reader S001 added
+- id: T-016
+  covers:
+  - FR-021
+  files:
+    r.csv: 'id,name,type
+
+      S1,张三,student
+
+      S002,,student
+
+      '
+  steps:
+  - run:
+    - import
+    - readers
+    - r.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Imported 0 readers, skipped 2
+      stderr_contains:
+      - 'line 2: invalid id'
+      - 'line 3: empty name'
+- id: T-017
+  covers:
+  - FR-011
+  - R-005
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    expect: {}
+  - run:
+    - reader
+    - suspend
+    - S001
+    expect:
+      exit: 0
+      stdout_contains:
+      - Reader S001 suspended
+  - run:
+    - book
+    - add
+    - B101
+    - Intro to Networks
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 is suspended'
+      stdout_not_contains:
+      - Borrowed
+  - run:
+    - reader
+    - show
+    - S001
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Status: suspended'
+- id: T-018
+  covers:
+  - FR-011
+  - R-006
+  - R-008
+  - R-005
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Bob
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - Alpha
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B102
+    - Beta
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - due 2026-01-15
+  - run:
+    - borrow
+    - S001
+    - B102
+    - --date
+    - '2026-02-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 has overdue loans'
+      stdout_not_contains:
+      - Borrowed
+  - run:
+    - loans
+    - S001
+    expect:
+      exit: 0
+      stdout_contains:
+      - B101
+      - due 2026-01-15
+- id: T-019
+  covers:
+  - FR-011
+  - R-006
+  - R-005
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Carol
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - Alpha
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B102
+    - Beta
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+  - run:
+    - reader
+    - suspend
+    - S001
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B102
+    - --date
+    - '2026-02-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 is suspended'
+      stdout_not_contains:
+      - Borrowed
+- id: T-020
+  covers:
+  - FR-011
+  - R-008
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Dana
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - Alpha
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B102
+    - Beta
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - due 2026-01-15
+  - run:
+    - borrow
+    - S001
+    - B102
+    - --date
+    - '2026-01-15'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B102 by S001, due 2026-01-29
+  - run:
+    - loans
+    - S001
+    expect:
+      exit: 0
+      stdout_contains:
+      - B101
+      - B102
+- id: T-021
+  covers:
+  - FR-011
+  - FR-013
+  - FR-014
+  - R-007
+  - R-008
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 甲
+    expect:
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect:
+      stdout_contains:
+      - Book B101 added
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-12-01'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-12-15
+  - run:
+    - renew
+    - S001
+    - B101
+    - --date
+    - '2026-12-10'
+    expect:
+      stdout_contains:
+      - Renewed B101 for S001, due 2026-12-29
+  - run:
+    - loans
+    - S001
+    expect:
+      stdout_contains:
+      - B101
+      - 三体
+      - due 2026-12-29
+      - renewed 1
+- id: T-022
+  covers:
+  - FR-002
+  - FR-003
+  - FR-011
+  - R-005
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 甲
+    expect:
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect:
+      stdout_contains:
+      - Book B101 added
+  - run:
+    - reader
+    - suspend
+    - S001
+    expect:
+      stdout_contains:
+      - Reader S001 suspended
+  - run:
+    - reader
+    - suspend
+    - S001
+    expect:
+      stdout_contains:
+      - Reader S001 suspended
+  - run:
+    - reader
+    - show
+    - S001
+    expect:
+      stdout_contains:
+      - 'Status: suspended'
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-12-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 is suspended'
+- id: T-023
+  covers:
+  - FR-001
+  - FR-004
+  - FR-005
+  - FR-009
+  - R-005
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 甲
+    expect:
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - reader
+    - add
+    - S001
+    - 乙
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 already exists'
+  - run:
+    - reader
+    - list
+    expect:
+      stdout_contains:
+      - 甲
+      - student
+      - active
+      stdout_not_contains:
+      - 乙
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect:
+      stdout_contains:
+      - Book B101 added
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: book B101 already exists'
+  - run:
+    - book
+    - list
+    expect:
+      stdout_contains:
+      - B101
+      - 1/1
+- id: T-024
+  covers:
+  - FR-005
+  - FR-008
+  - FR-011
+  - R-009
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 甲
+    expect:
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '2'
+    expect:
+      stdout_contains:
+      - Book B101 added
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-12-01'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-12-15
+  - run:
+    - book
+    - remove-copies
+    - B101
+    - '2'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: only 1 available to remove'
+  - run:
+    - book
+    - show
+    - B101
+    expect:
+      stdout_contains:
+      - 'Copies: 2'
+      - 'Available: 1'
+      - 'On loan: 1'
+      - 'Holds: 0'
+- id: T-025
+  covers:
+  - FR-011
+  - FR-012
+  - FR-016
+  - FR-018
+  - R-008
+  - R-010
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    - --type
+    - student
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S002
+    - 李四
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-01-15
+  - run:
+    - hold
+    - S002
+    - B101
+    expect:
+      stdout_contains:
+      - Hold placed for S002 on B101, position 1
+  - run:
+    - return
+    - S001
+    - B101
+    - --date
+    - '2026-01-10'
+    expect:
+      stdout_contains:
+      - Returned B101 by S001
+      - Held for S002
+  - run:
+    - holds
+    - B101
+    expect:
+      stdout_contains:
+      - 1  S002  ready
+  - run:
+    - borrow
+    - S002
+    - B101
+    - --date
+    - '2026-01-12'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S002, due 2026-01-26
+  - run:
+    - holds
+    - B101
+    expect:
+      stdout_contains:
+      - No holds
+- id: T-026
+  covers:
+  - FR-012
+  - FR-016
+  - FR-017
+  - FR-018
+  - R-010
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    - --type
+    - student
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S002
+    - 李四
+    - --type
+    - student
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S003
+    - 王五
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - hold
+    - S002
+    - B101
+    expect: {}
+  - run:
+    - hold
+    - S003
+    - B101
+    expect: {}
+  - run:
+    - holds
+    - B101
+    expect:
+      stdout_regex: (?s)1  S002  waiting.*2  S003  waiting
+  - run:
+    - return
+    - S001
+    - B101
+    - --date
+    - '2026-01-10'
+    expect:
+      stdout_contains:
+      - Returned B101 by S001
+      - Held for S002
+  - run:
+    - unhold
+    - S002
+    - B101
+    expect:
+      stdout_contains:
+      - Hold cancelled for S002 on B101
+      - Held for S003
+  - run:
+    - holds
+    - B101
+    expect:
+      stdout_contains:
+      - 1  S003  ready
+- id: T-027
+  covers:
+  - FR-003
+  - FR-011
+  - FR-024
+  - R-004
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - reader
+    - suspend
+    - S001
+    expect:
+      stdout_contains:
+      - Reader S001 suspended
+  - run:
+    - stats
+    expect:
+      stdout_contains:
+      - 'Readers: 1 (suspended 1)'
+      - 'Books: 1 (copies 1)'
+      - 'Loans: 1'
+      - 'Holds: 0'
+      - 'Unpaid fines: 0.00'
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-05'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 is suspended'
+  - run:
+    - return
+    - S001
+    - B101
+    - --date
+    - '2026-01-10'
+    expect:
+      stdout_contains:
+      - Returned B101 by S001
+  - run:
+    - reader
+    - activate
+    - S001
+    expect:
+      stdout_contains:
+      - Reader S001 activated
+- id: T-028
+  covers:
+  - FR-011
+  - FR-014
+  - R-007
+  - R-008
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B102
+    - 活着
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B103
+    - 围城
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B104
+    - 百年孤独
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B102
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B103
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - Borrowed B103 by S001, due 2026-01-15
+  - run:
+    - borrow
+    - S001
+    - B104
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: loan limit reached'
+  - run:
+    - loans
+    - S001
+    expect:
+      stdout_contains:
+      - B101  三体  due 2026-01-15  renewed 0
+      - B102  活着  due 2026-01-15  renewed 0
+      - B103  围城  due 2026-01-15  renewed 0
+      stdout_not_contains:
+      - B104
+- id: T-029
+  covers:
+  - FR-021
+  - FR-010
+  - FR-014
+  - FR-019
+  - FR-020
+  - FR-024
+  - R-010
+  files:
+    r.csv: 'id,name,type
+
+      S101,Alice,student
+
+      S102,Bob,
+
+      S103,Cara,staff
+
+      '
+    b.csv: 'id,title,author,copies
+
+      B101,Alpha,,2
+
+      B102,Beta,Zed,1
+
+      '
+  steps:
+  - run:
+    - import
+    - readers
+    - r.csv
+    expect:
+      stdout_contains:
+      - Imported 3 readers, skipped 0
+  - run:
+    - import
+    - books
+    - b.csv
+    expect:
+      stdout_contains:
+      - Imported 2 books, skipped 0
+  - run:
+    - book
+    - add
+    - B103
+    - Gamma
+    - --copies
+    - '1'
+    expect:
+      stdout_contains:
+      - Book B103 added with 1 copies
+  - run:
+    - book
+    - show
+    - B103
+    expect:
+      stdout_contains:
+      - 'Author: -'
+      - 'Available: 1'
+  - run:
+    - hold
+    - S102
+    - B101
+    expect:
+      stdout_contains:
+      - Hold placed for S102 on B101, position 1
+  - run:
+    - book
+    - show
+    - B101
+    expect:
+      stdout_contains:
+      - 'Available: 2'
+      - 'Holds: 1'
+  - run:
+    - borrow
+    - S101
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S101, due 2026-01-29
+  - run:
+    - borrow
+    - S101
+    - B102
+    - --date
+    - '2026-01-10'
+    expect:
+      stdout_contains:
+      - Borrowed B102 by S101, due 2026-01-24
+  - run:
+    - return
+    - S101
+    - B101
+    - --date
+    - '2026-01-20'
+    expect:
+      stdout_contains:
+      - Overdue 3 days, fine 1.50
+      - Held for S102
+  - run:
+    - renew
+    - S101
+    - B102
+    - --date
+    - '2026-01-20'
+    expect:
+      stdout_contains:
+      - Renewed B102 for S101, due 2026-02-07
+  - run:
+    - loans
+    - S101
+    expect:
+      stdout_regex: (?s)B102  Beta  due 2026-02-07  renewed 1
+  - run:
+    - fines
+    - S101
+    expect:
+      stdout_contains:
+      - 2026-01-20  B101  1.50
+      - 'Total unpaid: 1.50'
+  - run:
+    - pay
+    - S101
+    - '1.50'
+    expect:
+      stdout_contains:
+      - Paid 1.50, remaining 0.00
+  - run:
+    - stats
+    expect:
+      stdout_contains:
+      - 'Readers: 3 (suspended 0)'
+      - 'Books: 3 (copies 4)'
+      - 'Loans: 1'
+      - 'Holds: 1'
+      - 'Unpaid fines: 0.00'
+- id: T-030
+  covers:
+  - FR-012
+  - FR-014
+  steps:
+  - run:
+    - reader
+    - add
+    - S101
+    - Alice
+    expect:
+      stdout_contains:
+      - Reader S101 added
+  - run:
+    - book
+    - add
+    - B101
+    - Alpha
+    - --copies
+    - '2'
+    expect:
+      stdout_contains:
+      - Book B101 added with 2 copies
+  - run:
+    - borrow
+    - S101
+    - B101
+    - --date
+    - '2026-02-10'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S101, due 2026-02-24
+  - run:
+    - return
+    - S101
+    - B101
+    - --date
+    - '2026-02-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: return date before borrow date'
+  - run:
+    - loans
+    - S101
+    expect:
+      stdout_regex: (?s)B101  Alpha  due 2026-02-24  renewed 0
+- id: T-031
+  covers:
+  - FR-011
+  - FR-012
+  - FR-020
+  - FR-019
+  steps:
+  - run:
+    - reader
+    - add
+    - S101
+    - Alice
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S102
+    - Bob
+    - --type
+    - staff
+    expect:
+      stdout_contains:
+      - Reader S102 added
+  - run:
+    - book
+    - add
+    - B101
+    - Alpha
+    - --copies
+    - '2'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B103
+    - Gamma
+    - --copies
+    - '1'
+    expect: {}
+  - run:
+    - borrow
+    - S102
+    - B103
+    - --date
+    - '2026-01-10'
+    expect:
+      stdout_contains:
+      - Borrowed B103 by S102, due 2026-02-07
+  - run:
+    - borrow
+    - S101
+    - B101
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S101, due 2026-01-15
+  - run:
+    - borrow
+    - S101
+    - B101
+    - --date
+    - '2026-01-05'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S101, due 2026-01-19
+  - run:
+    - return
+    - S101
+    - B101
+    - --date
+    - '2026-02-12'
+    expect:
+      stdout_contains:
+      - Overdue 14 days, fine 2.80
+  - run:
+    - borrow
+    - S101
+    - B103
+    - --date
+    - '2026-02-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S101 has unpaid fines over 10.00'
+  - run:
+    - pay
+    - S101
+    - '1.00'
+    expect:
+      stdout_contains:
+      - Paid 1.00, remaining 1.80
+  - run:
+    - borrow
+    - S101
+    - B103
+    - --date
+    - '2026-02-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S101 has unpaid fines over 10.00'
+  - run:
+    - fines
+    - S101
+    expect:
+      stdout_contains:
+      - 'Total unpaid: 1.80'
+- id: T-032
+  covers:
+  - FR-021
+  - FR-004
+  - R-005
+  files:
+    r5.csv: 'id,name,type
+
+      S001,Ann,student
+
+      S002,Ben,staff
+
+      S003,Cid,student
+
+      S004,Dot,
+
+      S005,Eli,staff
+
+      '
+  steps:
+  - run:
+    - import
+    - readers
+    - r5.csv
+    expect:
+      stdout_contains:
+      - Imported 5 readers, skipped 0
+  - run:
+    - reader
+    - list
+    expect:
+      stdout_regex: (?s)S001.*S002.*S003.*S004.*S005
+  - run:
+    - import
+    - readers
+    - missing.csv
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: file not found: missing.csv'
+      stdout_not_contains:
+      - Imported
+  - run:
+    - reader
+    - list
+    expect:
+      stdout_regex: (?s)S001.*S002.*S003.*S004.*S005
+- id: T-033
+  covers:
+  - FR-006
+  - FR-007
+  - FR-009
+  - R-011
+  steps:
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '2'
+    expect:
+      exit: 0
+  - run:
+    - book
+    - remove-copies
+    - B101
+    - '1'
+    expect:
+      stdout_contains:
+      - Book B101 now has 1 copy
+  - run:
+    - book
+    - remove-copies
+    - B101
+    - '2'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: only 1 available to remove'
+  - run:
+    - book
+    - remove-copies
+    - B101
+    - '1'
+    expect:
+      stdout_contains:
+      - Book B101 now has 0 copies
+  - run:
+    - book
+    - add-copies
+    - B101
+    - '1'
+    expect:
+      stdout_contains:
+      - Book B101 now has 1 copy
+  - run:
+    - book
+    - list
+    expect:
+      stdout_contains:
+      - B101  三体  1/1
+- id: T-034
+  covers:
+  - FR-002
+  - FR-011
+  - FR-012
+  - R-004
+  - R-007
+  - R-008
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    - --type
+    - student
+    expect:
+      exit: 0
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '1'
+    expect:
+      exit: 0
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-12-01'
+    expect:
+      exit: 0
+  - run:
+    - return
+    - S001
+    - B101
+    - --date
+    - '2026-12-16'
+    expect:
+      stdout_contains:
+      - Returned B101 by S001
+      - Overdue 1 day, fine 0.50
+  - run:
+    - reader
+    - show
+    - S001
+    expect:
+      stdout_contains:
+      - 'Reader: S001'
+      - 'Loans: 0'
+      - 'Fines: 0.50'
+      - 'Status: active'
+- id: T-035
+  covers:
+  - FR-025
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    - --type
+    - student
+    expect:
+      exit: 0
+  - run:
+    - book
+    - add
+    - B102
+    - 乙
+    - --copies
+    - '1'
+    expect:
+      exit: 0
+  - run:
+    - book
+    - add
+    - B101
+    - 甲
+    - --copies
+    - '1'
+    expect:
+      exit: 0
+  - run:
+    - borrow
+    - S001
+    - B102
+    - --date
+    - '2026-12-02'
+    expect:
+      exit: 0
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-12-01'
+    expect:
+      exit: 0
+  - run:
+    - top
+    expect:
+      exit: 0
+      stdout_regex: (?s)^1  B101.*^1  B102
+  - run:
+    - top
+    - --limit
+    - '0'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid limit 0'
+- id: T-036
+  covers:
+  - FR-004
+  - FR-009
+  - FR-015
+  - FR-025
+  steps:
+  - run:
+    - reader
+    - list
+    expect:
+      stdout_contains:
+      - No readers
+  - run:
+    - book
+    - list
+    - --available
+    expect:
+      stdout_contains:
+      - No books
+  - run:
+    - overdue
+    - --date
+    - '2026-12-18'
+    expect:
+      stdout_contains:
+      - No overdue loans
+  - run:
+    - top
+    expect:
+      stdout_contains:
+      - No loans yet
+- id: T-037
+  covers:
+  - FR-025
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S002
+    - 李四
+    expect: {}
+  - run:
+    - book
+    - add
+    - B202
+    - 活着
+    - --copies
+    - '3'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '3'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B303
+    - 红楼梦
+    - --copies
+    - '3'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B150
+    - 围城
+    - --copies
+    - '3'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B202
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - borrow
+    - S002
+    - B202
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - borrow
+    - S002
+    - B150
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - top
+    expect:
+      exit: 0
+      stdout_regex: (?s)^1  B202  活着  2.*3  B101  三体  1.*3  B150  围城  1
+      stdout_not_contains:
+      - B303
+  - run:
+    - top
+    - --limit
+    - '2'
+    expect:
+      exit: 0
+      stdout_regex: (?s)^1  B202  活着  2.*3  B101  三体  1$
+      stdout_not_contains:
+      - B150
+      - B303
+- id: T-038
+  covers:
+  - FR-024
+  - FR-025
+  - R-011
+  steps:
+  - run:
+    - top
+    expect:
+      exit: 0
+      stdout_contains:
+      - No loans yet
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S002
+    - 李四
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S003
+    - 王五
+    - --type
+    - staff
+    expect: {}
+  - run:
+    - reader
+    - suspend
+    - S002
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '2'
+    expect: {}
+  - run:
+    - book
+    - add
+    - B202
+    - 活着
+    - --copies
+    - '3'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - borrow
+    - S003
+    - B202
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - stats
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Readers: 3 (suspended 1)'
+      - 'Books: 2 (copies 5)'
+      - 'Loans: 2'
+      - 'Unpaid fines: 0.00'
+- id: T-039
+  covers:
+  - FR-021
+  files:
+    data/readers.csv: 'id,name,type
+
+      S001,Alice,student
+
+      S002,Bob
+
+      s003,Carol,student
+
+      S004,   ,student
+
+      S001,Dave,staff
+
+      '
+  steps:
+  - run:
+    - import
+    - readers
+    - data/readers.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Imported 1 readers, skipped 4
+      stderr_contains:
+      - 'line 3: wrong number of fields'
+      - 'line 4: invalid id'
+      - 'line 5: empty name'
+      - 'line 6: duplicate id'
+  - run:
+    - reader
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - S001  Alice  student  active
+      stdout_not_contains:
+      - S002
+      - Dave
+      - Bob
+      - Carol
+- id: T-040
+  covers:
+  - FR-022
+  - FR-005
+  files:
+    data/books.csv: 'id,title,author,copies
+
+      B101,Dune,Frank Herbert,2
+
+      B201,Neuromancer,William Gibson,abc
+
+      B302,Hyperion,,3
+
+      '
+  steps:
+  - run:
+    - book
+    - add
+    - B101
+    - Dune
+    - --author
+    - Frank Herbert
+    - --copies
+    - '2'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Book B101 added with 2 copies
+  - run:
+    - import
+    - books
+    - data/books.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Imported 1 books, skipped 2
+      stderr_contains:
+      - 'line 2: duplicate id'
+      - 'line 3: invalid copies'
+  - run:
+    - book
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - B101  Dune  2/2
+      - B302  Hyperion  3/3
+      stdout_not_contains:
+      - B201
+- id: T-041
+  covers:
+  - FR-023
+  - FR-005
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    expect:
+      exit: 0
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - book
+    - add
+    - B101
+    - Dune
+    - --copies
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Book B101 added with 1 copy
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-10'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-01-24
+  - run:
+    - export
+    - loans
+    - out/loans.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Exported 1 loan
+- id: T-042
+  covers:
+  - FR-022
+  - FR-008
+  - R-003
+  files:
+    data/books2.csv: 'id,title,author,copies
+
+      B500,Test Book,,
+
+      '
+  steps:
+  - run:
+    - import
+    - books
+    - data/books2.csv
+    expect:
+      exit: 0
+      stdout_contains:
+      - Imported 1 books, skipped 0
+  - run:
+    - book
+    - show
+    - B500
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Book: B500'
+      - 'Title: Test Book'
+      - 'Author: -'
+      - 'Copies: 1'
+- id: T-043
+  covers:
+  - FR-001
+  - FR-005
+  - R-003
+  - R-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    expect:
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    expect:
+      stdout_contains:
+      - Book B101 added with 1 copy
+  - run:
+    - reader
+    - show
+    - S001
+    expect:
+      stdout_contains:
+      - 'Type: student'
+  - run:
+    - book
+    - show
+    - B101
+    expect:
+      stdout_contains:
+      - 'Author: -'
+      - 'Copies: 1'
+- id: T-044
+  covers:
+  - FR-011
+  - FR-013
+  - FR-014
+  - R-007
+  - R-008
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    expect:
+      stdout_contains:
+      - Reader S001 added
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-15'
+    expect:
+      stdout_contains:
+      - Borrowed B101 by S001, due 2026-01-29
+  - run:
+    - renew
+    - S001
+    - B101
+    - --date
+    - '2026-01-20'
+    expect:
+      stdout_contains:
+      - Renewed B101 for S001, due 2026-02-12
+  - run:
+    - loans
+    - S001
+    expect:
+      stdout_contains:
+      - B101  三体  due 2026-02-12  renewed 1
+- id: T-045
+  covers:
+  - FR-005
+  - FR-009
+  - FR-011
+  - FR-012
+  - R-009
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - 张三
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --copies
+    - '2'
+    expect:
+      stdout_contains:
+      - Book B101 added with 2 copies
+  - run:
+    - book
+    - add
+    - B102
+    - 沙丘
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B102
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - book
+    - list
+    - --available
+    expect:
+      stdout_contains:
+      - B101  三体  2/2
+      stdout_not_contains:
+      - B102
+  - run:
+    - return
+    - S001
+    - B102
+    - --date
+    - '2026-01-05'
+    expect:
+      stdout_contains:
+      - Returned B102 by S001
+  - run:
+    - book
+    - list
+    - --available
+    expect:
+      stdout_contains:
+      - B102  沙丘  1/1
+      - B101  三体  2/2
+- id: T-046
+  covers:
+  - FR-005
+  - FR-010
+  - R-003
+  steps:
+  - run:
+    - book
+    - add
+    - B101
+    - 三体
+    - --author
+    - 刘慈欣
+    expect:
+      stdout_contains:
+      - Book B101 added with 1 copy
+  - run:
+    - book
+    - add
+    - B102
+    - 沙丘
+    - --author
+    - 弗兰克·赫伯特
+    expect: {}
+  - run:
+    - book
+    - search
+    - 刘慈欣
+    expect:
+      stdout_contains:
+      - B101  三体  刘慈欣
+      stdout_not_contains:
+      - B102
+  - run:
+    - book
+    - search
+    - 三体
+    expect:
+      stdout_contains:
+      - B101  三体  刘慈欣
+      stdout_not_contains:
+      - B102
+  - run:
+    - book
+    - search
+    - 量子
+    expect:
+      stdout_contains:
+      - No books found
+- id: T-047
+  covers:
+  - R-003
+  steps:
+  - run:
+    - book
+    - add
+    - B101
+    - '   '
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: empty title'
+- id: T-048
+  covers:
+  - FR-002
+  steps:
+  - run:
+    - reader
+    - show
+    - S999
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: reader S999 not found'
+- id: T-049
+  covers:
+  - FR-005
+  steps:
+  - run:
+    - book
+    - add
+    - B101
+    - Book One
+    - --copies
+    - '21'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid copies 21'
+- id: T-050
+  covers:
+  - FR-006
+  steps:
+  - run:
+    - book
+    - add-copies
+    - B999
+    - '2'
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: book B999 not found'
+- id: T-051
+  covers:
+  - FR-010
+  steps:
+  - run:
+    - book
+    - search
+    - '   '
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: empty keyword'
+- id: T-052
+  covers:
+  - FR-011
+  - FR-016
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - Book One
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 already has B101'
+  - run:
+    - hold
+    - S001
+    - B101
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 already has B101'
+- id: T-053
+  covers:
+  - FR-011
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    - --type
+    - student
+    expect: {}
+  - run:
+    - reader
+    - add
+    - S002
+    - Bob
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - Book One
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - reader
+    - show
+    - S001
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Loans: 1'
+  - run:
+    - borrow
+    - S002
+    - B101
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: no copies available'
+- id: T-054
+  covers:
+  - FR-012
+  - FR-013
+  steps:
+  - run:
+    - reader
+    - add
+    - S001
+    - Alice
+    - --type
+    - student
+    expect: {}
+  - run:
+    - book
+    - add
+    - B101
+    - Book One
+    expect: {}
+  - run:
+    - borrow
+    - S001
+    - B101
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - return
+    - S001
+    - B101
+    - --date
+    - '2026-01-05'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Returned B101 by S001
+  - run:
+    - renew
+    - S001
+    - B101
+    - --date
+    - '2026-01-06'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: reader S001 does not have B101'

@@ -1,0 +1,49 @@
+section: readers
+title: 读者
+frs:
+- fr: FR-001
+  spec_id: S-001
+  notes: 登记新读者，类型由 --type 指定为 student 或 staff，默认为 student；成功时输出一行确认。
+  commands:
+  - reader add <证号> <姓名> [--type student|staff]
+  checks:
+  - message: 'error: reader <证号> already exists'
+    exit: 4
+    when: 该证号的读者已存在时
+  output:
+  - Reader <证号> added
+- fr: FR-002
+  spec_id: S-002
+  notes: 按固定六行格式输出读者信息：Loans 为当前在借数量，Fines 为未缴罚款总额（金额按 R-004 保留两位小数），Status 为 active 或 suspended。
+  commands:
+  - reader show <证号>
+  checks:
+  - message: 'error: reader <证号> not found'
+    exit: 3
+    when: 该证号的读者不存在时
+  output:
+  - 'Reader: S001'
+  - 'Name: 张三'
+  - 'Type: student'
+  - 'Loans: 2'
+  - 'Fines: 1.50'
+  - 'Status: active'
+- fr: FR-003
+  spec_id: S-003
+  notes: suspend 停用读者、activate 恢复读者；对已处于该状态的读者重复操作也视为成功。停用的读者不能借书、续借和预约，但可以还书和缴罚款。
+  commands:
+  - reader suspend <证号>
+  - reader activate <证号>
+  checks: []
+  output:
+  - Reader <证号> suspended
+  - Reader <证号> activated
+- fr: FR-004
+  spec_id: S-004
+  notes: 每行输出一位读者，格式为证号、姓名、类型、状态四列，按证号升序排列；没有读者时输出 No readers。
+  commands:
+  - reader list
+  checks: []
+  output:
+  - <证号>  <姓名>  <类型>  <状态>
+  - No readers

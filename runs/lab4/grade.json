@@ -1,0 +1,490 @@
+{
+  "lab": 4,
+  "time": "2026-12-19T03:55:21+08:00",
+  "no_run": true,
+  "platform": "Linux-x86_64",
+  "kit_version": "0.3.11",
+  "kit_hash": "85cba2ab517369b6",
+  "git": {
+    "commit": "008a33bc161ebc62c403590ef8c53cd59b77113a",
+    "dirty": true
+  },
+  "doctor_ok": true,
+  "design_choices_problems": [],
+  "gate_passed": true,
+  "total": 64.53,
+  "breakdown": {
+    "design_choices": 10,
+    "prior_modules": 10.0,
+    "report": 5.0,
+    "scenarios": 39.53
+  },
+  "pending": [
+    "mutation_kill",
+    "test_validity"
+  ],
+  "tasks": [
+    {
+      "task_id": "library",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        },
+        "A2": {
+          "schema_ok": true,
+          "trace": 1.0,
+          "structure": 1.0,
+          "signatures": 1.0,
+          "problems": []
+        },
+        "A3": {
+          "conformance": 1.0,
+          "problems": []
+        },
+        "A4": {
+          "report_problems": [],
+          "scenario_problems": [],
+          "scenario_count": 54,
+          "pending": [
+            "test_validity",
+            "mutation_kill"
+          ],
+          "note": "本地没有参考实现：场景有效率与变异体击杀率在官方复评中计算"
+        }
+      },
+      "acceptance": {
+        "contract_ok": true,
+        "contract_detail": "",
+        "readme_ok": true,
+        "install_ok": true,
+        "install_detail": "",
+        "help_ok": true,
+        "pass_rate": 0.9767,
+        "scenarios": [
+          {
+            "id": "AS-001",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-002",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-003",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-004",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-005",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-006",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-007",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-008",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-009",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-010",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-011",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-012",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-013",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-014",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-015",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-016",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-017",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-018",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-019",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-020",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-021",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-022",
+            "passed": false,
+            "failures": [
+              "第 5 步 ['reader', 'show', 'S001']：期望退出码 0，实际 2",
+              "第 5 步 ['reader', 'show', 'S001']：stdout 缺少 'Loans: 0'",
+              "第 5 步 ['reader', 'show', 'S001']：stdout 缺少 'Fines: 20.00'",
+              "stderr 末尾：error: invalid amount 0.00"
+            ]
+          },
+          {
+            "id": "AS-023",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-024",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-025",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-026",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-027",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-028",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-029",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-030",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-031",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-032",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-033",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-034",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-035",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-036",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-037",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-038",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-039",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-040",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-041",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-042",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-043",
+            "passed": true,
+            "failures": []
+          }
+        ]
+      },
+      "points": {
+        "prior_modules": 10.0,
+        "report": 5.0,
+        "scenarios": 39.06976744186046
+      }
+    },
+    {
+      "task_id": "timesheet",
+      "outcome": "completed",
+      "details": {
+        "A1": {
+          "index_valid": true,
+          "coverage": 1.0,
+          "slices_ok": true,
+          "problems": [],
+          "interface": {
+            "commands": {
+              "score": 1.0,
+              "missing": [],
+              "extra": [],
+              "mismatched": []
+            },
+            "errors": {
+              "score": 1.0,
+              "missing": [],
+              "extra": []
+            }
+          },
+          "truth": "ok",
+          "format_doc": true,
+          "validator_ok": true,
+          "validator_detail": "spec 格式检查通过"
+        },
+        "A2": {
+          "schema_ok": true,
+          "trace": 1.0,
+          "structure": 1.0,
+          "signatures": 1.0,
+          "problems": []
+        },
+        "A3": {
+          "conformance": 1.0,
+          "problems": []
+        },
+        "A4": {
+          "report_problems": [],
+          "scenario_problems": [],
+          "scenario_count": 52,
+          "pending": [
+            "test_validity",
+            "mutation_kill"
+          ],
+          "note": "本地没有参考实现：场景有效率与变异体击杀率在官方复评中计算"
+        }
+      },
+      "acceptance": {
+        "contract_ok": true,
+        "contract_detail": "",
+        "readme_ok": true,
+        "install_ok": true,
+        "install_detail": "",
+        "help_ok": true,
+        "pass_rate": 1.0,
+        "scenarios": [
+          {
+            "id": "AS-001",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-002",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-003",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-004",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-005",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-006",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-007",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-008",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-009",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-010",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-011",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-012",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-013",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-014",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-015",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-016",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-017",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-018",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-019",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-020",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-021",
+            "passed": true,
+            "failures": []
+          },
+          {
+            "id": "AS-022",
+            "passed": true,
+            "failures": []
+          }
+        ]
+      },
+      "points": {
+        "prior_modules": 10.0,
+        "report": 5.0,
+        "scenarios": 40.0
+      }
+    }
+  ]
+}

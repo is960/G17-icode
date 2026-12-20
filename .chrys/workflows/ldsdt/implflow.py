@@ -37,7 +37,6 @@ from chrys.workflows import WorkflowValue
 
 SCAFFOLD_TRIES = 2        # 脚手架智能体最多试几次（含第一次）
 TASK_TRIES = 2            # 单个模块任务最多试几次
-FIX_ROUNDS = 2            # 自检之后最多再修几轮
 BATCH_SIZE = 3            # 一批同时填充几个业务模块（iCode 单次运行最多 4 个并发智能体，留一个槽给入口专轨）
 
 # 时间策略：节点超时只用于「失败有替代路径」的地方，绝不用于收紧关键步骤的预算。
@@ -48,8 +47,6 @@ BATCH_SIZE = 3            # 一批同时填充几个业务模块（iCode 单次�
 #   · 启动前的闸门：剩余时间明显不够时不启动（跳过是少几分，不是归零），用实测成本估算。
 WAVE_COST = 180           # 一批写手的典型墙钟（中位；尾部约 400）：只用于跳过闸门
 ENTRY_COST = 540          # 入口写手的典型墙钟（实测 8–13 分钟）：只用于跳过闸门
-FIX_COST = 220            # 一轮修复的典型墙钟：只用于跳过闸门
-FIX_COST_LOW = 90         # 一个场景都没过时的闸门成本：宁可用掉收尾时间也要再试一轮
 FINISH_RESERVE = 240      # 留给自检与收尾的时间：自检跑全量场景要几十秒
 DEADLINE_SECONDS = 2700   # 45 分钟总上限（评测的超时限制）
 
@@ -73,8 +70,13 @@ def _elapsed(state: dict) -> float:
 
 
 def _remaining(state: dict) -> float:
-    """距离总上限还剩多少秒。"""
-    return DEADLINE_SECONDS - _elapsed(state)
+    """距离总上限还剩多少秒。
+
+    Lab 1–3 用 2700（45 分钟）；Lab 4 需要放下四个模块，prepare 会把总上限写进
+    state["deadline"]（90 分钟）。这只是「还开不开新步骤」的闸门，不是节点超时。
+    """
+    deadline = float(state.get("deadline") or DEADLINE_SECONDS)
+    return deadline - _elapsed(state)
 
 
 def _room_for(state: dict, cost: float, reserve: float = FINISH_RESERVE) -> bool:
@@ -189,9 +191,8 @@ def _layout(manifest: dict) -> dict:
     paths = [m["path"] for m in modules]
     tops = {p.split("/")[0] for p in paths if "/" in p}
     root_mods = [p for p in paths if "/" not in p]
-    package = next(iter(tops)) if len(tops) == 1 else None
-    if package and not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", package):
-        package = None
+    packages = sorted(t for t in tops if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", t))
+    package = packages[0] if len(packages) == 1 else None
 
     entry_module = None
     for item in manifest.get("interfaces") or []:
@@ -210,10 +211,11 @@ def _layout(manifest: dict) -> dict:
 
     by_name = {m["name"]: m["path"] for m in modules}
     entry_path = by_name.get(entry_module or "", "")
-    if package and entry_path.startswith(package + "/"):
-        # 入口在包里：-m 目标是点路径（如 lib.cli）；入口是包的 __main__ 时用包名
+    entry_top = entry_path.split("/")[0] if "/" in entry_path else ""
+    if entry_top and entry_top in packages:
+        # 入口在包里：-m 目标用点路径（如 lib.cli / ts.cli）；入口是包的 __main__ 时用包名
         stem = Path(entry_path).stem
-        entry = package if stem == "__main__" else f"{package}.{stem}"
+        entry = entry_top if stem == "__main__" else f"{entry_top}.{stem}"
     elif entry_path:
         entry = Path(entry_path).stem
     else:
@@ -221,6 +223,7 @@ def _layout(manifest: dict) -> dict:
 
     return {
         "package": package,
+        "packages": packages,
         "py_modules": [Path(p).stem for p in root_mods],
         "entry_module": entry_module,
         "entry_path": entry_path,
@@ -253,12 +256,18 @@ def _load_run_spec(repo: Path) -> tuple[dict | None, str]:
 
 def _layout_lines(manifest: dict, layout: dict) -> str:
     lines = [f"- 目标仓库根目录：{layout.get('repo') or ''}（所有写入都必须在这个目录下）"]
-    if layout.get("package"):
-        package = layout["package"]
-        need = f"需要 {package}/__init__.py"
-        if layout.get("entry") == package:
-            need += f" 与 {package}/__main__.py"
-        lines.append(f"- 包目录：{package}/，用 `python -m {layout.get('entry') or package}` 启动，{need}")
+    packages = list(layout.get("packages") or [])
+    if not packages and layout.get("package"):
+        packages = [layout["package"]]
+    if packages:
+        need = "、".join(f"{name}/__init__.py" for name in packages)
+        entry = str(layout.get("entry") or "")
+        if entry in packages:
+            need += f"，以及 {entry}/__main__.py"
+        lines.append(
+            f"- 包目录：{'、'.join(name + '/' for name in packages)}，"
+            f"用 `python -m {entry}` 启动，需要 {need}；pyproject 的 packages 必须包含 "
+            + "、".join(repr(name) for name in packages))
     if layout.get("py_modules"):
         lines.append("- 根目录模块：" + "、".join(f"{name}.py" for name in layout["py_modules"]))
     lines.append(f"- 运行命令：{layout.get('run')}")
@@ -355,7 +364,7 @@ def _load_entries(run_dir: Path) -> tuple[dict, list]:
     for path in files:
         try:
             data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        except (OSError, yaml.YAMLError):
+        except (OSError, yaml.YAMLError, ValueError):
             continue
         for item in (data.get("frs") if isinstance(data, dict) else None) or []:
             if isinstance(item, dict) and item.get("fr"):
@@ -432,7 +441,7 @@ def _load_rules(run_dir: Path) -> list:
     path = run_dir / "spec" / "rules.yml"
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except (OSError, yaml.YAMLError):
+    except (OSError, yaml.YAMLError, ValueError):
         return []
     return list(data.get("rules") or []) if isinstance(data, dict) else []
 
@@ -633,6 +642,44 @@ def _manifest_paths(manifest: dict) -> dict[str, str]:
             for m in manifest.get("modules") or [] if m.get("name")}
 
 
+def _sibling_stems(manifest: dict, module: str) -> set[str]:
+    """同一包目录里其他模块的文件名 stem；根目录模块（无包）不需要相对导入，返回空集。"""
+    paths = _manifest_paths(manifest)
+    folder = PurePosixPath(paths.get(module, "")).parent
+    if str(folder) in ("", "."):
+        return set()
+    return {PurePosixPath(rel).stem for name, rel in paths.items()
+            if name != module and PurePosixPath(rel).parent == folder}
+
+
+def _import_problems(path: Path, rel: str, stems: set[str]) -> list[str]:
+    """包内模块把同包兄弟当顶层模块绝对导入：运行时必然 ModuleNotFoundError。"""
+    if not stems:
+        return []
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
+        return []
+    problems: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                head = alias.name.split(".", 1)[0]
+                if head in stems:
+                    problems.append(
+                        f"{rel} 第 {node.lineno} 行写了 `import {alias.name}`（绝对导入）："
+                        f"同包模块不在 sys.path 上，运行时会 ModuleNotFoundError；"
+                        f"改成 `from . import {head}` 或 `from .{head} import ...`")
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            head = node.module.split(".", 1)[0]
+            if head in stems:
+                problems.append(
+                    f"{rel} 第 {node.lineno} 行写了 `from {node.module} import ...`（绝对导入）："
+                    f"同包模块不在 sys.path 上，运行时会 ModuleNotFoundError；"
+                    f"改成 `from . import {head}` 或 `from .{head} import ...`")
+    return problems
+
+
 def _module_problems(repo: Path, manifest: dict, module: str) -> list[str]:
     rel = _manifest_paths(manifest).get(module)
     if not rel or not _safe_rel(rel):
@@ -654,6 +701,7 @@ def _module_problems(repo: Path, manifest: dict, module: str) -> list[str]:
         elif got[0] != kind or (kind == "def" and got[1] != count):
             problems.append(f"{rel} 中的 {name} 与设计不一致"
                             f"（设计：{kind}，{count} 个参数；实际：{got[0]}，{got[1]} 个参数）")
+    problems.extend(_import_problems(path, rel, _sibling_stems(manifest, module)))
     return problems
 
 
@@ -755,7 +803,7 @@ def parse_scenarios(requirement: str) -> list[dict]:
     for raw in FENCE_RE.findall(section):
         try:
             data = yaml.safe_load(raw)
-        except yaml.YAMLError:
+        except (yaml.YAMLError, ValueError):
             continue
         if isinstance(data, list):
             items.extend(data)
@@ -763,7 +811,7 @@ def parse_scenarios(requirement: str) -> list[dict]:
         for raw in FENCE_RE.findall(text):
             try:
                 data = yaml.safe_load(raw)
-            except yaml.YAMLError:
+            except (yaml.YAMLError, ValueError):
                 continue
             if isinstance(data, list) and any(isinstance(x, dict) and x.get("steps") for x in data):
                 items.extend(data)
@@ -976,18 +1024,6 @@ def _accept(repo: Path, layout: dict, scenarios: list[dict]) -> dict:
     return report
 
 
-def _failure_digest(report: dict, limit: int = 12) -> str:
-    failed = [sc for sc in report.get("scenarios") or [] if not sc.get("passed")]
-    if not failed:
-        return "（没有失败场景）"
-    lines = []
-    for scenario in failed[:limit]:
-        lines.append(f"- {scenario.get('id')}：" + "；".join(scenario.get("failures") or [])[:600])
-    if len(failed) > limit:
-        lines.append(f"（另有 {len(failed) - limit} 个失败场景，见运行目录 impl/report.json）")
-    return "\n".join(lines)
-
-
 # --------------------------------------------------------------------------- 提示词
 
 
@@ -1025,6 +1061,9 @@ WRITER_INSTRUCTIONS = """你在实现目标仓库里的一个模块。文件已�
   不要假设顶层键已经存在。
 - 异常类按设计的错误与退出码映射设置退出码属性（exit_code 或 code），消息不要带 `error: ` 前缀；
   入口会把消息加上 `error: ` 写到 stderr 并用这个属性当退出码。
+- 导入同包的其他模块一律用相对导入：`from . import store`、`from .store import load`。
+  不要写 `import store` 或 `from store import ...`：包内模块不在 sys.path 上，
+  一导入就 ModuleNotFoundError，入口与全部命令一起失效。
 - 实现要紧凑：只写规约要求的行为，整个文件通常不超过 150 行；不要加多余的命令、注释性说明或防御性代码。
 
 写法：文件内容已经在下面，不要再调用 read_file，也不要用 edit_file 分次改；
@@ -1077,25 +1116,6 @@ INTEGRATE_INSTRUCTIONS = """你在做集成：把所有命令接到业务模块�
 签名、命令清单、错误清单与设计说明都在消息里：不要列目录、不要通读全部模块，只读入口文件与要改的模块。
 完成后不要运行命令，回复一两句话说明改了什么。"""
 
-FIX_INSTRUCTIONS = """上一轮的验收场景有失败。请只修导致这些失败的代码。
-
-- 先看失败的步骤、期望与实际输出的差别：多处失败往往是同一个公共函数或入口的问题，先修那一处。
-- 如果所有失败都停在第 1 步、stderr 是同一个导入或启动错误（ImportError、ModuleNotFoundError、
-  NameError、AttributeError），那就只改那一行（导入名用文件名的 stem，例如 `import_export` 而不是
-  `import-export`），改完立刻停：不要重写业务模块、不要顺手重构其它代码。
-- 退出码 0 但 stdout 为空，说明业务函数把结果丢了：让它返回要打印的行（list[str]），
-  入口会把返回值逐行打印；不要为某个命令在入口里硬写文案。
-- 文案与排版按「每条命令成功时的输出」逐字来：列间两个空格、单复数、时长 H:MM、金额两位小数。
-- 每处改动都要在「这些模块的规约原文」里找到依据：规约写明的排序、跨午夜 +1、单复数、
-  退出码都是对的，不要凭印象删改；规约没写的行为也不要自己加。
-- 只改相关文件；保持设计声明的函数名与参数个数；不要改与失败无关的格式。
-- 重写入口时不要丢分支：命令清单里的每条命令都要在分派里保留一处，函数名与参数按设计签名来。
-- 不要针对场景输入写特判（例如识别某个输入就打印期望结果）；要按需求实现通用逻辑。
-- 只读与失败相关的文件，不要列目录、不要通读整个仓库；不要运行命令。
-
-完成后回复一两句话说明改了什么、你认为还剩什么问题。"""
-
-
 # --------------------------------------------------------------------------- 节点：setup
 
 
@@ -1140,7 +1160,6 @@ def impl_setup(value: WorkflowValue) -> WorkflowValue:
         "impl_batch": [],
         "impl_batch_names": [],
         "impl_batch_replies": {},
-        "impl_round": 0,
         "impl_best_score": [-1.0, -1.0],
         "impl_last_score": None,
         "impl_report": {},
@@ -1213,16 +1232,19 @@ def _scaffold_problems(repo: Path, layout: dict) -> list[str]:
         if backend != "setuptools.build_meta":
             problems.append("pyproject.toml 的 build-backend 必须是 setuptools.build_meta")
         config = (data.get("tool") or {}).get("setuptools") or {}
-        package = layout.get("package")
-        if package:
-            if package not in (config.get("packages") or []):
+        declared = [str(name) for name in config.get("packages") or []]
+        packages = list(layout.get("packages") or [])
+        if not packages and layout.get("package"):
+            packages = [layout["package"]]
+        for package in packages:
+            if package not in declared:
                 problems.append(f"[tool.setuptools] packages 里必须包含 {package!r}")
             if not (repo / package / "__init__.py").is_file():
                 problems.append(f"缺少 {package}/__init__.py")
             if layout.get("entry") == package and not (repo / package / "__main__.py").is_file():
                 problems.append(f"缺少 {package}/__main__.py（run 用 python -m {package}）")
-        else:
-            modules = [str(name) for name in config.get("py-modules") or []]
+        if not packages:
+            modules = [str(name) for name in declared]
             missing = [name for name in layout.get("py_modules") or [] if name not in modules]
             if missing:
                 problems.append("py-modules 里必须包含根目录模块：" + "、".join(missing))
@@ -1927,72 +1949,15 @@ def impl_task_check(value: WorkflowValue) -> WorkflowValue:
 # --------------------------------------------------------------------------- 节点：集成
 
 
-# --------------------------------------------------------------------------- 节点：自检与修复
+# --------------------------------------------------------------------------- 节点：自检
 
 
-def impl_verify_brief(value: WorkflowValue) -> WorkflowValue:
-    state = dict(value.data or {})
-    if state.get("impl_skip"):
-        state["skip"] = True
-        state["impl_verify_done"] = True
-        return WorkflowValue(text="", data=state)
+def impl_verify(value: WorkflowValue) -> WorkflowValue:
+    """安装、跑全部验收场景、检查设计一致性，并按通过率保存最好的一版。
 
-    state["impl_round"] = int(state.get("impl_round") or 0) + 1
-    report = state.get("impl_report") or {}
-    failures = [sc for sc in report.get("scenarios") or [] if not sc.get("passed")]
-    conformance_problems = report.get("conformance_problems") or []
-    # 一个场景都没过（或装不上）时不再按典型成本留满收尾时间：这时候任何修复都是净收益，
-    # 只要还来得及启动一轮、并留得下最后一次自检与落盘就够了。
-    hopeless = not report.get("install_ok") or float(report.get("pass_rate") or 0.0) <= 0.0
-    cost, reserve = (FIX_COST_LOW, 60) if hopeless else (FIX_COST, FINISH_RESERVE)
-    if (state["impl_round"] == 1 or (not failures and not conformance_problems)
-            or not _room_for(state, cost, reserve)):
-        state["skip"] = True
-        return WorkflowValue(text="", data=state)
-
-    state["skip"] = False
-    layout = state["impl_layout"]
-    parts = [
-        FIX_INSTRUCTIONS,
-        _layout_lines(state["impl_manifest"], layout),
-        f"上一轮场景通过率：{report.get('pass_rate')}",
-        "失败场景：\n" + _failure_digest(report),
-        "每条命令成功时的输出（逐字）：\n" + _output_block(state),
-        "全局规则：\n" + _rules_block(state),
-    ]
-    files, modules, _ = _failed_targets(state, report)
-    if modules:
-        frs: list[str] = []
-        for module in modules:
-            frs.extend(fr for fr in _task_frs(state, module) if fr not in frs)
-        if frs:
-            parts.append("这些模块的规约原文（改之前先对照，规约写明的行为不要改）：\n"
-                         + _spec_slice(state, frs))
-    if files:
-        parts.append("这些场景涉及的代码文件（用完整路径读写，别改别的文件）：\n"
-                     + "\n".join(f"- {path}" for path in files))
-    repo = Path(state["impl_repo"])
-    crash = [] if not report.get("install_ok") else _dispatch_problems(repo, state)
-    if crash:
-        parts.append("入口真的跑起来时的崩溃（每个命令都会这样，先修这个再修业务规则）：\n"
-                     + "\n".join(f"- {item}" for item in crash))
-    if not report.get("install_ok"):
-        parts.append("安装失败：" + str(report.get("install_detail") or ""))
-    if not report.get("help_ok"):
-        parts.append("--help 检查失败：" + str(report.get("help_detail") or ""))
-        diag = _entry_problems(repo, state)
-        if diag:
-            parts.append("入口诊断：\n" + "\n".join(f"- {item}" for item in diag))
-        trace = _entry_traceback(repo, state)
-        if trace:
-            parts.append("运行入口 --help 时的报错：\n```\n" + trace + "\n```")
-    if conformance_problems:
-        parts.append("设计一致性问题：\n" + "\n".join(f"- {p}" for p in conformance_problems[:12]))
-    return WorkflowValue(text="\n\n".join(parts), data=state)
-
-
-def impl_verify_check(value: WorkflowValue) -> WorkflowValue:
-    """安装、跑全部验收场景、检查设计一致性，并按通过率保存最好的一版。"""
+    只测不修：修复统一由测试模块那一轮做（它能同时看到验收失败与生成场景失败，
+    上下文更全，而且那时 tests/ 与 report.json 已经落盘，卡死也不丢分）。
+    """
     state = dict(value.data or {})
     if state.get("impl_skip"):
         return WorkflowValue(text="跳过自检。", data={**state, "impl_verify_done": True})
@@ -2017,23 +1982,12 @@ def impl_verify_check(value: WorkflowValue) -> WorkflowValue:
         shutil.copytree(repo, best_dir, ignore=IGNORED_COPY)
         state["impl_best_score"] = score
 
-    previous = state.get("impl_last_score")
     state["impl_last_score"] = score
-    round_no = int(state.get("impl_round") or 0)
-    done = (
-        not scenarios
-        or report.get("pass_rate") == 1.0
-        or round_no >= 1 + FIX_ROUNDS
-        or _elapsed(state) > DEADLINE_SECONDS
-    )
-    if not done and round_no > 1 and report.get("install_ok") and previous and score <= previous:
-        done = True  # 这一轮没有改进，别再花时间
-    state["impl_verify_done"] = done
+    state["impl_verify_done"] = True
 
-    text = (f"第 {round_no} 轮自检：安装 {'ok' if report.get('install_ok') else '失败'}，"
+    text = (f"实现自检：安装 {'ok' if report.get('install_ok') else '失败'}，"
             f"--help {'ok' if report.get('help_ok') else '失败'}，"
-            f"场景通过率 {report.get('pass_rate')}，设计一致性 {round(conformance, 3)}"
-            + ("" if done else "；继续修复。"))
+            f"场景通过率 {report.get('pass_rate')}，设计一致性 {round(conformance, 3)}")
     return WorkflowValue(text=text, data=state)
 
 
@@ -2075,7 +2029,6 @@ def impl_finish(value: WorkflowValue) -> WorkflowValue:
             "smoke": state.get("impl_smoke") or {},
             "spec_gaps": state.get("impl_spec_gaps") or [],
             "reopened": state.get("impl_reopened") or [],
-            "rounds": state.get("impl_round") or 0,
             "install_ok": report.get("install_ok"),
             "help_ok": report.get("help_ok"),
             "pass_rate": report.get("pass_rate"),
