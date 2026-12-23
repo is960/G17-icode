@@ -1,0 +1,2880 @@
+- id: T-001
+  covers:
+  - FR-001
+  - R-001
+  steps:
+  - run:
+    - deck
+    - add
+    - abcdefghijklmnop
+    - Sixteen
+    - --new
+    - '1'
+    - --review
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck abcdefghijklmnop added
+  - run:
+    - deck
+    - list
+    expect:
+      exit: 0
+      stdout_contains:
+      - abcdefghijklmnop  Sixteen  1  1  0
+- id: T-002
+  covers:
+  - FR-013
+  - R-001
+  steps:
+  - run:
+    - forecast
+    - abc
+    - --date
+    - '2026-01-01'
+    - --days
+    - '1000'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid days 1000'
+- id: T-003
+  covers:
+  - FR-007
+  - FR-006
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - demo
+    - Demo
+    - --new
+    - '2'
+    - --review
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck demo added
+  - run:
+    - card
+    - add
+    - demo
+    - one
+    - A
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - demo
+    - two
+    - B
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-02'
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #2  good  box 1  due 2026-01-02'
+  - run:
+    - review
+    - demo
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: (?s)Review 1.*#1  one
+      stdout_not_contains:
+      - '#2  two'
+- id: T-004
+  covers:
+  - FR-011
+  - R-005
+  steps:
+  - run:
+    - deck
+    - add
+    - solo
+    - Solo
+    - --new
+    - '1'
+    - --review
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck solo added
+  - run:
+    - card
+    - add
+    - solo
+    - only
+    - x
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-02'
+  - run:
+    - due
+    - solo
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  2026-01-02  box 1'
+      - Due 1 card
+      stdout_not_contains:
+      - Due 1 cards
+- id: T-005
+  covers:
+  - FR-011
+  - R-002
+  - R-005
+  steps:
+  - run:
+    - deck
+    - add
+    - demo
+    - Demo
+    - --new
+    - '10'
+    - --review
+    - '10'
+    expect: {}
+  - run:
+    - card
+    - add
+    - demo
+    - front
+    - back
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-02-28'
+    expect: {}
+  - run:
+    - due
+    - demo
+    - --date
+    - '2026-02-28'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No due cards
+  - run:
+    - due
+    - demo
+    - --date
+    - '2026-03-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  2026-03-01  box 1'
+      - Due 1 card
+  - run:
+    - due
+    - demo
+    - --date
+    - '2026-03-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  2026-03-01  box 1'
+      - Due 1 card
+- id: T-006
+  covers:
+  - R-001
+  - R-006
+  steps:
+  - run:
+    - due
+    - demo2
+    - --date
+    - '2026-02-30'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid date 2026-02-30'
+  - run:
+    - due
+    - demo2
+    - --date
+    - '2026-02-28'
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: deck demo2 not found'
+- id: T-007
+  covers:
+  - FR-007
+  - FR-005
+  - R-002
+  steps:
+  - run:
+    - deck
+    - add
+    - demo3
+    - D
+    - --new
+    - '10'
+    - --review
+    - '10'
+    expect: {}
+  - run:
+    - card
+    - add
+    - demo3
+    - f
+    - b
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - easy
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - 'Graded #1  easy  box 2  due 2026-01-05'
+  - run:
+    - grade
+    - '1'
+    - easy
+    - --date
+    - '2026-01-05'
+    expect:
+      stdout_contains:
+      - 'Graded #1  easy  box 4  due 2026-01-12'
+  - run:
+    - grade
+    - '1'
+    - easy
+    - --date
+    - '2026-01-12'
+    expect:
+      stdout_contains:
+      - 'Graded #1  easy  box 5  due 2026-01-27'
+  - run:
+    - card
+    - list
+    - demo3
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  learning  box 5  due 2026-01-27  reps 3  lapses 0'
+- id: T-008
+  covers:
+  - FR-001
+  - FR-002
+  - R-001
+  - R-005
+  - R-010
+  steps:
+  - run:
+    - deck
+    - add
+    - abc
+    - 上限
+    - --new
+    - '999'
+    - --review
+    - '0'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck abc added
+  - run:
+    - deck
+    - list
+    expect:
+      stdout_regex: abc  上限  999  0  0
+  - run:
+    - deck
+    - add
+    - def
+    - 超限
+    - --new
+    - '1000'
+    - --review
+    - '0'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid limit 1000'
+  - run:
+    - deck
+    - list
+    expect:
+      stdout_not_contains:
+      - def
+  - run:
+    - deck
+    - add
+    - ghi
+    - 前导零
+    - --new
+    - '007'
+    - --review
+    - '00'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck ghi added
+  - run:
+    - deck
+    - list
+    expect:
+      stdout_regex: ghi  前导零  7  0  0
+- id: T-009
+  covers:
+  - FR-001
+  - FR-013
+  - R-001
+  steps:
+  - run:
+    - deck
+    - add
+    - mn
+    - 最小
+    - --new
+    - '0'
+    - --review
+    - '0'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck mn added
+  - run:
+    - card
+    - add
+    - mn
+    - q
+    - a
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - forecast
+    - mn
+    - --date
+    - '2026-01-01'
+    - --days
+    - '0'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No upcoming reviews
+  - run:
+    - forecast
+    - mn
+    - --date
+    - '2026-01-01'
+    - --days
+    - '1000'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid days 1000'
+- id: T-010
+  covers:
+  - FR-001
+  - R-001
+  steps:
+  - run:
+    - deck
+    - add
+    - fk
+    - 全角
+    - --new
+    - ５
+    - --review
+    - '5'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid limit ５'
+  - run:
+    - deck
+    - list
+    expect:
+      stdout_not_contains:
+      - 全角
+- id: T-011
+  covers:
+  - FR-001
+  - FR-004
+  - FR-006
+  - R-001
+  - R-009
+  steps:
+  - run:
+    - deck
+    - add
+    - cafe
+    - café
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck cafe added
+  - run:
+    - deck
+    - list
+    expect:
+      stdout_contains:
+      - café
+  - run:
+    - card
+    - add
+    - cafe
+    - μήση
+    - étude
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - review
+    - cafe
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - New 1
+      - '#1 μήση'
+- id: T-012
+  covers:
+  - R-001
+  - R-006
+  steps:
+  - run:
+    - review
+    - alpha
+    - --date
+    - '2026-02-30'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid date 2026-02-30'
+      stdout_not_contains:
+      - Review
+      - New
+      - No cards to review
+  - run:
+    - review
+    - alpha
+    - --date
+    - '2026-13-01'
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: invalid date 2026-13-01'
+- id: T-013
+  covers:
+  - FR-001
+  - R-010
+  steps:
+  - run:
+    - deck
+    - add
+    - alpha
+    - Alpha
+    - --new
+    - '10'
+    - --review
+    - '10'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck alpha added
+  - run:
+    - deck
+    - add
+    - alpha
+    - Again
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: deck alpha already exists'
+  - run:
+    - deck
+    - list
+    expect:
+      stdout_contains:
+      - alpha
+      - Alpha
+      stdout_not_contains:
+      - Again
+- id: T-014
+  covers:
+  - FR-005
+  - FR-006
+  - R-006
+  steps:
+  - run:
+    - card
+    - list
+    - ghost
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: deck ghost not found'
+      stdout_not_contains:
+      - No cards
+  - run:
+    - review
+    - ghost
+    - --date
+    - '2026-01-15'
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: deck ghost not found'
+      stdout_not_contains:
+      - No cards to review
+- id: T-015
+  covers:
+  - FR-009
+  - R-010
+  steps:
+  - run:
+    - deck
+    - add
+    - beta
+    - Beta
+    - --new
+    - '10'
+    - --review
+    - '10'
+    expect:
+      exit: 0
+  - run:
+    - card
+    - add
+    - beta
+    - front
+    - back
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - resume
+    - '1'
+    - --date
+    - '2026-01-15'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #1 is not suspended'
+  - run:
+    - card
+    - list
+    - beta
+    expect:
+      stdout_contains:
+      - '#1'
+      - new
+      - box 0
+      - reps 0
+      stdout_not_contains:
+      - learning
+      - suspended
+- id: T-016
+  covers:
+  - FR-007
+  - R-006
+  steps:
+  - run:
+    - deck
+    - add
+    - decka
+    - Deck A
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect: {}
+  - run:
+    - card
+    - add
+    - decka
+    - Front
+    - Back
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #1 is not due'
+      stdout_not_contains:
+      - Graded
+  - run:
+    - review
+    - decka
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_regex: (?s)Review 1.*New 0
+  - run:
+    - card
+    - list
+    - decka
+    expect:
+      stdout_contains:
+      - box 1
+      - reps 1
+      - due 2026-01-02
+- id: T-017
+  covers:
+  - FR-007
+  - FR-003
+  - R-004
+  - R-006
+  steps:
+  - run:
+    - deck
+    - add
+    - deckb
+    - Deck B
+    - --new
+    - '5'
+    - --review
+    - '1'
+    expect: {}
+  - run:
+    - card
+    - add
+    - deckb
+    - Front
+    - Back
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #1 is not in today''s queue'
+      stdout_not_contains:
+      - Graded
+  - run:
+    - review
+    - deckb
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Review 0
+- id: T-018
+  covers:
+  - FR-007
+  - FR-003
+  - R-004
+  - R-006
+  steps:
+  - run:
+    - deck
+    - add
+    - deckc
+    - Deck C
+    - --new
+    - '5'
+    - --review
+    - '0'
+    expect: {}
+  - run:
+    - card
+    - add
+    - deckc
+    - Front
+    - Back
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #1 is not due'
+      stdout_not_contains:
+      - Graded
+  - run:
+    - card
+    - list
+    - deckc
+    expect:
+      stdout_contains:
+      - box 1
+      - reps 1
+      - due 2026-01-02
+- id: T-019
+  covers:
+  - FR-007
+  - R-002
+  steps:
+  - run:
+    - deck
+    - add
+    - deckd
+    - Deck D
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect: {}
+  - run:
+    - card
+    - add
+    - deckd
+    - Front
+    - Back
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - easy
+    - --date
+    - '2026-01-05'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  easy  box 2  due 2026-01-07'
+      stdout_not_contains:
+      - Suspended
+  - run:
+    - card
+    - list
+    - deckd
+    expect:
+      stdout_regex: (?s)learning.*box 2.*reps 1
+- id: T-020
+  covers:
+  - FR-007
+  - FR-009
+  - R-002
+  - R-004
+  - R-006
+  steps:
+  - run:
+    - deck
+    - add
+    - decke
+    - Deck E
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect: {}
+  - run:
+    - card
+    - add
+    - decke
+    - Front
+    - Back
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-02'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-03'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-04'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-06'
+    expect: {}
+  - run:
+    - card
+    - list
+    - decke
+    expect:
+      stdout_regex: (?s)suspended.*box 1.*reps 4
+  - run:
+    - card
+    - resume
+    - '1'
+    - --date
+    - '2026-01-10'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Resumed #1'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-10'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #1 is not in today''s queue'
+      stdout_not_contains:
+      - 'Suspended #1 (leech)'
+  - run:
+    - card
+    - list
+    - decke
+    expect:
+      stdout_regex: (?s)learning.*box 1.*reps 4.*lapses 3
+- id: T-021
+  covers:
+  - FR-004
+  - FR-005
+  - R-007
+  steps:
+  - run:
+    - deck
+    - add
+    - alpha
+    - Alpha
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck alpha added
+  - run:
+    - card
+    - add
+    - alpha
+    - One
+    - uno
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - nosuch
+    - X
+    - Y
+    expect:
+      exit: 3
+      stderr_contains:
+      - 'error: deck nosuch not found'
+  - run:
+    - card
+    - add
+    - alpha
+    - Two
+    - dos
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - card
+    - list
+    - alpha
+    expect:
+      exit: 0
+      stdout_regex: (?s)#1  new  box 0  due -  reps 0  lapses 0.*#2  new  box 0  due
+        -  reps 0  lapses 0
+- id: T-022
+  covers:
+  - FR-007
+  - FR-005
+  - FR-011
+  - R-002
+  steps:
+  - run:
+    - deck
+    - add
+    - alpha
+    - Alpha
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck alpha added
+  - run:
+    - card
+    - add
+    - alpha
+    - Face
+    - Back
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-03-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-03-02'
+  - run:
+    - card
+    - list
+    - alpha
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  learning  box 1  due 2026-03-02  reps 1  lapses 0'
+  - run:
+    - due
+    - alpha
+    - --date
+    - '2026-03-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  2026-03-02  box 1'
+      - Due 1 card
+- id: T-023
+  covers:
+  - FR-008
+  - FR-009
+  - FR-005
+  - R-002
+  - R-009
+  steps:
+  - run:
+    - deck
+    - add
+    - alpha
+    - Alpha
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck alpha added
+  - run:
+    - card
+    - add
+    - alpha
+    - Face
+    - Back
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - suspend
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Suspended #1'
+  - run:
+    - card
+    - suspend
+    - '1'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #1 already suspended'
+  - run:
+    - card
+    - resume
+    - '1'
+    - --date
+    - '2026-03-05'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Resumed #1'
+  - run:
+    - card
+    - list
+    - alpha
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  learning  box 1  due 2026-03-05  reps 0  lapses 0'
+- id: T-024
+  covers:
+  - FR-006
+  - FR-007
+  - R-003
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - d1
+    - Deck1
+    - --new
+    - '5'
+    - --review
+    - '1'
+    expect: {}
+  - run:
+    - card
+    - add
+    - d1
+    - alpha
+    - x
+    expect: {}
+  - run:
+    - card
+    - add
+    - d1
+    - beta
+    - y
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - review
+    - d1
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: '(?s)Review 1
+
+        #1  alpha
+
+        New 0'
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #2 is not in today''s queue'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 2  due 2026-01-04'
+- id: T-025
+  covers:
+  - FR-005
+  - FR-006
+  - FR-008
+  - R-002
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - d2
+    - Deck2
+    - --new
+    - '5'
+    - --review
+    - '1'
+    expect: {}
+  - run:
+    - card
+    - add
+    - d2
+    - alpha
+    - x
+    expect: {}
+  - run:
+    - card
+    - add
+    - d2
+    - beta
+    - y
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - card
+    - suspend
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Suspended #1'
+  - run:
+    - review
+    - d2
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: '(?s)Review 1
+
+        #2  beta
+
+        New 0'
+  - run:
+    - card
+    - list
+    - d2
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  suspended  box 1  due 2026-01-02  reps 1  lapses 0'
+      - '#2  learning  box 1  due 2026-01-02  reps 1  lapses 0'
+- id: T-026
+  covers:
+  - FR-005
+  - FR-007
+  - FR-012
+  - R-011
+  steps:
+  - run:
+    - deck
+    - add
+    - d3
+    - Deck3
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect: {}
+  - run:
+    - card
+    - add
+    - d3
+    - alpha
+    - x
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - card
+    - suspend
+    - '1'
+    expect: {}
+  - run:
+    - card
+    - list
+    - d3
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  suspended  box 1  due 2026-01-02  reps 1  lapses 0'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #1 is suspended'
+  - run:
+    - stats
+    - d3
+    - --from
+    - '2026-01-01'
+    - --to
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_regex: '(?s)Reviews  1
+
+        New  1
+
+        Retention  100.0%
+
+        Lapses  0'
+- id: T-027
+  covers:
+  - FR-007
+  - FR-011
+  - FR-013
+  - R-002
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - d4
+    - Deck4
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect: {}
+  - run:
+    - card
+    - add
+    - d4
+    - alpha
+    - x
+    expect: {}
+  - run:
+    - card
+    - add
+    - d4
+    - beta
+    - y
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - due
+    - d4
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: '(?s)#1  2026-01-02  box 1
+
+        Due 1 card'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 2  due 2026-01-04'
+  - run:
+    - due
+    - d4
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No due cards
+  - run:
+    - forecast
+    - d4
+    - --date
+    - '2026-01-02'
+    - --days
+    - '7'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 2026-01-04  1
+- id: T-028
+  covers:
+  - FR-001
+  - FR-004
+  - FR-006
+  - FR-007
+  - FR-011
+  - FR-012
+  - FR-013
+  - R-002
+  - R-004
+  - R-005
+  - R-008
+  - R-011
+  steps:
+  - run:
+    - deck
+    - add
+    - mnemo
+    - Mnemonics
+    - --new
+    - '5'
+    - --review
+    - '10'
+    expect:
+      stdout_contains:
+      - Deck mnemo added
+  - run:
+    - card
+    - add
+    - mnemo
+    - Q1
+    - A1
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - mnemo
+    - Q2
+    - A2
+    expect:
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - review
+    - mnemo
+    - --date
+    - '2026-03-01'
+    expect:
+      stdout_regex: (?s)Review 0.*New 2.*#1\s+Q1.*#2\s+Q2
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-03-01'
+    expect:
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-03-02'
+  - run:
+    - grade
+    - '2'
+    - easy
+    - --date
+    - '2026-03-01'
+    expect:
+      stdout_contains:
+      - 'Graded #2  easy  box 2  due 2026-03-03'
+  - run:
+    - card
+    - list
+    - mnemo
+    expect:
+      stdout_contains:
+      - '#1  learning  box 1  due 2026-03-02  reps 1  lapses 0'
+      - '#2  learning  box 2  due 2026-03-03  reps 1  lapses 0'
+  - run:
+    - due
+    - mnemo
+    - --date
+    - '2026-03-02'
+    expect:
+      stdout_contains:
+      - '#1  2026-03-02  box 1'
+      - Due 1 card
+  - run:
+    - due
+    - mnemo
+    - --date
+    - '2026-03-03'
+    expect:
+      stdout_regex: (?s)#1  2026-03-02  box 1.*#2  2026-03-03  box 2.*Due 2 cards
+  - run:
+    - forecast
+    - mnemo
+    - --date
+    - '2026-03-03'
+    - --days
+    - '2'
+    expect:
+      stdout_contains:
+      - 2026-03-03  1
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-03-03'
+    expect:
+      stdout_contains:
+      - 'Graded #1  good  box 2  due 2026-03-05'
+  - run:
+    - stats
+    - mnemo
+    - --from
+    - '2026-03-01'
+    - --to
+    - '2026-03-03'
+    expect:
+      stdout_contains:
+      - Reviews  3
+      - New  2
+      - Retention  100.0%
+      - Lapses  0
+- id: T-029
+  covers:
+  - FR-005
+  - FR-006
+  - FR-007
+  - FR-009
+  - FR-011
+  - R-002
+  steps:
+  - run:
+    - deck
+    - add
+    - leech
+    - Leech
+    - --new
+    - '5'
+    - --review
+    - '10'
+    expect:
+      stdout_contains:
+      - Deck leech added
+  - run:
+    - card
+    - add
+    - leech
+    - L1
+    - A
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-03-01'
+    expect:
+      stdout_contains:
+      - 'Graded #1  again  box 1  due 2026-03-02'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-03-02'
+    expect:
+      stdout_contains:
+      - 'Graded #1  again  box 1  due 2026-03-03'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-03-03'
+    expect:
+      stdout_contains:
+      - 'Graded #1  again  box 1  due 2026-03-04'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-03-04'
+    expect:
+      stdout_contains:
+      - 'Suspended #1 (leech)'
+  - run:
+    - card
+    - list
+    - leech
+    expect:
+      stdout_contains:
+      - '#1  suspended  box 1  due 2026-03-05  reps 4  lapses 4'
+  - run:
+    - due
+    - leech
+    - --date
+    - '2026-03-10'
+    expect:
+      stdout_contains:
+      - No due cards
+  - run:
+    - review
+    - leech
+    - --date
+    - '2026-03-10'
+    expect:
+      stdout_contains:
+      - No cards to review
+  - run:
+    - card
+    - resume
+    - '1'
+    - --date
+    - '2026-03-10'
+    expect:
+      stdout_contains:
+      - 'Resumed #1'
+  - run:
+    - card
+    - list
+    - leech
+    expect:
+      stdout_contains:
+      - '#1  learning  box 1  due 2026-03-10  reps 4  lapses 0'
+- id: T-030
+  covers:
+  - FR-001
+  - FR-004
+  - FR-005
+  - FR-007
+  - R-003
+  - R-006
+  - R-010
+  steps:
+  - run:
+    - deck
+    - add
+    - lim
+    - Limits
+    - --new
+    - '1'
+    - --review
+    - '5'
+    expect:
+      stdout_contains:
+      - Deck lim added
+  - run:
+    - card
+    - add
+    - lim
+    - A
+    - a
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - lim
+    - B
+    - b
+    expect:
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-04-01'
+    expect:
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-04-02'
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-04-01'
+    expect:
+      exit: 4
+      stderr_contains:
+      - 'error: card #2 is not in today''s queue'
+  - run:
+    - card
+    - list
+    - lim
+    expect:
+      stdout_contains:
+      - '#1  learning  box 1  due 2026-04-02  reps 1  lapses 0'
+      - '#2  new  box 0  due -  reps 0  lapses 0'
+- id: T-031
+  covers:
+  - FR-001
+  - FR-004
+  - FR-005
+  - R-001
+  - R-007
+  steps:
+  - run:
+    - deck
+    - add
+    - num
+    - Numbers
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      stdout_contains:
+      - Deck num added
+  - run:
+    - card
+    - add
+    - num
+    - Good
+    - ok
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - num
+    - '   '
+    - x
+    expect:
+      exit: 2
+      stderr_contains:
+      - 'error: empty text'
+  - run:
+    - card
+    - add
+    - num
+    - Next
+    - y
+    expect:
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - card
+    - list
+    - num
+    expect:
+      stdout_contains:
+      - '#1  new  box 0  due -  reps 0  lapses 0'
+      - '#2  new  box 0  due -  reps 0  lapses 0'
+- id: T-032
+  covers:
+  - FR-011
+  - FR-008
+  - R-005
+  steps:
+  - run:
+    - deck
+    - add
+    - bio
+    - Biology
+    - --new
+    - '3'
+    - --review
+    - '3'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck bio added
+  - run:
+    - card
+    - add
+    - bio
+    - cap
+    - mito
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - bio
+    - dna
+    - rep
+    expect:
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - card
+    - add
+    - bio
+    - rna
+    - trans
+    expect:
+      stdout_contains:
+      - 'Added card #3'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-02'
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - 'Graded #2  good  box 1  due 2026-01-02'
+  - run:
+    - grade
+    - '3'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - 'Graded #3  good  box 1  due 2026-01-02'
+  - run:
+    - due
+    - bio
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No due cards
+  - run:
+    - due
+    - bio
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: (?s)#1  2026-01-02  box 1.*#2  2026-01-02  box 1.*#3  2026-01-02  box
+        1.*Due 3 cards
+  - run:
+    - card
+    - suspend
+    - '2'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Suspended #2'
+  - run:
+    - card
+    - suspend
+    - '3'
+    expect:
+      stdout_contains:
+      - 'Suspended #3'
+  - run:
+    - due
+    - bio
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Due 1 card
+- id: T-033
+  covers:
+  - FR-005
+  - FR-004
+  - R-009
+  - R-002
+  steps:
+  - run:
+    - deck
+    - add
+    - anat
+    - Anatomy
+    - --new
+    - '2'
+    - --review
+    - '2'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck anat added
+  - run:
+    - card
+    - list
+    - anat
+    expect:
+      exit: 0
+      stdout_contains:
+      - No cards
+  - run:
+    - card
+    - add
+    - anat
+    - term
+    - def
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - anat
+    - x
+    - y
+    expect:
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-15'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-16'
+  - run:
+    - card
+    - list
+    - anat
+    expect:
+      exit: 0
+      stdout_regex: (?s)#1  learning  box 1  due 2026-01-16  reps 1  lapses 0.*#2  new  box
+        0  due -  reps 0  lapses 0
+- id: T-034
+  covers:
+  - FR-012
+  - R-011
+  steps:
+  - run:
+    - deck
+    - add
+    - alg
+    - Algo
+    - --new
+    - '2'
+    - --review
+    - '2'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck alg added
+  - run:
+    - card
+    - add
+    - alg
+    - q1
+    - a1
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - alg
+    - q2
+    - a2
+    expect:
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  again  box 1  due 2026-01-02'
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - 'Graded #2  good  box 1  due 2026-01-02'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-02'
+    expect:
+      stdout_contains:
+      - 'Graded #1  again  box 1  due 2026-01-03'
+  - run:
+    - stats
+    - alg
+    - --from
+    - '2026-01-01'
+    - --to
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: (?s)Reviews  3.*New  2.*Retention  33.3%.*Lapses  2
+  - run:
+    - stats
+    - alg
+    - --from
+    - '2026-02-01'
+    - --to
+    - '2026-02-10'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No reviews
+- id: T-035
+  covers:
+  - FR-013
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - geo
+    - Geo
+    - --new
+    - '2'
+    - --review
+    - '2'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck geo added
+  - run:
+    - card
+    - add
+    - geo
+    - q1
+    - a1
+    expect:
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - geo
+    - q2
+    - a2
+    expect:
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - grade
+    - '1'
+    - easy
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  easy  box 2  due 2026-01-05'
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      stdout_contains:
+      - 'Graded #2  good  box 1  due 2026-01-02'
+  - run:
+    - forecast
+    - geo
+    - --date
+    - '2026-01-02'
+    - --days
+    - '3'
+    expect:
+      exit: 0
+      stdout_regex: (?s)^2026-01-02  1\n2026-01-05  1$
+  - run:
+    - forecast
+    - geo
+    - --date
+    - '2026-03-01'
+    - --days
+    - '3'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No upcoming reviews
+- id: T-036
+  covers:
+  - FR-011
+  - R-004
+  - R-005
+  steps:
+  - run:
+    - deck
+    - add
+    - mem
+    - Memory
+    - --new
+    - '10'
+    - --review
+    - '10'
+    expect: {}
+  - run:
+    - card
+    - add
+    - mem
+    - q1
+    - a1
+    expect: {}
+  - run:
+    - card
+    - add
+    - mem
+    - q2
+    - a2
+    expect: {}
+  - run:
+    - card
+    - add
+    - mem
+    - q3
+    - a3
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-03-02'
+    expect: {}
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-02-28'
+    expect: {}
+  - run:
+    - grade
+    - '3'
+    - good
+    - --date
+    - '2026-02-28'
+    expect: {}
+  - run:
+    - due
+    - mem
+    - --date
+    - '2026-03-03'
+    expect:
+      stdout_regex: (?s)#2  2026-03-01  box 1.*#3  2026-03-01  box 1.*#1  2026-03-03  box
+        1.*Due 3 cards
+  - run:
+    - due
+    - mem
+    - --date
+    - '2026-02-27'
+    expect:
+      stdout_contains:
+      - No due cards
+- id: T-037
+  covers:
+  - FR-013
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - rev
+    - Review
+    - --new
+    - '10'
+    - --review
+    - '10'
+    expect: {}
+  - run:
+    - card
+    - add
+    - rev
+    - q1
+    - a1
+    expect: {}
+  - run:
+    - card
+    - add
+    - rev
+    - q2
+    - a2
+    expect: {}
+  - run:
+    - card
+    - add
+    - rev
+    - q3
+    - a3
+    expect: {}
+  - run:
+    - card
+    - add
+    - rev
+    - q4
+    - a4
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-03-31'
+    expect: {}
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-03-31'
+    expect: {}
+  - run:
+    - grade
+    - '3'
+    - good
+    - --date
+    - '2026-04-01'
+    expect: {}
+  - run:
+    - grade
+    - '4'
+    - good
+    - --date
+    - '2026-04-04'
+    expect: {}
+  - run:
+    - forecast
+    - rev
+    - --date
+    - '2026-04-01'
+    - --days
+    - '5'
+    expect:
+      stdout_regex: '(?s)2026-04-01  2
+
+        2026-04-02  1
+
+        2026-04-05  1'
+  - run:
+    - forecast
+    - rev
+    - --date
+    - '2026-05-01'
+    - --days
+    - '5'
+    expect:
+      stdout_contains:
+      - No upcoming reviews
+- id: T-038
+  covers:
+  - FR-007
+  - FR-005
+  - FR-011
+  - FR-009
+  - R-002
+  steps:
+  - run:
+    - deck
+    - add
+    - lch
+    - Leech Test
+    - --new
+    - '9'
+    - --review
+    - '9'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck lch added
+  - run:
+    - card
+    - add
+    - lch
+    - Front
+    - Back
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-02'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-03'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - again
+    - --date
+    - '2026-01-04'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  again  box 1  due 2026-01-05'
+      - 'Suspended #1 (leech)'
+  - run:
+    - card
+    - list
+    - lch
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  suspended  box 1  due 2026-01-05  reps 4  lapses 4'
+  - run:
+    - due
+    - lch
+    - --date
+    - '2026-01-05'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No due cards
+  - run:
+    - card
+    - resume
+    - '1'
+    - --date
+    - '2026-01-05'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Resumed #1'
+  - run:
+    - card
+    - list
+    - lch
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  learning  box 1  due 2026-01-05  reps 4  lapses 0'
+- id: T-039
+  covers:
+  - FR-011
+  - R-004
+  - R-005
+  steps:
+  - run:
+    - deck
+    - add
+    - dtest
+    - Due Test
+    - --new
+    - '9'
+    - --review
+    - '9'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck dtest added
+  - run:
+    - card
+    - add
+    - dtest
+    - F1
+    - B1
+    expect: {}
+  - run:
+    - card
+    - add
+    - dtest
+    - F2
+    - B2
+    expect: {}
+  - run:
+    - card
+    - add
+    - dtest
+    - F3
+    - B3
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - easy
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '2'
+    - easy
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '3'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - due
+    - dtest
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: (?s)#3  2026-01-02  box 1.*Due 1 card
+  - run:
+    - due
+    - dtest
+    - --date
+    - '2026-01-03'
+    expect:
+      exit: 0
+      stdout_regex: (?s)#3  2026-01-02  box 1.*#1  2026-01-03  box 2.*#2  2026-01-03  box
+        2.*Due 3 cards
+- id: T-040
+  covers:
+  - FR-012
+  - FR-010
+  - R-011
+  - R-008
+  steps:
+  - run:
+    - deck
+    - add
+    - stt
+    - Stats Test
+    - --new
+    - '9'
+    - --review
+    - '9'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck stt added
+  - run:
+    - card
+    - add
+    - stt
+    - F1
+    - B1
+    expect: {}
+  - run:
+    - card
+    - add
+    - stt
+    - F2
+    - B2
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '2'
+    - again
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - easy
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - stats
+    - stt
+    - --from
+    - '2026-01-01'
+    - --to
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_regex: (?s)Reviews  3.*New  2.*Retention  66.7%.*Lapses  1
+  - run:
+    - stats
+    - stt
+    - --from
+    - '2026-02-01'
+    - --to
+    - '2026-02-28'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No reviews
+  - run:
+    - history
+    - stt
+    - --from
+    - '2026-01-01'
+    - --to
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_regex: '(?s)#1  card #1  2026-01-01  good  box 0 -> 1.*#2  card #2  2026-01-01  again  box
+        0 -> 1.*#3  card #1  2026-01-01  easy  box 1 -> 3'
+- id: T-041
+  covers:
+  - FR-006
+  - R-003
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - rq
+    - Queue Test
+    - --new
+    - '2'
+    - --review
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck rq added
+  - run:
+    - card
+    - add
+    - rq
+    - A
+    - a
+    expect: {}
+  - run:
+    - card
+    - add
+    - rq
+    - C
+    - c
+    expect: {}
+  - run:
+    - card
+    - add
+    - rq
+    - E
+    - e
+    expect: {}
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - grade
+    - '2'
+    - good
+    - --date
+    - '2026-01-01'
+    expect: {}
+  - run:
+    - review
+    - rq
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_regex: (?s)Review 1.*#1.*A.*New 1.*#3.*E
+      stdout_not_contains:
+      - '#2'
+- id: T-042
+  covers:
+  - FR-010
+  - R-008
+  steps:
+  - run:
+    - deck
+    - add
+    - flash
+    - Flash
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck flash added
+  - run:
+    - card
+    - add
+    - flash
+    - A
+    - a
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-02'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 2  due 2026-01-04'
+  - run:
+    - history
+    - flash
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  card #1  2026-01-01  good  box 0 -> 1'
+      - '#2  card #1  2026-01-02  good  box 1 -> 2'
+  - run:
+    - history
+    - flash
+    - --from
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#2  card #1  2026-01-02  good  box 1 -> 2'
+      stdout_not_contains:
+      - '#1  card #1  2026-01-01  good  box 0 -> 1'
+  - run:
+    - history
+    - flash
+    - --to
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  card #1  2026-01-01  good  box 0 -> 1'
+      stdout_not_contains:
+      - '#2  card #1  2026-01-02  good  box 1 -> 2'
+- id: T-043
+  covers:
+  - FR-003
+  - FR-006
+  - R-003
+  steps:
+  - run:
+    - deck
+    - add
+    - flash
+    - Flash
+    - --new
+    - '5'
+    - --review
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck flash added
+  - run:
+    - card
+    - add
+    - flash
+    - A
+    - a
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-02'
+  - run:
+    - review
+    - flash
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Review 1
+      - '#1  A'
+      - New 0
+  - run:
+    - deck
+    - set
+    - flash
+    - --new
+    - '5'
+    - --review
+    - '0'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck flash updated
+  - run:
+    - review
+    - flash
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No cards to review
+- id: T-044
+  covers:
+  - FR-013
+  - R-004
+  steps:
+  - run:
+    - deck
+    - add
+    - flash
+    - Flash
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck flash added
+  - run:
+    - card
+    - add
+    - flash
+    - A
+    - a
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - card
+    - add
+    - flash
+    - B
+    - b
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #2'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-02'
+  - run:
+    - grade
+    - '2'
+    - easy
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #2  easy  box 2  due 2026-01-03'
+  - run:
+    - forecast
+    - flash
+    - --date
+    - '2026-01-02'
+    - --days
+    - '1'
+    expect:
+      exit: 0
+      stdout_regex: (?s)2026-01-02  1.*2026-01-03  1
+      stdout_not_contains:
+      - '2026-01-04'
+- id: T-045
+  covers:
+  - FR-005
+  - FR-008
+  - FR-011
+  - R-004
+  - R-009
+  steps:
+  - run:
+    - deck
+    - add
+    - flash
+    - Flash
+    - --new
+    - '5'
+    - --review
+    - '5'
+    expect:
+      exit: 0
+      stdout_contains:
+      - Deck flash added
+  - run:
+    - card
+    - add
+    - flash
+    - A
+    - a
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Added card #1'
+  - run:
+    - grade
+    - '1'
+    - good
+    - --date
+    - '2026-01-01'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Graded #1  good  box 1  due 2026-01-02'
+  - run:
+    - card
+    - suspend
+    - '1'
+    expect:
+      exit: 0
+      stdout_contains:
+      - 'Suspended #1'
+  - run:
+    - due
+    - flash
+    - --date
+    - '2026-01-02'
+    expect:
+      exit: 0
+      stdout_contains:
+      - No due cards
+  - run:
+    - card
+    - list
+    - flash
+    expect:
+      exit: 0
+      stdout_contains:
+      - '#1  suspended  box 1  due 2026-01-02  reps 1  lapses 0'

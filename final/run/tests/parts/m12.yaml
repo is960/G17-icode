@@ -1,0 +1,118 @@
+- id: "T-001"
+  covers: ["FR-010", "R-008"]
+  steps:
+    - run: ["deck", "add", "flash", "Flash", "--new", "5", "--review", "5"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck flash added"]
+    - run: ["card", "add", "flash", "A", "a"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
+    - run: ["grade", "1", "good", "--date", "2026-01-02"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  good  box 2  due 2026-01-04"]
+    - run: ["history", "flash"]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  card #1  2026-01-01  good  box 0 -> 1", "#2  card #1  2026-01-02  good  box 1 -> 2"]
+    - run: ["history", "flash", "--from", "2026-01-02"]
+      expect:
+        exit: 0
+        stdout_contains: ["#2  card #1  2026-01-02  good  box 1 -> 2"]
+        stdout_not_contains: ["#1  card #1  2026-01-01  good  box 0 -> 1"]
+    - run: ["history", "flash", "--to", "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  card #1  2026-01-01  good  box 0 -> 1"]
+        stdout_not_contains: ["#2  card #1  2026-01-02  good  box 1 -> 2"]
+
+- id: "T-002"
+  covers: ["FR-003", "FR-006", "R-003"]
+  steps:
+    - run: ["deck", "add", "flash", "Flash", "--new", "5", "--review", "1"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck flash added"]
+    - run: ["card", "add", "flash", "A", "a"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
+    - run: ["review", "flash", "--date", "2026-01-02"]
+      expect:
+        exit: 0
+        stdout_contains: ["Review 1", "#1  A", "New 0"]
+    - run: ["deck", "set", "flash", "--new", "5", "--review", "0"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck flash updated"]
+    - run: ["review", "flash", "--date", "2026-01-02"]
+      expect:
+        exit: 0
+        stdout_contains: ["No cards to review"]
+
+- id: "T-003"
+  covers: ["FR-013", "R-004"]
+  steps:
+    - run: ["deck", "add", "flash", "Flash", "--new", "5", "--review", "5"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck flash added"]
+    - run: ["card", "add", "flash", "A", "a"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: ["card", "add", "flash", "B", "b"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #2"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
+    - run: ["grade", "2", "easy", "--date", "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #2  easy  box 2  due 2026-01-03"]
+    - run: ["forecast", "flash", "--date", "2026-01-02", "--days", "1"]
+      expect:
+        exit: 0
+        stdout_regex: '(?s)2026-01-02  1.*2026-01-03  1'
+        stdout_not_contains: ["2026-01-04"]
+
+- id: "T-004"
+  covers: ["FR-005", "FR-008", "FR-011", "R-004", "R-009"]
+  steps:
+    - run: ["deck", "add", "flash", "Flash", "--new", "5", "--review", "5"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck flash added"]
+    - run: ["card", "add", "flash", "A", "a"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
+    - run: ["card", "suspend", "1"]
+      expect:
+        exit: 0
+        stdout_contains: ["Suspended #1"]
+    - run: ["due", "flash", "--date", "2026-01-02"]
+      expect:
+        exit: 0
+        stdout_contains: ["No due cards"]
+    - run: ["card", "list", "flash"]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  suspended  box 1  due 2026-01-02  reps 1  lapses 0"]

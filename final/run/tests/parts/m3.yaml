@@ -1,0 +1,74 @@
+- id: "T-001"
+  covers: ['FR-001', 'FR-002', 'R-001', 'R-005', 'R-010']
+  steps:
+    - run: ["deck", "add", "abc", "上限", "--new", "999", "--review", "0"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck abc added"]
+    - run: ["deck", "list"]
+      expect:
+        stdout_regex: "abc  上限  999  0  0"
+    - run: ["deck", "add", "def", "超限", "--new", "1000", "--review", "0"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid limit 1000"]
+    - run: ["deck", "list"]
+      expect:
+        stdout_not_contains: ["def"]
+    - run: ["deck", "add", "ghi", "前导零", "--new", "007", "--review", "00"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck ghi added"]
+    - run: ["deck", "list"]
+      expect:
+        stdout_regex: "ghi  前导零  7  0  0"
+
+- id: "T-002"
+  covers: ['FR-001', 'FR-013', 'R-001']
+  steps:
+    - run: ["deck", "add", "mn", "最小", "--new", "0", "--review", "0"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck mn added"]
+    - run: ["card", "add", "mn", "q", "a"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: ["forecast", "mn", "--date", "2026-01-01", "--days", "0"]
+      expect:
+        exit: 0
+        stdout_contains: ["No upcoming reviews"]
+    - run: ["forecast", "mn", "--date", "2026-01-01", "--days", "1000"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid days 1000"]
+
+- id: "T-003"
+  covers: ['FR-001', 'R-001']
+  steps:
+    - run: ["deck", "add", "fk", "全角", "--new", "５", "--review", "5"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid limit ５"]
+    - run: ["deck", "list"]
+      expect:
+        stdout_not_contains: ["全角"]
+
+- id: "T-004"
+  covers: ['FR-001', 'FR-004', 'FR-006', 'R-001', 'R-009']
+  steps:
+    - run: ["deck", "add", "cafe", "café", "--new", "5", "--review", "5"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck cafe added"]
+    - run: ["deck", "list"]
+      expect:
+        stdout_contains: ["café"]
+    - run: ["card", "add", "cafe", "μήση", "étude"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: ["review", "cafe", "--date", "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["New 1", "#1 μήση"]

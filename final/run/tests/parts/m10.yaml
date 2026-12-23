@@ -1,0 +1,35 @@
+- id: 'T-001'
+  covers: ['FR-011', 'R-004', 'R-005']
+  steps:
+    - run: ["deck", "add", "mem", "Memory", "--new", "10", "--review", "10"]
+    - run: ["card", "add", "mem", "q1", "a1"]
+    - run: ["card", "add", "mem", "q2", "a2"]
+    - run: ["card", "add", "mem", "q3", "a3"]
+    - run: ["grade", "1", "good", "--date", "2026-03-02"]
+    - run: ["grade", "2", "good", "--date", "2026-02-28"]
+    - run: ["grade", "3", "good", "--date", "2026-02-28"]
+    - run: ["due", "mem", "--date", "2026-03-03"]
+      expect:
+        stdout_regex: '(?s)#2  2026-03-01  box 1.*#3  2026-03-01  box 1.*#1  2026-03-03  box 1.*Due 3 cards'
+    - run: ["due", "mem", "--date", "2026-02-27"]
+      expect:
+        stdout_contains: ["No due cards"]
+
+- id: 'T-002'
+  covers: ['FR-013', 'R-004']
+  steps:
+    - run: ["deck", "add", "rev", "Review", "--new", "10", "--review", "10"]
+    - run: ["card", "add", "rev", "q1", "a1"]
+    - run: ["card", "add", "rev", "q2", "a2"]
+    - run: ["card", "add", "rev", "q3", "a3"]
+    - run: ["card", "add", "rev", "q4", "a4"]
+    - run: ["grade", "1", "good", "--date", "2026-03-31"]
+    - run: ["grade", "2", "good", "--date", "2026-03-31"]
+    - run: ["grade", "3", "good", "--date", "2026-04-01"]
+    - run: ["grade", "4", "good", "--date", "2026-04-04"]
+    - run: ["forecast", "rev", "--date", "2026-04-01", "--days", "5"]
+      expect:
+        stdout_regex: "(?s)2026-04-01  2\n2026-04-02  1\n2026-04-05  1"
+    - run: ["forecast", "rev", "--date", "2026-05-01", "--days", "5"]
+      expect:
+        stdout_contains: ["No upcoming reviews"]

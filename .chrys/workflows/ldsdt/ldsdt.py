@@ -77,6 +77,7 @@ from specflow import (
 from designflow import arch_brief, arch_check, plan_brief as design_plan_brief, plan_check as design_plan_check
 from implflow import (
     BATCH_SIZE,
+    IMPL_REPAIR_ROUNDS,
     TASK_TRIES,
     combine_batch,
     combine_entry,
@@ -90,6 +91,8 @@ from implflow import (
     impl_entry_check,
     make_task_brief,
     impl_task_check,
+    impl_repair_brief,
+    impl_repair_check,
     impl_verify,
     impl_finish,
 )
@@ -152,6 +155,19 @@ def parse_requirement(text: str) -> tuple[dict, list[str]]:
     return meta, ids
 
 
+def _deadline_seconds(lab: int, run_dir: Path) -> int:
+    """单次运行的总时间闸门。
+
+    - 期末产物固定落在 final/run/：课程给 120 分钟（7200 秒），内部留 300 秒收尾给 6900；
+    - Lab 4 给 90 分钟（5400 秒），内部留 100 秒给 5300；
+    - Lab 1–3 给 45 分钟（2700 秒）。
+    """
+    resolved = run_dir.resolve()
+    if resolved.name == "run" and resolved.parent.name == "final":
+        return 6900
+    return 5300 if lab >= 4 else 2700
+
+
 def prepare(value: WorkflowValue) -> WorkflowValue:
     """解析评测输入，建立输出目录，解析需求文档，把需求交给下一个节点。"""
     args = json.loads(value.text)
@@ -179,8 +195,8 @@ def prepare(value: WorkflowValue) -> WorkflowValue:
         # 实现与自检，需求也比前两轮大，需求分析留到 1000 秒。
         state["gate_seconds"] = 1000 if lab >= 3 else (720 if lab >= 2 else 660)
         # 总时限只是「还开不开下一步」的闸门：Lab 4 要在 90 分钟里放下四个模块，
-        # 留 100 秒给评测工具收尾；智能体节点本身不设超时。
-        state["deadline"] = 5300 if lab >= 4 else 2700
+        # 期末要在 120 分钟里放下四个模块加最多五轮测试修复；智能体节点本身不设超时。
+        state["deadline"] = _deadline_seconds(lab, run_dir)
     if lab == 0:
         (run_dir / "warmup").mkdir(parents=True, exist_ok=True)
     return WorkflowValue(text=requirement, data=state)
@@ -404,6 +420,18 @@ def build_impl_tasks(scope):
     return brief, check
 
 
+def build_impl_repair(scope):
+    """循环体：自检后针对集成失败修代码，重新自检，最多两轮。"""
+    brief = scope.python("impl-repair-brief", impl_repair_brief, timeout=60)
+    agent = agent_node(scope, "impl-repair", "ldsdt-impl-integrator",
+                       suffix="这次是集成自检失败后的修复：可以修改目标仓库里的任意文件，"
+                              "不要改 run_dir/spec、design 或需求文档；改完由工作流重新跑验收。")
+    check = scope.python("impl-repair-check", impl_repair_check, timeout=900)
+    scope.edge(brief, agent, when=lambda v: not (v.data or {}).get("skip"))
+    scope.join([brief, agent], check, combine=combine_reply)
+    return brief, check
+
+
 def build_test_part(scope, index):
     """一路测试设计：写自己的场景文件；格式不合格就只重做这一路。"""
     brief = scope.python(f"test-part-brief-{index}", test_part_brief_at(index), timeout=60)
@@ -475,6 +503,9 @@ impl_task_loop = wf.loop("impl-task-loop", body=build_impl_tasks,
 impl_entry_loop = wf.loop("impl-entry-loop", body=build_impl_entry,
                           until=lambda v: bool((v.data or {}).get("impl_entry_done")), max_iterations=TASK_TRIES)
 impl_verify_node = wf.python("impl-verify", impl_verify, timeout=900)
+impl_repair_loop = wf.loop("impl-repair-loop", body=build_impl_repair,
+                           until=lambda v: bool((v.data or {}).get("impl_repair_done")),
+                           max_iterations=IMPL_REPAIR_ROUNDS)
 impl_done_node = wf.python("impl-done", impl_finish, timeout=300)
 impl_lab3_done_node = wf.python("impl-lab3-done", finish, timeout=60)
 
@@ -511,7 +542,7 @@ wf.switch(design_loop, [(lambda v: (v.data or {}).get("lab") >= 3, impl_setup_no
 wf.chain(impl_setup_node, impl_scaffold_loop, impl_stub_node, impl_task_loop)
 wf.edge(impl_stub_node, impl_entry_loop)
 wf.join([impl_stub_node, impl_task_loop, impl_entry_loop], impl_verify_node, combine=combine_tracks)
-wf.chain(impl_verify_node, impl_done_node)
+wf.chain(impl_verify_node, impl_repair_loop, impl_done_node)
 wf.switch(impl_done_node, [(lambda v: (v.data or {}).get("lab") >= 4, test_setup_node)],
           default=impl_lab3_done_node)
 test_waves = [test_part_loops[i:i + TEST_WAVE] for i in range(0, TEST_METHODS, TEST_WAVE)]

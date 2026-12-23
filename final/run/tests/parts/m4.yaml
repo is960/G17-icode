@@ -1,0 +1,61 @@
+- id: 'T-001'
+  covers: ['R-001', 'R-006']
+  steps:
+    - run: ["review", "alpha", "--date", "2026-02-30"]
+      expect:
+        exit: 2
+        stderr_contains: ['error: invalid date 2026-02-30']
+        stdout_not_contains: ['Review', 'New', 'No cards to review']
+    - run: ["review", "alpha", "--date", "2026-13-01"]
+      expect:
+        exit: 2
+        stderr_contains: ['error: invalid date 2026-13-01']
+
+- id: 'T-002'
+  covers: ['FR-001', 'R-010']
+  steps:
+    - run: ["deck", "add", "alpha", "Alpha", "--new", "10", "--review", "10"]
+      expect:
+        exit: 0
+        stdout_contains: ['Deck alpha added']
+    - run: ["deck", "add", "alpha", "Again", "--new", "5", "--review", "5"]
+      expect:
+        exit: 4
+        stderr_contains: ['error: deck alpha already exists']
+    - run: ["deck", "list"]
+      expect:
+        stdout_contains: ['alpha', 'Alpha']
+        stdout_not_contains: ['Again']
+
+- id: 'T-003'
+  covers: ['FR-005', 'FR-006', 'R-006']
+  steps:
+    - run: ["card", "list", "ghost"]
+      expect:
+        exit: 3
+        stderr_contains: ['error: deck ghost not found']
+        stdout_not_contains: ['No cards']
+    - run: ["review", "ghost", "--date", "2026-01-15"]
+      expect:
+        exit: 3
+        stderr_contains: ['error: deck ghost not found']
+        stdout_not_contains: ['No cards to review']
+
+- id: 'T-004'
+  covers: ['FR-009', 'R-010']
+  steps:
+    - run: ["deck", "add", "beta", "Beta", "--new", "10", "--review", "10"]
+      expect:
+        exit: 0
+    - run: ["card", "add", "beta", "front", "back"]
+      expect:
+        exit: 0
+        stdout_contains: ['Added card #1']
+    - run: ["card", "resume", "1", "--date", "2026-01-15"]
+      expect:
+        exit: 4
+        stderr_contains: ['error: card #1 is not suspended']
+    - run: ["card", "list", "beta"]
+      expect:
+        stdout_contains: ['#1', 'new', 'box 0', 'reps 0']
+        stdout_not_contains: ['learning', 'suspended']

@@ -1,0 +1,69 @@
+- id: "T-101"
+  covers: ["FR-001", "R-001"]
+  steps:
+    - run: [deck, add, "abcdefghijklmnop", "Sixteen", --new, "1", --review, "1"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck abcdefghijklmnop added"]
+    - run: [deck, list]
+      expect:
+        exit: 0
+        stdout_contains: ["abcdefghijklmnop  Sixteen  1  1  0"]
+
+- id: "T-102"
+  covers: ["FR-013", "R-001"]
+  steps:
+    - run: [forecast, "abc", --date, "2026-01-01", --days, "1000"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid days 1000"]
+
+- id: "T-103"
+  covers: ["FR-007", "FR-006", "R-004"]
+  steps:
+    - run: [deck, add, "demo", "Demo", --new, "2", --review, "1"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck demo added"]
+    - run: [card, add, "demo", "one", "A"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: [card, add, "demo", "two", "B"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #2"]
+    - run: [grade, "1", "good", --date, "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
+    - run: [grade, "2", "good", --date, "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #2  good  box 1  due 2026-01-02"]
+    - run: [review, "demo", --date, "2026-01-02"]
+      expect:
+        exit: 0
+        stdout_regex: "(?s)Review 1.*#1  one"
+        stdout_not_contains: ["#2  two"]
+
+- id: "T-104"
+  covers: ["FR-011", "R-005"]
+  steps:
+    - run: [deck, add, "solo", "Solo", --new, "1", --review, "1"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck solo added"]
+    - run: [card, add, "solo", "only", "x"]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: [grade, "1", "good", --date, "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
+    - run: [due, "solo", --date, "2026-01-02"]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  2026-01-02  box 1", "Due 1 card"]
+        stdout_not_contains: ["Due 1 cards"]

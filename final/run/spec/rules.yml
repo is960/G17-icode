@@ -1,0 +1,55 @@
+requirement: flash-cards
+rules:
+- id: R-001
+  text: '牌组标识必须匹配 `^[a-z][a-z0-9-]{1,15}$`（长度 2 到 16），否则报错 `error: invalid deck <原值>`（退出码 2）。日期必须是公历中真实存在的 `YYYY-MM-DD`，否则报错 `error: invalid date <原值>`（退出码 2）。卡片编号按十进制解析为正整数（允许前导零，例如 `01` 等同于 `1`），否则报错 `error: invalid card <原值>`（退出码 2）；输出与错误信息中的卡片编号写作 `#<编号>` 且不带前导零。评分只能是 `again`、`good`、`easy` 之一，否则报错 `error: invalid grade <原值>`（退出码 2）。限额与天数参数必须是十进制非负整数且在 0 到 999 之间（允许前导零，如 `007` 等同于 `7`），否则限额报错 `error: invalid limit <原值>`、天数报错 `error: invalid days <原值>`（退出码均为 2）。牌组名称、卡片正面与背面去掉首尾空白后必须非空，否则报错 `error: empty text`（退出码 2）。所有输入与输出均使用 UTF-8 编码。'
+  errors:
+  - message: 'error: invalid deck <原值>'
+    exit: 2
+  - message: 'error: invalid date <原值>'
+    exit: 2
+  - message: 'error: invalid card <原值>'
+    exit: 2
+  - message: 'error: invalid grade <原值>'
+    exit: 2
+  - message: 'error: invalid limit <原值>'
+    exit: 2
+  - message: 'error: invalid days <原值>'
+    exit: 2
+  - message: 'error: empty text'
+    exit: 2
+- id: R-002
+  text: 每张卡片有一个学习盒子 `box`：`0` 表示新卡，`1` 到 `5` 表示学习卡。新卡没有到期日（列表显示 `-`），首次评分后成为学习卡。盒子 1 到 5 对应的间隔天数依次为 1、2、4、7、15。成功评分时：`again` 把盒子设为 1 并让 `lapses` 加 1；`good` 把盒子设为 `min(原盒子 + 1, 5)`；`easy` 把盒子设为 `min(原盒子 + 2, 5)`（原盒子为 0 的新卡按 0 计算）；三种评分都让 `reps` 加 1，并令 `due_date = 评分日期 + 间隔[新盒子]`（按公历自然日相加）。若某次评分后 `lapses` 达到 4，该卡片立即被暂停（原因 leech），此后不进入复习队列、不出现在 `due` 与 `forecast` 中，直到被 `card resume` 恢复。`card resume` 清除暂停标记、把盒子设为 1、把 `lapses` 设为 0、把 `due_date` 设为该命令传入的日期，`reps` 保持不变。`card suspend` 只设置暂停标记，不改变其他状态。
+  errors: []
+- id: R-003
+  text: 每个牌组有每日限额 `new_limit`（新卡首次评分的次数）与 `review_limit`（学习卡评分的次数）。限额只统计同一牌组、同一评分日期内成功评分产生的评分日志：评分前 `box` 为 0 的日志计入新卡次数，评分前 `box` 大于等于 1 的日志计入复习次数。某日某牌组的剩余额度等于 `max(0, 当前限额 − 当日对应类型的日志条数)`；`deck set` 修改限额后立即按新限额计算，当日已有日志照常计数。每日计数只由当日日志推导，不跨日累加，也不保存其他计数。
+  errors: []
+- id: R-004
+  text: 在指定日期下，牌组 `review` 队列的两组候选与排序为：复习候选是 `box >= 1`、未暂停且 `due_date <= 日期` 的卡片，按 `due_date` 升序、相同时按卡片编号升序，取前「剩余 review_limit」张；新卡候选是 `box == 0` 且未暂停的卡片，按卡片编号升序，取前「剩余 new_limit」张。`review` 先输出 `Review <n>` 行与该组选中的卡片行，再输出 `New <m>` 行与该组选中的卡片行，其中 `<n>`、`<m>` 是实际选中的张数，即使为 0 也输出该组标题行；两组合计为 0 时只输出一行 `No cards to review`。每张选中的卡片行是 `#<编号> <正面>`。`grade` 只能给按同一规则算出的当前队列中的卡片评分。`due` 列出全部 `box >= 1`、未暂停且 `due_date <= 日期` 的卡片，不受每日限额影响，按 `due_date` 升序、编号升序。`forecast` 只统计 `box >= 1`、未暂停且 `due_date` 落在闭区间 `[日期, 日期 + 天数]` 内的卡片。
+  errors: []
+- id: R-005
+  text: 每行内各列用两个空格分隔，行尾不留多余空格，不输出表头、颜色或进度条。百分比保留一位小数，采用四舍五入（小数点后第二位大于等于 5 时进位，使用精确十进制计算），格式为 `<数值>%`。仅 `due` 的汇总行使用单复数：数量为 1 时写作 `1 card`，否则写作 `<n> cards`。空数据提示逐条见各功能需求；除此之外不输出额外内容。
+  errors: []
+- id: R-006
+  text: '错误输出到 stderr，恰好一行 `error: <说明>`，此时 stdout 必须为空。退出码：0 表示成功，2 表示参数格式、空文本、范围或命令行用法错误，3 表示牌组或卡片不存在，4 表示违反业务规则。检查顺序统一为：① 命令行用法（缺少必填参数或选项、未知选项或子命令、多余参数）以及参数单值格式与空文本，按命令模板中参数与选项出现的顺序；② 牌组、卡片是否存在；③ 其余业务规则，按对应功能需求中列出的顺序。一条命令只报告第一个错误。用法错误的说明文字不作规定，但必须输出到 stderr 且以 `error: ` 开头，退出码为 2。不存在错误统一为 `error: deck <牌组> not found` 与 `error: card #<编号> not found`（退出码 3）。其他错误的原文与退出码见各功能需求。'
+  errors:
+  - message: 'error: deck <牌组> not found'
+    exit: 3
+  - message: 'error: card #<编号> not found'
+    exit: 3
+- id: R-007
+  text: 卡片编号从 1 开始全局递增，只由成功的 `card add` 分配，失败的命令不占用编号。评分日志序号从 1 开始全局递增，只由成功的 `grade` 追加，失败的命令不占用序号。每条评分日志记录牌组、卡片编号、评分日期、评分结果、评分前 `box` 与评分后 `box`；`history` 与 `stats` 只依据日志计算。
+  errors: []
+- id: R-008
+  text: '日期按 `YYYY-MM-DD` 解析为公历日期，日期加减按自然日计算，正确处理月末、年末与闰年。日期范围均为闭区间：`history` 与 `stats` 的 `--from`、`--to` 含两端，`history` 省略某一端表示该端不限；若两端同时给出且 `--from` 晚于 `--to`，在通过格式与存在性检查后报错 `error: invalid range`（退出码 2）。所有日期相关命令必须通过 `--date`、`--from`、`--to` 显式传入日期；命令不读取运行环境的时钟，也不要求传入日期按时间先后排列。'
+  errors:
+  - message: 'error: invalid range'
+    exit: 2
+- id: R-009
+  text: 每张卡片属于且只属于创建时指定的牌组；没有删除卡片或移动卡片的命令。`card list` 列出该牌组的全部卡片（含暂停的），状态标签优先判定为 `suspended`，否则 `box == 0` 为 `new`、`box >= 1` 为 `learning`。`deck list` 的卡片总数统计该牌组的全部卡片（含暂停的）。牌组名称、卡片正面与背面在存储与输出中都是去掉首尾空白后的文本，内部空白保持不变。
+  errors: []
+- id: R-010
+  text: 任何失败的命令都不改变数据、不写评分日志；`review`、`due`、`forecast`、`history`、`stats`、`deck list`、`card list` 都不改变数据。
+  errors: []
+- id: R-011
+  text: 只有成功的 `grade` 产生评分日志；对从未评过分的卡片，日志中的评分前 `box` 记为 0。`card suspend` 与 `card resume` 不产生日志，也不占每日额度。`stats` 中：`Reviews` 是区间内该牌组的日志总数；`New` 是其中评分前 `box` 为 0 的条数；`Retention` 是 `(good + easy) / Reviews × 100` 保留一位小数（四舍五入），`again` 不计入保留；`Lapses` 是评分为 `again` 的条数。区间内没有日志时 `stats` 只输出 `No reviews`。
+  errors: []

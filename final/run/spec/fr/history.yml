@@ -1,0 +1,44 @@
+section: history
+title: 历史与统计
+frs:
+- fr: FR-010
+  spec_id: S-010
+  notes: history 命令按日志序号升序列出该牌组的评分日志；--from/--to 日期范围按 R-008 处理（闭区间，可省略任一端表示不限）；没有符合条件的日志时只输出一行提示。
+  commands:
+  - history <牌组> [--from <日期>] [--to <日期>]
+  checks: []
+  output:
+  - '#<日志序号>  card #<卡片编号>  <评分日期>  <评分>  box <评分前盒子> -> <评分后盒子>'
+  - No reviews
+- fr: FR-011
+  spec_id: S-011
+  notes: due 命令按 R-004 列出指定日期已到期的学习卡（box >= 1、未暂停、due_date <= 日期，按到期日升序、编号升序），不受每日限额影响；汇总行用单复数：n 为 1 时写作 card，否则 cards；没有到期卡片时只输出提示行。
+  commands:
+  - due <牌组> --date <日期>
+  checks: []
+  output:
+  - '#<编号>  <到期日>  box <盒子>'
+  - Due <n> card
+  - Due <n> cards
+  - No due cards
+- fr: FR-012
+  spec_id: S-012
+  notes: stats 命令统计该牌组在 --from 到 --to 闭区间内的评分日志，两个选项必填；计算规则见 R-011（Reviews 为日志总数、New 为评分前 box 为 0 的条数、Retention 为 (good+easy)/Reviews 百分比保留一位小数、Lapses 为 again 条数）；区间内无日志时只输出提示行，否则依次输出四行统计。
+  commands:
+  - stats <牌组> --from <日期> --to <日期>
+  checks: []
+  output:
+  - No reviews
+  - Reviews  <n>
+  - New  <n>
+  - Retention  <百分比>
+  - Lapses  <n>
+- fr: FR-013
+  spec_id: S-013
+  notes: forecast 命令按 R-004 统计从 --date 当天到 日期+天数（含两端）闭区间内每个日期的到期学习卡张数，只输出张数大于 0 的日期行并按日期升序排列；没有任何到期卡片时只输出提示行。
+  commands:
+  - forecast <牌组> --date <日期> --days <天数>
+  checks: []
+  output:
+  - <日期>  <张数>
+  - No upcoming reviews

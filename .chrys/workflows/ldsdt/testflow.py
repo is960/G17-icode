@@ -55,6 +55,7 @@ from implflow import (
     _load_run_spec,
     _manifest_paths,
     _output_block,
+    _parser_rel,
     _readme,
     _remaining,
     _room_for,
@@ -1228,6 +1229,17 @@ def _failure_targets(state: dict, failures: list[dict]) -> tuple[list[str], list
                 for fr in item.get("frs") or []:
                     if str(fr) not in frs:
                         frs.append(str(fr))
+    deps: dict[str, list[str]] = {}
+    for item in manifest.get("dependencies") or []:
+        if isinstance(item, dict):
+            src, dst = str(item.get("from") or ""), str(item.get("to") or "")
+            if src and dst:
+                deps.setdefault(src, []).append(dst)
+    for module in list(modules):
+        for dep in deps.get(module, []):
+            rel = paths.get(dep)
+            if rel and str(run_dir / "repo" / rel) not in files:
+                files.append(str(run_dir / "repo" / rel))
     if not frs:
         for module in modules:
             for fr in _task_frs(state, module):
@@ -1679,6 +1691,23 @@ def test_impl_brief(value: WorkflowValue) -> WorkflowValue:
     state["test_audit_tests"] = _file_hashes(tests)
 
     files, modules, frs = _failure_targets(state, acc + impl_failures)
+    crash = _dispatch_problems(repo, state) if last.get("install_ok") else []
+    # 全体验收失败/入口崩溃通常是入口或解析器的问题，而它们不归任何命令所有；
+    # 不把这两个文件摆出来，修复者只会拿到业务模块，找不到根因。
+    global_failure = (bool(crash) or not last.get("help_ok")
+                      or (bool(acc) and int(last.get("acceptance_total") or 0) > 0
+                          and int(last.get("acceptance_passed") or 0) == 0))
+    if global_failure:
+        dman = state.get("test_manifest") or _load_manifest(state)
+        layout = state.get("impl_layout") or {}
+        extra = [layout.get("entry_path"),
+                 _parser_rel(dman, str(layout.get("entry_module") or ""))]
+        for rel in extra:
+            if not rel:
+                continue
+            path = str(repo / rel)
+            if Path(path).is_file() and path not in files:
+                files.append(path)
     parts = [
         FIX_IMPL_INSTRUCTIONS,
         f"上一轮：验收 {last.get('acceptance_passed')}/{last.get('acceptance_total')}，"
@@ -1706,13 +1735,11 @@ def test_impl_brief(value: WorkflowValue) -> WorkflowValue:
                          + "\n".join(f"- {path}" for path in skipped))
     if not last.get("install_ok"):
         parts.append("安装失败：" + str(last.get("install_detail") or ""))
-    else:
+    elif crash:
         # 装得上不等于跑得起来：参数名对不上（cli 读 args.action、parser 给的是 sub）这类
         # 问题只在真跑一条命令时才炸，而且一炸就是全部场景，必须先摆到修复者面前。
-        crash = _dispatch_problems(repo, state)
-        if crash:
-            parts.append("入口真的跑起来时的崩溃（每个命令都会这样，先修这个再修业务规则）：\n"
-                         + "\n".join(f"- {item}" for item in crash))
+        parts.append("入口真的跑起来时的崩溃（每个命令都会这样，先修这个再修业务规则）：\n"
+                     + "\n".join(f"- {item}" for item in crash))
     if not last.get("help_ok"):
         parts.append("--help 检查失败：" + str(last.get("help_detail") or ""))
         diag = _entry_problems(repo, state)

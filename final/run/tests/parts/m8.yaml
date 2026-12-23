@@ -1,0 +1,125 @@
+- id: "T-M8-01"
+  covers: ["FR-001", "FR-004", "FR-006", "FR-007", "FR-011", "FR-012", "FR-013", "R-002", "R-004", "R-005", "R-008", "R-011"]
+  steps:
+    - run: [deck, add, mnemo, "Mnemonics", --new, "5", --review, "10"]
+      expect:
+        stdout_contains: ["Deck mnemo added"]
+    - run: [card, add, mnemo, "Q1", "A1"]
+      expect:
+        stdout_contains: ["Added card #1"]
+    - run: [card, add, mnemo, "Q2", "A2"]
+      expect:
+        stdout_contains: ["Added card #2"]
+    - run: [review, mnemo, --date, "2026-03-01"]
+      expect:
+        stdout_regex: '(?s)Review 0.*New 2.*#1\s+Q1.*#2\s+Q2'
+    - run: [grade, "1", good, --date, "2026-03-01"]
+      expect:
+        stdout_contains: ["Graded #1  good  box 1  due 2026-03-02"]
+    - run: [grade, "2", easy, --date, "2026-03-01"]
+      expect:
+        stdout_contains: ["Graded #2  easy  box 2  due 2026-03-03"]
+    - run: [card, list, mnemo]
+      expect:
+        stdout_contains:
+          - "#1  learning  box 1  due 2026-03-02  reps 1  lapses 0"
+          - "#2  learning  box 2  due 2026-03-03  reps 1  lapses 0"
+    - run: [due, mnemo, --date, "2026-03-02"]
+      expect:
+        stdout_contains: ["#1  2026-03-02  box 1", "Due 1 card"]
+    - run: [due, mnemo, --date, "2026-03-03"]
+      expect:
+        stdout_regex: '(?s)#1  2026-03-02  box 1.*#2  2026-03-03  box 2.*Due 2 cards'
+    - run: [forecast, mnemo, --date, "2026-03-03", --days, "2"]
+      expect:
+        stdout_contains: ["2026-03-03  1"]
+    - run: [grade, "1", good, --date, "2026-03-03"]
+      expect:
+        stdout_contains: ["Graded #1  good  box 2  due 2026-03-05"]
+    - run: [stats, mnemo, --from, "2026-03-01", --to, "2026-03-03"]
+      expect:
+        stdout_contains: ["Reviews  3", "New  2", "Retention  100.0%", "Lapses  0"]
+
+- id: "T-M8-02"
+  covers: ["FR-005", "FR-006", "FR-007", "FR-009", "FR-011", "R-002"]
+  steps:
+    - run: [deck, add, leech, "Leech", --new, "5", --review, "10"]
+      expect:
+        stdout_contains: ["Deck leech added"]
+    - run: [card, add, leech, "L1", "A"]
+      expect:
+        stdout_contains: ["Added card #1"]
+    - run: [grade, "1", again, --date, "2026-03-01"]
+      expect:
+        stdout_contains: ["Graded #1  again  box 1  due 2026-03-02"]
+    - run: [grade, "1", again, --date, "2026-03-02"]
+      expect:
+        stdout_contains: ["Graded #1  again  box 1  due 2026-03-03"]
+    - run: [grade, "1", again, --date, "2026-03-03"]
+      expect:
+        stdout_contains: ["Graded #1  again  box 1  due 2026-03-04"]
+    - run: [grade, "1", again, --date, "2026-03-04"]
+      expect:
+        stdout_contains: ["Suspended #1 (leech)"]
+    - run: [card, list, leech]
+      expect:
+        stdout_contains: ["#1  suspended  box 1  due 2026-03-05  reps 4  lapses 4"]
+    - run: [due, leech, --date, "2026-03-10"]
+      expect:
+        stdout_contains: ["No due cards"]
+    - run: [review, leech, --date, "2026-03-10"]
+      expect:
+        stdout_contains: ["No cards to review"]
+    - run: [card, resume, "1", --date, "2026-03-10"]
+      expect:
+        stdout_contains: ["Resumed #1"]
+    - run: [card, list, leech]
+      expect:
+        stdout_contains: ["#1  learning  box 1  due 2026-03-10  reps 4  lapses 0"]
+
+- id: "T-M8-03"
+  covers: ["FR-001", "FR-004", "FR-005", "FR-007", "R-003", "R-006", "R-010"]
+  steps:
+    - run: [deck, add, lim, "Limits", --new, "1", --review, "5"]
+      expect:
+        stdout_contains: ["Deck lim added"]
+    - run: [card, add, lim, "A", "a"]
+      expect:
+        stdout_contains: ["Added card #1"]
+    - run: [card, add, lim, "B", "b"]
+      expect:
+        stdout_contains: ["Added card #2"]
+    - run: [grade, "1", good, --date, "2026-04-01"]
+      expect:
+        stdout_contains: ["Graded #1  good  box 1  due 2026-04-02"]
+    - run: [grade, "2", good, --date, "2026-04-01"]
+      expect:
+        exit: 4
+        stderr_contains: ["error: card #2 is not in today's queue"]
+    - run: [card, list, lim]
+      expect:
+        stdout_contains:
+          - "#1  learning  box 1  due 2026-04-02  reps 1  lapses 0"
+          - "#2  new  box 0  due -  reps 0  lapses 0"
+
+- id: "T-M8-04"
+  covers: ["FR-001", "FR-004", "FR-005", "R-001", "R-007"]
+  steps:
+    - run: [deck, add, num, "Numbers", --new, "5", --review, "5"]
+      expect:
+        stdout_contains: ["Deck num added"]
+    - run: [card, add, num, "Good", "ok"]
+      expect:
+        stdout_contains: ["Added card #1"]
+    - run: [card, add, num, "   ", "x"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: empty text"]
+    - run: [card, add, num, "Next", "y"]
+      expect:
+        stdout_contains: ["Added card #2"]
+    - run: [card, list, num]
+      expect:
+        stdout_contains:
+          - "#1  new  box 0  due -  reps 0  lapses 0"
+          - "#2  new  box 0  due -  reps 0  lapses 0"

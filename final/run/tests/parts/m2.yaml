@@ -1,0 +1,49 @@
+- id: 'T-001'
+  covers: ['FR-011', 'R-002', 'R-005']
+  steps:
+    - run: ["deck", "add", "demo", "Demo", "--new", "10", "--review", "10"]
+    - run: ["card", "add", "demo", "front", "back"]
+    - run: ["grade", "1", "good", "--date", "2026-02-28"]
+    - run: ["due", "demo", "--date", "2026-02-28"]
+      expect:
+        exit: 0
+        stdout_contains: ["No due cards"]
+    - run: ["due", "demo", "--date", "2026-03-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  2026-03-01  box 1", "Due 1 card"]
+    - run: ["due", "demo", "--date", "2026-03-02"]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  2026-03-01  box 1", "Due 1 card"]
+
+- id: 'T-002'
+  covers: ['R-001', 'R-006']
+  steps:
+    - run: ["due", "demo2", "--date", "2026-02-30"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid date 2026-02-30"]
+    - run: ["due", "demo2", "--date", "2026-02-28"]
+      expect:
+        exit: 3
+        stderr_contains: ["error: deck demo2 not found"]
+
+- id: 'T-003'
+  covers: ['FR-007', 'FR-005', 'R-002']
+  steps:
+    - run: ["deck", "add", "demo3", "D", "--new", "10", "--review", "10"]
+    - run: ["card", "add", "demo3", "f", "b"]
+    - run: ["grade", "1", "easy", "--date", "2026-01-01"]
+      expect:
+        stdout_contains: ["Graded #1  easy  box 2  due 2026-01-05"]
+    - run: ["grade", "1", "easy", "--date", "2026-01-05"]
+      expect:
+        stdout_contains: ["Graded #1  easy  box 4  due 2026-01-12"]
+    - run: ["grade", "1", "easy", "--date", "2026-01-12"]
+      expect:
+        stdout_contains: ["Graded #1  easy  box 5  due 2026-01-27"]
+    - run: ["card", "list", "demo3"]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  learning  box 5  due 2026-01-27  reps 3  lapses 0"]

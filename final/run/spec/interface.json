@@ -1,0 +1,295 @@
+{
+  "requirement_id": "flash-cards",
+  "commands": [
+    {
+      "name": "deck add",
+      "args": [
+        "牌组",
+        "名称"
+      ],
+      "options": [
+        "--new",
+        "--review"
+      ],
+      "frs": [
+        "FR-001"
+      ]
+    },
+    {
+      "name": "deck list",
+      "args": [],
+      "options": [],
+      "frs": [
+        "FR-002"
+      ]
+    },
+    {
+      "name": "deck set",
+      "args": [
+        "牌组"
+      ],
+      "options": [
+        "--new",
+        "--review"
+      ],
+      "frs": [
+        "FR-003"
+      ]
+    },
+    {
+      "name": "card add",
+      "args": [
+        "牌组",
+        "正面",
+        "背面"
+      ],
+      "options": [],
+      "frs": [
+        "FR-004"
+      ]
+    },
+    {
+      "name": "card list",
+      "args": [
+        "牌组"
+      ],
+      "options": [],
+      "frs": [
+        "FR-005"
+      ]
+    },
+    {
+      "name": "review",
+      "args": [
+        "牌组"
+      ],
+      "options": [
+        "--date"
+      ],
+      "frs": [
+        "FR-006"
+      ]
+    },
+    {
+      "name": "grade",
+      "args": [
+        "编号",
+        "评分"
+      ],
+      "options": [
+        "--date"
+      ],
+      "frs": [
+        "FR-007"
+      ]
+    },
+    {
+      "name": "card suspend",
+      "args": [
+        "编号"
+      ],
+      "options": [],
+      "frs": [
+        "FR-008"
+      ]
+    },
+    {
+      "name": "card resume",
+      "args": [
+        "编号"
+      ],
+      "options": [
+        "--date"
+      ],
+      "frs": [
+        "FR-009"
+      ]
+    },
+    {
+      "name": "history",
+      "args": [
+        "牌组"
+      ],
+      "options": [
+        "--from",
+        "--to"
+      ],
+      "frs": [
+        "FR-010"
+      ]
+    },
+    {
+      "name": "due",
+      "args": [
+        "牌组"
+      ],
+      "options": [
+        "--date"
+      ],
+      "frs": [
+        "FR-011"
+      ]
+    },
+    {
+      "name": "stats",
+      "args": [
+        "牌组"
+      ],
+      "options": [
+        "--from",
+        "--to"
+      ],
+      "frs": [
+        "FR-012"
+      ]
+    },
+    {
+      "name": "forecast",
+      "args": [
+        "牌组"
+      ],
+      "options": [
+        "--date",
+        "--days"
+      ],
+      "frs": [
+        "FR-013"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "command": "*",
+      "message": "error: invalid deck <原值>",
+      "exit": 2,
+      "frs": [
+        "R-001"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: invalid date <原值>",
+      "exit": 2,
+      "frs": [
+        "R-001"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: invalid card <原值>",
+      "exit": 2,
+      "frs": [
+        "R-001"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: invalid grade <原值>",
+      "exit": 2,
+      "frs": [
+        "R-001"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: invalid limit <原值>",
+      "exit": 2,
+      "frs": [
+        "R-001"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: invalid days <原值>",
+      "exit": 2,
+      "frs": [
+        "R-001"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: empty text",
+      "exit": 2,
+      "frs": [
+        "R-001"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: deck <牌组> not found",
+      "exit": 3,
+      "frs": [
+        "R-006",
+        "FR-005",
+        "FR-006"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: card #<编号> not found",
+      "exit": 3,
+      "frs": [
+        "R-006",
+        "FR-007",
+        "FR-008",
+        "FR-009"
+      ]
+    },
+    {
+      "command": "*",
+      "message": "error: invalid range",
+      "exit": 2,
+      "frs": [
+        "R-008"
+      ]
+    },
+    {
+      "command": "deck add",
+      "message": "error: deck <牌组> already exists",
+      "exit": 4,
+      "frs": [
+        "FR-001"
+      ]
+    },
+    {
+      "command": "grade",
+      "message": "error: card #<编号> is suspended",
+      "exit": 4,
+      "frs": [
+        "FR-007"
+      ]
+    },
+    {
+      "command": "grade",
+      "message": "error: card #<编号> is not due",
+      "exit": 4,
+      "frs": [
+        "FR-007"
+      ]
+    },
+    {
+      "command": "grade",
+      "message": "error: card #<编号> is not in today's queue",
+      "exit": 4,
+      "frs": [
+        "FR-007"
+      ]
+    },
+    {
+      "command": "card suspend",
+      "message": "error: card #<编号> already suspended",
+      "exit": 4,
+      "frs": [
+        "FR-008"
+      ]
+    },
+    {
+      "command": "card resume",
+      "message": "error: card #<编号> is not suspended",
+      "exit": 4,
+      "frs": [
+        "FR-009"
+      ]
+    }
+  ]
+}

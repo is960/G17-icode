@@ -47,6 +47,9 @@ BATCH_SIZE = 3            # 一批同时填充几个业务模块（iCode 单次�
 #   · 启动前的闸门：剩余时间明显不够时不启动（跳过是少几分，不是归零），用实测成本估算。
 WAVE_COST = 180           # 一批写手的典型墙钟（中位；尾部约 400）：只用于跳过闸门
 ENTRY_COST = 540          # 入口写手的典型墙钟（实测 8–13 分钟）：只用于跳过闸门
+IMPL_REPAIR_COST = 360    # 集成修复一轮的典型墙钟：只用于跳过闸门
+IMPL_REPAIR_ROUNDS = 2    # 自检后集成修复最多几轮
+TEST_STAGE_RESERVE = 2700 # Lab 4/期末还要留约 45 分钟给测试设计与迭代，集成修复不能挤占
 FINISH_RESERVE = 240      # 留给自检与收尾的时间：自检跑全量场景要几十秒
 DEADLINE_SECONDS = 2700   # 45 分钟总上限（评测的超时限制）
 
@@ -72,8 +75,9 @@ def _elapsed(state: dict) -> float:
 def _remaining(state: dict) -> float:
     """距离总上限还剩多少秒。
 
-    Lab 1–3 用 2700（45 分钟）；Lab 4 需要放下四个模块，prepare 会把总上限写进
-    state["deadline"]（90 分钟）。这只是「还开不开新步骤」的闸门，不是节点超时。
+    Lab 1–3 用 2700（45 分钟）；Lab 4 是 90 分钟（内部留 100 秒余量，5300）；
+    期末是 120 分钟（内部留 300 秒余量，6900）。prepare 会把总上限写进 state["deadline"]。
+    这只是「还开不开新步骤」的闸门，不是节点超时。
     """
     deadline = float(state.get("deadline") or DEADLINE_SECONDS)
     return deadline - _elapsed(state)
@@ -1163,6 +1167,9 @@ def impl_setup(value: WorkflowValue) -> WorkflowValue:
         "impl_best_score": [-1.0, -1.0],
         "impl_last_score": None,
         "impl_report": {},
+        "impl_repair_round": 0,
+        "impl_repair_done": False,
+        "impl_repair_notes": [],
         "impl_notes": notes,
         "impl_skip": not manifest["modules"],
         "impl_done": False,
@@ -1952,16 +1959,13 @@ def impl_task_check(value: WorkflowValue) -> WorkflowValue:
 # --------------------------------------------------------------------------- 节点：自检
 
 
-def impl_verify(value: WorkflowValue) -> WorkflowValue:
-    """安装、跑全部验收场景、检查设计一致性，并按通过率保存最好的一版。
+def _impl_repair_reserve(state: dict) -> float:
+    """集成修复不能吃掉后续测试阶段的时间：Lab 4/期末保留约 45 分钟，Lab 3 只需收尾。"""
+    return TEST_STAGE_RESERVE if int(state.get("lab") or 0) >= 4 else FINISH_RESERVE
 
-    只测不修：修复统一由测试模块那一轮做（它能同时看到验收失败与生成场景失败，
-    上下文更全，而且那时 tests/ 与 report.json 已经落盘，卡死也不丢分）。
-    """
-    state = dict(value.data or {})
-    if state.get("impl_skip"):
-        return WorkflowValue(text="跳过自检。", data={**state, "impl_verify_done": True})
 
+def _verify_impl(state: dict) -> tuple[dict, float]:
+    """安装并跑全部验收场景、检查设计一致性，按通过率保存最好的一版。"""
     repo = Path(state["impl_repo"])
     layout = state["impl_layout"]
     manifest = state["impl_manifest"]
@@ -1984,11 +1988,169 @@ def impl_verify(value: WorkflowValue) -> WorkflowValue:
 
     state["impl_last_score"] = score
     state["impl_verify_done"] = True
+    return report, conformance
 
+
+def impl_verify(value: WorkflowValue) -> WorkflowValue:
+    """安装、跑全部验收场景、检查设计一致性，并按通过率保存最好的一版。"""
+    state = dict(value.data or {})
+    if state.get("impl_skip"):
+        return WorkflowValue(text="跳过自检。", data={**state, "impl_verify_done": True})
+
+    report, conformance = _verify_impl(state)
     text = (f"实现自检：安装 {'ok' if report.get('install_ok') else '失败'}，"
             f"--help {'ok' if report.get('help_ok') else '失败'}，"
             f"场景通过率 {report.get('pass_rate')}，设计一致性 {round(conformance, 3)}")
     return WorkflowValue(text=text, data=state)
+
+
+def _impl_report_needs_repair(report: dict) -> bool:
+    if not report.get("contract_ok", True) or not report.get("install_ok") or not report.get("help_ok"):
+        return True
+    if any(not sc.get("passed") for sc in report.get("scenarios") or []):
+        return True
+    return float(report.get("conformance") or 0.0) < 1.0
+
+
+def _inline_files(files: list[str], limit: int = 40000) -> tuple[str, list[str]]:
+    blocks: list[str] = []
+    skipped: list[str] = []
+    total = 0
+    for path in files:
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+        except OSError:
+            skipped.append(path)
+            continue
+        if total + len(text) > limit:
+            skipped.append(path)
+            continue
+        total += len(text)
+        blocks.append(f"--- {path} ---\n{text}")
+    return "\n\n".join(blocks), skipped
+
+
+IMPL_REPAIR_INSTRUCTIONS = """实现自检没有通过，请在目标仓库里直接修代码。
+
+- 先修导致全部/多条场景失败的那一处公共原因（入口、参数解析、公共函数），再处理零散失败。
+- 可以改仓库里的任意文件；不要改 run_dir/spec、run_dir/design 或需求文档。保持设计声明的函数名与参数个数。
+- 按需求规约和失败场景修通用逻辑，不要为场景输入写特判，也不要改与失败无关的格式。
+- 文件内容已经附在下面，直接用完整路径 edit_file 或 write_file；不要列目录、不要通读仓库、不要运行命令。
+- 改完后工作流会重新安装并跑全部验收场景；你只需回复一两句话说明改了哪些文件、修了什么。"""
+
+
+def impl_repair_brief(value: WorkflowValue) -> WorkflowValue:
+    """自检失败后启动一轮集成修复：把完整失败信息与仓库代码交给一个能改任意文件的智能体。"""
+    state = dict(value.data or {})
+    report = state.get("impl_report") or {}
+    round_no = int(state.get("impl_repair_round") or 0)
+    needs = (not state.get("impl_skip")) and _impl_report_needs_repair(report)
+    if not needs or round_no >= IMPL_REPAIR_ROUNDS or not _room_for(
+            state, IMPL_REPAIR_COST, _impl_repair_reserve(state)):
+        state["skip"] = True
+        state["impl_repair_done"] = True
+        return WorkflowValue(text="实现自检没有需要修复的问题，或时间不够，跳过集成修复。", data=state)
+
+    round_no += 1
+    state["impl_repair_round"] = round_no
+    state["skip"] = False
+    state["impl_repair_done"] = False
+    repo = Path(state["impl_repo"])
+    layout = state.get("impl_layout") or {}
+    manifest = state["impl_manifest"]
+    paths = _manifest_paths(manifest)
+    state["impl_repair_hashes"] = _hashes(repo, manifest)
+
+    failed = [sc for sc in report.get("scenarios") or [] if not sc.get("passed")]
+    lines = [f"第 {round_no}/{IMPL_REPAIR_ROUNDS} 轮集成修复。",
+             f"仓库根目录：{repo}",
+             f"上一轮：安装 {'ok' if report.get('install_ok') else '失败'}，"
+             f"--help {'ok' if report.get('help_ok') else '失败'}，"
+             f"验收通过 {len(report.get('scenarios') or []) - len(failed)}/{len(report.get('scenarios') or [])}，"
+             f"设计一致性 {report.get('conformance')}"]
+    if not report.get("contract_ok", True):
+        lines.append("接口契约失败：" + str(report.get("install_detail") or ""))
+    if not report.get("install_ok"):
+        lines.append("安装失败：" + str(report.get("install_detail") or ""))
+    if not report.get("help_ok"):
+        lines.append("--help 检查失败：" + str(report.get("help_detail") or ""))
+        trace = _entry_traceback(repo, state)
+        if trace:
+            lines.append("入口报错：\n```\n" + trace + "\n```")
+    if failed:
+        lines.append("验收失败：")
+        for sc in failed[:8]:
+            lines.append(f"- {sc.get('id')}：")
+            for item in (sc.get("failures") or [])[:6]:
+                lines.append("  " + str(item))
+        if len(failed) > 8:
+            lines.append(f"- 另有 {len(failed) - 8} 个失败场景（见 {Path(state['run_dir']) / 'impl' / 'report.json'}）")
+    if report.get("install_ok"):
+        probes = []
+        for check in (_namespace_problems, _dispatch_problems, _dispatch_table_problems,
+                      _empty_probe_problems):
+            try:
+                probes.extend(check(repo, state))
+            except Exception:  # noqa: BLE001 - 诊断探针失败不该阻断修复
+                continue
+        if probes:
+            lines.append("命令行探针发现的问题（先修这些）：\n" + "\n".join(f"- {item}" for item in probes))
+    if report.get("conformance_problems"):
+        lines.append("设计一致性问题：\n" + "\n".join(f"- {item}" for item in report["conformance_problems"]))
+
+    parts = [
+        IMPL_REPAIR_INSTRUCTIONS,
+        "\n".join(lines),
+        "设计说明（数据布局与错误约定）：\n" + _readme(state)[:3000],
+        "全局规则：\n" + _rules_block(state),
+        "每条命令成功时的输出（逐字）：\n" + _output_block(state),
+        "规约要点：\n" + _spec_slice(state, [str(fr) for fr in state.get("expected") or []]),
+    ]
+
+    files: list[str] = []
+    for rel in list(paths.values()) + [str(layout.get("entry_path") or ""),
+                                       _parser_rel(manifest, str(layout.get("entry_module") or ""))]:
+        if not rel:
+            continue
+        path = repo / rel
+        if path.is_file() and str(path) not in files:
+            files.append(str(path))
+    if report.get("install_ok") is False or report.get("contract_ok") is False:
+        for name in ("pyproject.toml", "ldsdt-run.json"):
+            path = repo / name
+            if path.is_file() and str(path) not in files:
+                files.append(str(path))
+    if files:
+        parts.append("仓库代码文件（用完整路径读写）：\n" + "\n".join(f"- {path}" for path in files))
+        blocks, skipped = _inline_files(files)
+        if blocks:
+            parts.append("这些文件的当前内容：\n" + blocks)
+        if skipped:
+            parts.append("其余文件内容未内联，确实需要时再用 read_file 读取：\n"
+                         + "\n".join(f"- {path}" for path in skipped))
+    return WorkflowValue(text="\n\n".join(parts), data=state)
+
+
+def impl_repair_check(value: WorkflowValue) -> WorkflowValue:
+    """一轮集成修复后重新跑自检，按结果/时间/轮次决定是否继续。"""
+    state = dict(value.data or {})
+    if state.get("skip") or state.get("impl_skip"):
+        state["impl_repair_done"] = True
+        return WorkflowValue(text="跳过集成修复。", data=state)
+
+    repo = Path(state["impl_repo"])
+    manifest = state["impl_manifest"]
+    changed = _hashes(repo, manifest) != (state.get("impl_repair_hashes") or {})
+    report, conformance = _verify_impl(state)
+    round_no = int(state.get("impl_repair_round") or 0)
+    needs = _impl_report_needs_repair(report)
+    room = _room_for(state, IMPL_REPAIR_COST, _impl_repair_reserve(state))
+    done = (not needs) or (not changed) or round_no >= IMPL_REPAIR_ROUNDS or not room
+    state["impl_repair_done"] = done
+    note = (f"集成修复第 {round_no} 轮：{'有改动' if changed else '无改动'}，"
+            f"验收通过率 {report.get('pass_rate')}，设计一致性 {round(conformance, 3)}")
+    state["impl_repair_notes"] = [*(state.get("impl_repair_notes") or []), note]
+    return WorkflowValue(text=note, data=state)
 
 
 # --------------------------------------------------------------------------- 节点：收尾
@@ -2029,6 +2191,8 @@ def impl_finish(value: WorkflowValue) -> WorkflowValue:
             "smoke": state.get("impl_smoke") or {},
             "spec_gaps": state.get("impl_spec_gaps") or [],
             "reopened": state.get("impl_reopened") or [],
+            "repair_rounds": int(state.get("impl_repair_round") or 0),
+            "repair_notes": state.get("impl_repair_notes") or [],
             "install_ok": report.get("install_ok"),
             "help_ok": report.get("help_ok"),
             "pass_rate": report.get("pass_rate"),

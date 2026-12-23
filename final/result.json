@@ -1,0 +1,192 @@
+{
+  "time": "2026-12-23T17:34:27+08:00",
+  "kit_version": "0.4.0",
+  "kit_hash": "68e7abd45493f817",
+  "platform": "Linux-x86_64",
+  "git": {
+    "commit": "2806912862d36b71b459fe9af60aafaecc874ab5",
+    "dirty": true
+  },
+  "requirement_id": "flash-cards",
+  "requirement_hash": "7393f57cb1c3469e",
+  "system_hash": "24b0b1f223fb8363",
+  "system_files": 33,
+  "artifact_hash": "0f1ef5da35f69680",
+  "run": {
+    "outcome": "completed",
+    "elapsed_seconds": 6613.0,
+    "timeout_seconds": 7200,
+    "failed_node": "",
+    "session_id": "50b7785a-91eb-4e3a-ab8c-d5141af2aab1",
+    "run_id": "d7135fbf6414133d3db2c220217b1c56"
+  },
+  "check_req": {
+    "path": "final/requirement.md",
+    "ok": true,
+    "id": "flash-cards",
+    "counts": {
+      "frs": 13,
+      "rules": 11,
+      "scenarios": 29
+    },
+    "errors": [],
+    "warnings": []
+  },
+  "self_check": {
+    "time": "2026-12-23T17:34:27+08:00",
+    "contract_ok": true,
+    "contract_detail": "",
+    "readme_ok": true,
+    "install_ok": true,
+    "install_detail": "",
+    "help_ok": true,
+    "pass_rate": 1.0,
+    "scenarios": [
+      {
+        "id": "AS-001",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-002",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-003",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-004",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-005",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-006",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-007",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-008",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-009",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-010",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-011",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-012",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-013",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-014",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-015",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-016",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-017",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-018",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-019",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-020",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-021",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-022",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-023",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-024",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-025",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-026",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-027",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-028",
+        "passed": true,
+        "failures": []
+      },
+      {
+        "id": "AS-029",
+        "passed": true,
+        "failures": []
+      }
+    ]
+  }
+}

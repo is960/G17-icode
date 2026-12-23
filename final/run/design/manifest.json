@@ -1,0 +1,435 @@
+{
+  "modules": [
+    {
+      "name": "errors",
+      "path": "lib/errors.py",
+      "responsibility": "三个异常类型与参数/空文本统一校验"
+    },
+    {
+      "name": "store",
+      "path": "lib/store.py",
+      "responsibility": "读写 memo.json，分配卡片编号与日志序号"
+    },
+    {
+      "name": "decks",
+      "path": "lib/decks.py",
+      "responsibility": "牌组与卡片的新建、改限额与列表（FR-001 ~ FR-005）"
+    },
+    {
+      "name": "scheduling",
+      "path": "lib/scheduling.py",
+      "responsibility": "复习队列、评分与暂停/恢复（FR-006 ~ FR-009）"
+    },
+    {
+      "name": "history",
+      "path": "lib/history.py",
+      "responsibility": "评分日志、到期列表、统计与到期预测（FR-010 ~ FR-013）"
+    },
+    {
+      "name": "parser",
+      "path": "lib/parser.py",
+      "responsibility": "argparse 子命令与参数声明，不调用业务模块"
+    },
+    {
+      "name": "cli",
+      "path": "lib/cli.py",
+      "responsibility": "main 入口：调用业务模块、打印输出、异常映射退出码"
+    }
+  ],
+  "interfaces": [
+    {
+      "module": "errors",
+      "signature": "class ParamError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "class NotFoundError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "class BusinessError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "def validate(value: str, kind: str) -> str"
+    },
+    {
+      "module": "store",
+      "signature": "def load(path: Path) -> dict"
+    },
+    {
+      "module": "store",
+      "signature": "def save(path: Path, db: dict) -> None"
+    },
+    {
+      "module": "store",
+      "signature": "def next_card_id(db: dict) -> int"
+    },
+    {
+      "module": "store",
+      "signature": "def next_log_id(db: dict) -> int"
+    },
+    {
+      "module": "decks",
+      "signature": "def add_deck(db: dict, deck: str, name: str, new_limit: int, review_limit: int) -> None"
+    },
+    {
+      "module": "decks",
+      "signature": "def set_limits(db: dict, deck: str, new_limit: int, review_limit: int) -> None"
+    },
+    {
+      "module": "decks",
+      "signature": "def list_decks(db: dict) -> list[str]"
+    },
+    {
+      "module": "decks",
+      "signature": "def add_card(db: dict, deck: str, front: str, back: str) -> int"
+    },
+    {
+      "module": "decks",
+      "signature": "def list_cards(db: dict, deck: str) -> list[str]"
+    },
+    {
+      "module": "scheduling",
+      "signature": "def review_queue(db: dict, deck: str, date: str) -> list[str]"
+    },
+    {
+      "module": "scheduling",
+      "signature": "def grade(db: dict, card_id: int, grade: str, date: str) -> None"
+    },
+    {
+      "module": "scheduling",
+      "signature": "def suspend(db: dict, card_id: int) -> None"
+    },
+    {
+      "module": "scheduling",
+      "signature": "def resume(db: dict, card_id: int, date: str) -> None"
+    },
+    {
+      "module": "history",
+      "signature": "def history(db: dict, deck: str, from_date: str | None, to_date: str | None) -> list[str]"
+    },
+    {
+      "module": "history",
+      "signature": "def due(db: dict, deck: str, date: str) -> list[str]"
+    },
+    {
+      "module": "history",
+      "signature": "def stats(db: dict, deck: str, from_date: str, to_date: str) -> list[str]"
+    },
+    {
+      "module": "history",
+      "signature": "def forecast(db: dict, deck: str, date: str, days: int) -> list[str]"
+    },
+    {
+      "module": "parser",
+      "signature": "def build_parser() -> argparse.ArgumentParser"
+    },
+    {
+      "module": "cli",
+      "signature": "def main(argv: list[str] | None = None) -> int"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "store",
+      "to": "errors"
+    },
+    {
+      "from": "decks",
+      "to": "store"
+    },
+    {
+      "from": "decks",
+      "to": "errors"
+    },
+    {
+      "from": "scheduling",
+      "to": "decks"
+    },
+    {
+      "from": "scheduling",
+      "to": "store"
+    },
+    {
+      "from": "scheduling",
+      "to": "errors"
+    },
+    {
+      "from": "history",
+      "to": "decks"
+    },
+    {
+      "from": "history",
+      "to": "store"
+    },
+    {
+      "from": "history",
+      "to": "errors"
+    },
+    {
+      "from": "cli",
+      "to": "parser"
+    },
+    {
+      "from": "cli",
+      "to": "decks"
+    },
+    {
+      "from": "cli",
+      "to": "scheduling"
+    },
+    {
+      "from": "cli",
+      "to": "history"
+    },
+    {
+      "from": "cli",
+      "to": "errors"
+    }
+  ],
+  "trace": [
+    {
+      "fr": "FR-001",
+      "interfaces": [
+        "decks.add_deck",
+        "errors.validate"
+      ]
+    },
+    {
+      "fr": "FR-002",
+      "interfaces": [
+        "decks.list_decks"
+      ]
+    },
+    {
+      "fr": "FR-003",
+      "interfaces": [
+        "decks.set_limits",
+        "errors.validate"
+      ]
+    },
+    {
+      "fr": "FR-004",
+      "interfaces": [
+        "decks.add_card",
+        "store.next_card_id"
+      ]
+    },
+    {
+      "fr": "FR-005",
+      "interfaces": [
+        "decks.list_cards"
+      ]
+    },
+    {
+      "fr": "FR-006",
+      "interfaces": [
+        "scheduling.review_queue"
+      ]
+    },
+    {
+      "fr": "FR-007",
+      "interfaces": [
+        "scheduling.grade"
+      ]
+    },
+    {
+      "fr": "FR-008",
+      "interfaces": [
+        "scheduling.suspend"
+      ]
+    },
+    {
+      "fr": "FR-009",
+      "interfaces": [
+        "scheduling.resume"
+      ]
+    },
+    {
+      "fr": "FR-010",
+      "interfaces": [
+        "history.history"
+      ]
+    },
+    {
+      "fr": "FR-011",
+      "interfaces": [
+        "history.due"
+      ]
+    },
+    {
+      "fr": "FR-012",
+      "interfaces": [
+        "history.stats"
+      ]
+    },
+    {
+      "fr": "FR-013",
+      "interfaces": [
+        "history.forecast"
+      ]
+    },
+    {
+      "command": "deck add",
+      "interfaces": [
+        "decks.add_deck",
+        "errors.validate"
+      ]
+    },
+    {
+      "command": "deck list",
+      "interfaces": [
+        "decks.list_decks"
+      ]
+    },
+    {
+      "command": "deck set",
+      "interfaces": [
+        "decks.set_limits",
+        "errors.validate"
+      ]
+    },
+    {
+      "command": "card add",
+      "interfaces": [
+        "decks.add_card",
+        "store.next_card_id"
+      ]
+    },
+    {
+      "command": "card list",
+      "interfaces": [
+        "decks.list_cards"
+      ]
+    },
+    {
+      "command": "review",
+      "interfaces": [
+        "scheduling.review_queue"
+      ]
+    },
+    {
+      "command": "grade",
+      "interfaces": [
+        "scheduling.grade"
+      ]
+    },
+    {
+      "command": "card suspend",
+      "interfaces": [
+        "scheduling.suspend"
+      ]
+    },
+    {
+      "command": "card resume",
+      "interfaces": [
+        "scheduling.resume"
+      ]
+    },
+    {
+      "command": "history",
+      "interfaces": [
+        "history.history"
+      ]
+    },
+    {
+      "command": "due",
+      "interfaces": [
+        "history.due"
+      ]
+    },
+    {
+      "command": "stats",
+      "interfaces": [
+        "history.stats"
+      ]
+    },
+    {
+      "command": "forecast",
+      "interfaces": [
+        "history.forecast"
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "id": "T1",
+      "module": "errors",
+      "frs": [],
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "module": "store",
+      "frs": [],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "module": "decks",
+      "frs": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005"
+      ],
+      "depends_on": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "id": "T4",
+      "module": "scheduling",
+      "frs": [
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "id": "T5",
+      "module": "history",
+      "frs": [
+        "FR-010",
+        "FR-011",
+        "FR-012",
+        "FR-013"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T4"
+      ]
+    },
+    {
+      "id": "T6",
+      "module": "parser",
+      "frs": [],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T7",
+      "module": "cli",
+      "frs": [],
+      "depends_on": [
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ]
+    }
+  ]
+}

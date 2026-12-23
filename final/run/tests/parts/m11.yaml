@@ -1,0 +1,66 @@
+- id: "T-001"
+  covers: ["FR-007", "FR-005", "FR-011", "FR-009", "R-002"]
+  steps:
+    - run: ["deck", "add", "lch", "Leech Test", "--new", "9", "--review", "9"]
+      expect: {exit: 0, stdout_contains: ["Deck lch added"]}
+    - run: ["card", "add", "lch", "Front", "Back"]
+      expect: {exit: 0, stdout_contains: ["Added card #1"]}
+    - run: ["grade", "1", "again", "--date", "2026-01-01"]
+    - run: ["grade", "1", "again", "--date", "2026-01-02"]
+    - run: ["grade", "1", "again", "--date", "2026-01-03"]
+    - run: ["grade", "1", "again", "--date", "2026-01-04"]
+      expect: {exit: 0, stdout_contains: ["Graded #1  again  box 1  due 2026-01-05", "Suspended #1 (leech)"]}
+    - run: ["card", "list", "lch"]
+      expect: {exit: 0, stdout_contains: ["#1  suspended  box 1  due 2026-01-05  reps 4  lapses 4"]}
+    - run: ["due", "lch", "--date", "2026-01-05"]
+      expect: {exit: 0, stdout_contains: ["No due cards"]}
+    - run: ["card", "resume", "1", "--date", "2026-01-05"]
+      expect: {exit: 0, stdout_contains: ["Resumed #1"]}
+    - run: ["card", "list", "lch"]
+      expect: {exit: 0, stdout_contains: ["#1  learning  box 1  due 2026-01-05  reps 4  lapses 0"]}
+
+- id: "T-002"
+  covers: ["FR-011", "R-004", "R-005"]
+  steps:
+    - run: ["deck", "add", "dtest", "Due Test", "--new", "9", "--review", "9"]
+      expect: {exit: 0, stdout_contains: ["Deck dtest added"]}
+    - run: ["card", "add", "dtest", "F1", "B1"]
+    - run: ["card", "add", "dtest", "F2", "B2"]
+    - run: ["card", "add", "dtest", "F3", "B3"]
+    - run: ["grade", "1", "easy", "--date", "2026-01-01"]
+    - run: ["grade", "2", "easy", "--date", "2026-01-01"]
+    - run: ["grade", "3", "good", "--date", "2026-01-01"]
+    - run: ["due", "dtest", "--date", "2026-01-02"]
+      expect: {exit: 0, stdout_regex: "(?s)#3  2026-01-02  box 1.*Due 1 card"}
+    - run: ["due", "dtest", "--date", "2026-01-03"]
+      expect: {exit: 0, stdout_regex: "(?s)#3  2026-01-02  box 1.*#1  2026-01-03  box 2.*#2  2026-01-03  box 2.*Due 3 cards"}
+
+- id: "T-003"
+  covers: ["FR-012", "FR-010", "R-011", "R-008"]
+  steps:
+    - run: ["deck", "add", "stt", "Stats Test", "--new", "9", "--review", "9"]
+      expect: {exit: 0, stdout_contains: ["Deck stt added"]}
+    - run: ["card", "add", "stt", "F1", "B1"]
+    - run: ["card", "add", "stt", "F2", "B2"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+    - run: ["grade", "2", "again", "--date", "2026-01-01"]
+    - run: ["grade", "1", "easy", "--date", "2026-01-01"]
+    - run: ["stats", "stt", "--from", "2026-01-01", "--to", "2026-01-01"]
+      expect: {exit: 0, stdout_regex: "(?s)Reviews  3.*New  2.*Retention  66.7%.*Lapses  1"}
+    - run: ["stats", "stt", "--from", "2026-02-01", "--to", "2026-02-28"]
+      expect: {exit: 0, stdout_contains: ["No reviews"]}
+    - run: ["history", "stt", "--from", "2026-01-01", "--to", "2026-01-01"]
+      expect: {exit: 0, stdout_regex: "(?s)#1  card #1  2026-01-01  good  box 0 -> 1.*#2  card #2  2026-01-01  again  box 0 -> 1.*#3  card #1  2026-01-01  easy  box 1 -> 3"}
+
+- id: "T-004"
+  covers: ["FR-006", "R-003", "R-004"]
+  steps:
+    - run: ["deck", "add", "rq", "Queue Test", "--new", "2", "--review", "1"]
+      expect: {exit: 0, stdout_contains: ["Deck rq added"]}
+    - run: ["card", "add", "rq", "A", "a"]
+    - run: ["card", "add", "rq", "C", "c"]
+    - run: ["card", "add", "rq", "E", "e"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+    - run: ["grade", "2", "good", "--date", "2026-01-01"]
+    - run: ["review", "rq", "--date", "2026-01-02"]
+      expect: {exit: 0, stdout_regex: "(?s)Review 1.*#1.*A.*New 1.*#3.*E", stdout_not_contains: ["#2"]}

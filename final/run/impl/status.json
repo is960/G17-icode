@@ -1,0 +1,25 @@
+{
+  "elapsed_seconds": 3430,
+  "done": [
+    "cli"
+  ],
+  "pending": [
+    "parser",
+    "errors",
+    "store",
+    "decks",
+    "scheduling",
+    "history"
+  ],
+  "unfinished": [],
+  "smoke": {},
+  "spec_gaps": [],
+  "notes": [
+    "lib/decks.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/errors.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/history.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/parser.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/scheduling.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "lib/store.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。"
+  ]
+}
