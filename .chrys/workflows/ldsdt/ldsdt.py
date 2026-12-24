@@ -130,9 +130,14 @@ MODEL = "ldsdt-qwen"
 #     以 node_failed 结束，后面的修复一轮都没跑到）。
 #   · 时间控制只在 Python 节点的闸门里做：剩余时间不够就置 skip 跳过这一步。
 # 网关卡住时由人手动重启整轮，不让设计为了迁就网关而变差。
+NO_IDLE_TOOL_HINT = ("不要调用 sleep、load_skill、run_skill_script 等与当前任务无关的工具；"
+                     "没有需要加载的技能，也不需要等待；完成当前任务后直接给出最终回复。")
+
+
 def agent_node(builder, name: str, profile: str, *, suffix: str | None = None):
+    hint = NO_IDLE_TOOL_HINT if not suffix else f"{NO_IDLE_TOOL_HINT}\n{suffix}"
     return builder.agent(name, model=MODEL, profile=profile, timeout=None,
-                         retry=Retry(max_attempts=1), instructions_suffix=suffix)
+                         retry=Retry(max_attempts=1), instructions_suffix=hint)
 
 # 需求分析的分组并行度：iCode 单次运行最多 4 个并发智能体，留一个余量。
 SPEC_BRANCHES = 3

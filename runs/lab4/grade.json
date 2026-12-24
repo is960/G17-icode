@@ -1,12 +1,12 @@
 {
   "lab": 4,
-  "time": "2026-12-19T03:55:21+08:00",
+  "time": "2026-12-24T12:10:17+08:00",
   "no_run": true,
   "platform": "Linux-x86_64",
-  "kit_version": "0.3.11",
-  "kit_hash": "85cba2ab517369b6",
+  "kit_version": "0.4.0",
+  "kit_hash": "68e7abd45493f817",
   "git": {
-    "commit": "008a33bc161ebc62c403590ef8c53cd59b77113a",
+    "commit": "aebb61e90b541625a633eaac93cbe07e293b50a1",
     "dirty": true
   },
   "doctor_ok": true,
@@ -65,7 +65,7 @@
         "A4": {
           "report_problems": [],
           "scenario_problems": [],
-          "scenario_count": 54,
+          "scenario_count": 44,
           "pending": [
             "test_validity",
             "mutation_kill"
@@ -189,13 +189,8 @@
           },
           {
             "id": "AS-022",
-            "passed": false,
-            "failures": [
-              "第 5 步 ['reader', 'show', 'S001']：期望退出码 0，实际 2",
-              "第 5 步 ['reader', 'show', 'S001']：stdout 缺少 'Loans: 0'",
-              "第 5 步 ['reader', 'show', 'S001']：stdout 缺少 'Fines: 20.00'",
-              "stderr 末尾：error: invalid amount 0.00"
-            ]
+            "passed": true,
+            "failures": []
           },
           {
             "id": "AS-023",
@@ -254,8 +249,10 @@
           },
           {
             "id": "AS-034",
-            "passed": true,
-            "failures": []
+            "passed": false,
+            "failures": [
+              "第 14 步 ['fines', 'S001']：stdout 不匹配 /^2026-11-18  B102  1.50\\n2026-11-20  B101  2.50\\nTotal unpaid: 3.50$/"
+            ]
           },
           {
             "id": "AS-035",
@@ -351,7 +348,7 @@
         "A4": {
           "report_problems": [],
           "scenario_problems": [],
-          "scenario_count": 52,
+          "scenario_count": 50,
           "pending": [
             "test_validity",
             "mutation_kill"

@@ -97,7 +97,7 @@
         "S-011"
       ],
       "files": [
-        "spec/fr/borrowing.yml"
+        "spec/fr/checkout.yml"
       ]
     },
     {
@@ -106,7 +106,7 @@
         "S-012"
       ],
       "files": [
-        "spec/fr/borrowing.yml"
+        "spec/fr/checkout.yml"
       ]
     },
     {
@@ -115,7 +115,7 @@
         "S-013"
       ],
       "files": [
-        "spec/fr/borrowing.yml"
+        "spec/fr/checkout.yml"
       ]
     },
     {
@@ -124,7 +124,7 @@
         "S-014"
       ],
       "files": [
-        "spec/fr/borrowing.yml"
+        "spec/fr/checkout.yml"
       ]
     },
     {
@@ -133,7 +133,7 @@
         "S-015"
       ],
       "files": [
-        "spec/fr/borrowing.yml"
+        "spec/fr/checkout.yml"
       ]
     },
     {
@@ -230,23 +230,15 @@
   "assumptions": [
     {
       "id": "ASM-1",
-      "text": "导入文件不存在或格式损坏时的处理方式未说明，假定按文档给出的错误提示输出并返回对应退出码"
+      "text": "导入导出（FR-021~FR-023）的目标对象假定为读者与馆藏两类数据；文件未写明格式时假定按需求中给出的固定格式处理。"
     },
     {
       "id": "ASM-2",
-      "text": "罚款的起算与计算粒度（如是否含归还当天、按自然日还是小时）未说明，假定按自然日累计"
+      "text": "罚款（FR-019~FR-020）的欠费天数假定依据借还记录（s3）中的应还与实还日期计算，罚款不单独产生借阅行为。"
     },
     {
       "id": "ASM-3",
-      "text": "图书在借出中是否允许预约、归还后如何通知/自动转入借出未说明，假定在借出时可预约、归还后预约记录保留待取"
-    },
-    {
-      "id": "ASM-4",
-      "text": "续借规则（可续次数、是否允许逾期续借）未说明，假定默认不允许续借除非 FR 中另有规定"
-    },
-    {
-      "id": "ASM-5",
-      "text": "统计的时间范围与粒度（按日/月/年、是否含当前进行中记录）未说明，假定输出全部历史记录按文档指定格式"
+      "text": "统计（FR-024~FR-025）的数据来源假定为借还与预约等已生成的业务记录，不额外维护独立的统计存储。"
     }
   ],
   "slices": [
@@ -273,7 +265,7 @@
       "depends_on": []
     },
     {
-      "id": "borrowing",
+      "id": "checkout",
       "frs": [
         "FR-011",
         "FR-012",
@@ -295,8 +287,7 @@
       ],
       "depends_on": [
         "readers",
-        "catalog",
-        "borrowing"
+        "catalog"
       ]
     },
     {
@@ -306,7 +297,7 @@
         "FR-020"
       ],
       "depends_on": [
-        "borrowing"
+        "checkout"
       ]
     },
     {
@@ -328,8 +319,7 @@
         "FR-025"
       ],
       "depends_on": [
-        "borrowing",
-        "fines"
+        "checkout"
       ]
     }
   ]

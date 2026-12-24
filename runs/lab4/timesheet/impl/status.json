@@ -1,11 +1,10 @@
 {
-  "elapsed_seconds": 1436,
+  "elapsed_seconds": 1286,
   "done": [
     "parser",
-    "errors",
     "store",
-    "employees",
-    "records",
+    "staff",
+    "entries",
     "stats"
   ],
   "pending": [

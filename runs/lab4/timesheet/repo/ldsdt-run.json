@@ -12,6 +12,6 @@
   "run": [
     "python",
     "-m",
-    "ts"
+    "pkg.cli"
   ]
 }

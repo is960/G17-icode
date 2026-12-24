@@ -31,17 +31,17 @@ MODULE_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 ARCH_INSTRUCTIONS = """你在做架构与接口设计的第一步：读规约，给出模块划分、接口签名、依赖与设计说明。
 
 模块划分：
-- 6–11 个模块，一个模块一个 Python 文件；path 是相对于目标仓库根目录的路径，如 lib/store.py。
+- 6–11 个模块，一个模块一个 Python 文件；path 是相对于目标仓库根目录的路径，如 pkg/store.py。
 - 按固定分层组织：存储与错误 → 各业务模块 → 命令行入口。业务模块按需求里的功能切片划分。
 - 命令行入口拆成**两个**模块：parser 模块（一个 def build_parser() -> argparse.ArgumentParser，
   只声明子命令、位置参数与选项，不调用业务模块）与 cli 模块（def main(argv: list[str] | None = None) -> int，
   负责按命令调用业务模块、打印返回的行、把异常映射成退出码）。这样一个文件只有几十行，
   Lab 3 可以分两次写完，也不会因为写太长而前后不一致。
-- name 用小写英文短名（store、readers、cli、parser 这类），不能与 path 里的文件名冲突。
+- name 用小写英文短名（store、items、cli、parser 这类），不能与 path 里的文件名冲突。
 
 接口签名：
 - 只写模块**顶层**的函数与类，不写类的方法，也不写模块内部函数。
-- signature 是一行 Python 函数头或类头，例如 def borrow(db: dict, reader: str, book: str) -> None、class Loan。
+- signature 是一行 Python 函数头或类头，例如 def add_item(db: dict, item_id: str, name: str) -> None、class Item。
   必须能被 Python 解析：有 def/class 关键字、参数完整、不带冒号后的函数体。
 - 每个业务模块 3–8 个接口；parser 模块有 build_parser，cli 模块有 main。
 - 签名要足够具体，Lab 3 会照着它实现：函数名与参数个数必须对得上。
@@ -62,7 +62,7 @@ readme 用 Markdown，控制在 500–900 字，篇幅放在约定上而不是�
 
 只回复一个 JSON 对象，不要代码块、不要前言、不要解释。形状：
 {
-  "modules": [{"name": "store", "path": "lib/store.py", "responsibility": "读写数据文件"}],
+  "modules": [{"name": "store", "path": "pkg/store.py", "responsibility": "读写数据文件"}],
   "interfaces": [{"module": "store", "signature": "def load(path: Path) -> dict"}],
   "dependencies": [{"from": "cli", "to": "store"}],
   "readme": "# 设计说明\\n……"
@@ -85,8 +85,8 @@ PLAN_INSTRUCTIONS = """你在做架构与接口设计的第二步：为已经定
 
 只回复一个 JSON 对象，不要代码块、不要前言、不要解释。形状：
 {
-  "fr_trace": [{"fr": "FR-001", "interfaces": ["readers.add_reader"]}],
-  "command_trace": [{"command": "reader add", "interfaces": ["readers.add_reader"]}],
+  "fr_trace": [{"fr": "FR-001", "interfaces": ["items.add_item"]}],
+  "command_trace": [{"command": "item add", "interfaces": ["items.add_item"]}],
   "plan": [{"id": "T1", "module": "store", "frs": ["FR-007"], "depends_on": []}]
 }"""
 

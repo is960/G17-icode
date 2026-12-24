@@ -1,50 +1,10 @@
 {
   "iterations": [
     {
-      "dispatch": {
-        "实现": 89
-      },
-      "passed": 0,
-      "round": 1,
-      "scenarios": 46
-    },
-    {
-      "dispatch": {
-        "实现": 47
-      },
-      "passed": 28,
-      "round": 2,
-      "scenarios": 54
-    },
-    {
-      "dispatch": {
-        "实现": 14
-      },
-      "passed": 45,
-      "round": 3,
-      "scenarios": 54
-    },
-    {
-      "dispatch": {
-        "实现": 6
-      },
-      "passed": 49,
-      "round": 4,
-      "scenarios": 54
-    },
-    {
-      "dispatch": {
-        "实现": 10
-      },
-      "passed": 48,
-      "round": 5,
-      "scenarios": 54
-    },
-    {
       "dispatch": {},
-      "passed": 50,
-      "round": 6,
-      "scenarios": 54
+      "passed": 38,
+      "round": 1,
+      "scenarios": 44
     }
   ]
 }

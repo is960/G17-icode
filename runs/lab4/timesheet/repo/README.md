@@ -1,36 +1,33 @@
 # timesheet
 
-一个只用 Python 3.12 标准库的命令行工时（timesheet）工具。
+A command-line timesheet tool written in Python 3.12. It uses only the
+standard library, so no third-party dependencies are required.
 
-## 环境要求
+## Requirements
 
-- Python 3.12 或更高版本。
-- 不需要任何第三方依赖。
+- Python 3.12 or newer
 
-## 安装
+## Installation
 
-在仓库根目录下执行：
+Install the package in editable mode from the repository root:
 
-```sh
+```bash
 python -m pip install -e .
 ```
 
-## 运行
+## Usage
 
-安装后，在任何目录都可以运行：
+Run the tool from the directory you want to work in:
 
-```sh
-python -m ts
+```bash
+python -m pkg.cli
 ```
 
-### 数据文件
+Data files are read from and written to the **current working directory**,
+so always run the command from the directory that should contain them.
 
-程序的数据文件（如工时数据等）都放在**当前工作目录**下。请在你希望存放数据文件的目录中运行命令，程序会读写该目录下的文件。
+## Exit codes
 
-## 退出码
-
-| 退出码 | 含义 |
-| ------ | ---- |
-| 0      | 命令成功执行完成。 |
-| 1      | 运行时错误（例如数据文件不存在、格式不正确或业务规则冲突）。错误信息会打印到标准错误。 |
-| 2      | 使用错误（例如命令行参数不合法、缺少参数或参数值无效）。错误信息会打印到标准错误。 |
+- `0` — the command finished successfully.
+- `1` — a general error occurred (for example, invalid input or a missing data file).
+- `2` — a command-line usage error (for example, an unknown or malformed argument).

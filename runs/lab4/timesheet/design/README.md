@@ -1,21 +1,22 @@
-# ts 设计说明
+# 设计说明（ts）
 
 ## 数据文件布局
-单个 JSON 文件 `ts_data.json`（当前目录下），由 `store.load`/`store.save` 统一读写，空库结构：
-- `employees`：dict，键为工号（R-003），值 `{"name": str, "rate": str}`；rate 存字符串（最多两位小数），供 Decimal 精确运算（R-007）。
-- `projects`：dict，键为项目代码（R-003），值 `{"name": str, "budget": int | null, "closed": bool}`；budget 为正整数小时（S-003）。
-- `entries`：list，元素 `{"id": int, "employee": str, "project": str, "date": str, "start": str, "end": str, "note": str}`；id 从 1 递增、删除后不复用（S-006）；date 为开始日期 `YYYY-MM-DD`（R-004）。
-- `next_id`：int，下一条记录编号（store.next_id 取用后自增）。
-任何修改命令成功后由 cli 调用 save 持久化。
 
-## 错误与退出码映射
-异常全部定义在 `errors`，均为 `TsError` 子类并带 `exit_code` 属性：`ValidationError`→2（参数/用法错误，R-009）、`NotFoundError`→3（员工/项目/记录/文件不存在）、`BusinessError`→4（业务规则违反：重复登记、项目已关闭、时长超 12 小时、时间重叠等）。
-`errors` 的校验函数（parse_date、parse_time、check_id、check_project_code）直接抛 ValidationError，信息保留原值（R-001/R-002/R-003）。各业务模块按 R-009 顺序检查：先按参数出现顺序校验格式，再查存在性，最后按 FR 列出顺序查业务规则，只抛第一个。`cli.main` 捕获 `TsError`，向 stderr 输出 `error: <说明>`（stdout 无输出，R-009）并返回 `exit_code`；argparse 用法错误返回 2。导入的行级错误由 `records.import_csv` 自行写 stderr（格式 `line <n>: ...`），不抛异常（S-009）。
+数据存于 `data.json`（相对运行目录），由 store 的 load_db/save_db 读写，每次修改命令成功后 save_db 落盘。顶层结构（S-001~S-010）：
+
+- `employees`：dict，工号 → `{"name": str, "rate": str}`；rate 存原始十进制字符串，计算时用 `decimal.Decimal`（R-007）。
+- `projects`：dict，代码 → `{"name": str, "budget": int | None, "closed": bool}`（S-003/S-004）。
+- `entries`：list，按编号顺序：`{"id": int, "employee": str, "project": str, "date": "YYYY-MM-DD", "start": "HH:MM", "end": "HH:MM", "note": str}`（S-006）；`next_id`：int，已删除编号不复用（FR-006）。
+
+## 错误与退出码
+
+三类异常均定义于 store：ValidationError（退出码 2，参数/格式错误，含 R-001~R-004、invalid rate/budget、invalid range）、NotFoundError（退出码 3，员工/项目/记录/文件不存在）、RuleError（退出码 4，业务规则：已存在、已关闭、项目关闭中、超 12 小时、重叠）。业务模块只负责在 R-009 规定顺序（参数格式 → 存在性 → 业务规则）下抛出第一个错误；cli.main 捕获这三类异常，将 `error: <说明>` 写入 stderr，stdout 保持为空（R-009），并返回对应退出码；argparse 用法错误返回 2；成功返回 0。import 中可跳过的行错误不抛异常：按 `line <行号>: <原因>` 直接写 stderr（FR-009），仅表头错误与文件不存在（FR-009）抛异常。
 
 ## 输出约定
-- 业务接口返回 `list[str]`（单行也用列表）或确认行文本，`cli` 逐行打印到 stdout；空结果输出固定行 `No employees`/`No projects`/`No entries`（S-002/S-005/S-008）。
-- 列表列间用两个空格分隔（R-010）；数量 1 用单数（`1 entry`），否则复数（R-010）。
-- 时长显示 `<小时>:<两位分钟>`，小时不补零（R-006），统一走 `store.fmt_hours`；凡参与统计的时长先经 `store.round_minutes` 按 15 分钟取整（R-005）。
-- 金额两位小数（R-007）；预算百分比一位小数、超 100% 行末追加 `  OVER`（S-014）。
-- 排序：员工按工号升序（S-002）、项目按代码升序（S-005/S-015）、记录按开始日期时刻升序、相同时按编号升序（S-008/S-010）、project report 按工时降序、工时相同按工号升序（S-014）。
-- 跨午夜记录在 entries 输出的结束时刻后加 `+1`（S-008）；week 固定输出 Mon~Sun 七天加 Total 与 Overtime（S-011）。
+
+- stdout 只放成功输出，每行一条；stderr 只放错误与导入告警（R-009）。
+- 列分隔统一两个空格（R-010）；时长统一 `H:MM` 且 H 不补零（R-006）；金额两位小数（R-007）；空列表输出 `No employees`/`No projects`/`No entries`。
+- 一切参与统计的时长先按 R-005 取整（round_duration）再格式化（fmt_duration）。
+- 排序：员工/项目/summary 按代码升序；entries 按开始日期时刻升序、同刻按编号升序（FR-008/FR-010）；project report 按工时降序、同工时按工号升序（FR-014）。
+- 范围 --from/--to 均含端点，省略为不限；--from 晚于 --to 抛 invalid range（R-009, FR-015）。
+- 跨午夜记录在 entries 中结束时刻后加 `+1`（FR-008）；周从周一到周日（R-008）；加班百分比保留一位小数，超过 100% 行末追加警告标记（FR-014）。

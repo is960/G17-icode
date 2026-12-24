@@ -1,31 +1,22 @@
 {
-  "elapsed_seconds": 752,
+  "elapsed_seconds": 1467,
   "done": [
-    "cli"
-  ],
-  "pending": [
     "parser",
+    "errors",
     "store",
     "readers",
     "catalog",
-    "borrowing",
+    "checkout",
     "reservations",
     "fines",
-    "import_export",
+    "impexp",
     "statistics"
+  ],
+  "pending": [
+    "cli"
   ],
   "unfinished": [],
   "smoke": {},
   "spec_gaps": [],
-  "notes": [
-    "lib/parser.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/readers.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/store.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/borrowing.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/catalog.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/fines.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/import_export.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/reservations.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/statistics.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。"
-  ]
+  "notes": []
 }

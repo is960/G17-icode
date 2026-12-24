@@ -1,57 +1,78 @@
 {
   "modules": [
     {
+      "name": "errors",
+      "path": "pkg/errors.py",
+      "responsibility": "三类错误异常与退出码映射"
+    },
+    {
       "name": "store",
-      "path": "lib/store.py",
-      "responsibility": "数据文件读写、全局校验与错误类型、金额/日期/编号解析与格式化"
+      "path": "pkg/store.py",
+      "responsibility": "读写数据文件，参数级校验（日期/编号/金额/文本），共享的副本与罚款计算"
     },
     {
       "name": "readers",
-      "path": "lib/readers.py",
-      "responsibility": "读者登记、查询、停启用与列表（FR-001~FR-004）"
+      "path": "pkg/readers.py",
+      "responsibility": "读者登记、查询与状态变更（FR-001~FR-004）"
     },
     {
       "name": "catalog",
-      "path": "lib/catalog.py",
-      "responsibility": "书的登记、副本增减、查询、列表与检索（FR-005~FR-010）"
+      "path": "pkg/catalog.py",
+      "responsibility": "书籍登记、副本增减、查询与检索（FR-005~FR-010）"
     },
     {
-      "name": "borrowing",
-      "path": "lib/borrowing.py",
-      "responsibility": "借、还、续借、借阅列表与逾期列表（FR-011~FR-015），含 R-010 副本保留逻辑"
+      "name": "checkout",
+      "path": "pkg/checkout.py",
+      "responsibility": "借书、还书、续借与借阅/逾期列表（FR-011~FR-015）"
     },
     {
       "name": "reservations",
-      "path": "lib/reservations.py",
-      "responsibility": "预约、取消与预约队列列表（FR-016~FR-018）"
+      "path": "pkg/reservations.py",
+      "responsibility": "预约、取消与预约队列（FR-016~FR-018）"
     },
     {
       "name": "fines",
-      "path": "lib/fines.py",
-      "responsibility": "罚款记录列表与缴款（FR-019~FR-020）"
+      "path": "pkg/fines.py",
+      "responsibility": "罚款列表与缴纳（FR-019~FR-020）"
     },
     {
-      "name": "import_export",
-      "path": "lib/import_export.py",
-      "responsibility": "读者/书 CSV 导入与借阅 CSV 导出（FR-021~FR-023）"
+      "name": "impexp",
+      "path": "pkg/impexp.py",
+      "responsibility": "CSV 导入读者/书、导出借阅（FR-021~FR-023）"
     },
     {
       "name": "statistics",
-      "path": "lib/statistics.py",
-      "responsibility": "全馆统计与最受欢迎书榜（FR-024~FR-025）"
+      "path": "pkg/statistics.py",
+      "responsibility": "全馆统计与最受欢迎的书（FR-024~FR-025）"
     },
     {
       "name": "parser",
-      "path": "lib/parser.py",
+      "path": "pkg/parser.py",
       "responsibility": "argparse 子命令与参数声明，不调用业务模块"
     },
     {
       "name": "cli",
-      "path": "lib/cli.py",
-      "responsibility": "main 入口：按命令调用业务模块、打印返回行、把异常映射成退出码"
+      "path": "pkg/cli.py",
+      "responsibility": "按命令调度业务模块，打印输出行，异常映射退出码"
     }
   ],
   "interfaces": [
+    {
+      "module": "errors",
+      "signature": "class UsageError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "class NotFoundError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "class BusinessError(Exception)"
+    },
+    {
+      "module": "errors",
+      "signature": "def to_exit_code(exc: Exception) -> int"
+    },
     {
       "module": "store",
       "signature": "def load(path: Path) -> dict"
@@ -59,10 +80,6 @@
     {
       "module": "store",
       "signature": "def save(path: Path, db: dict) -> None"
-    },
-    {
-      "module": "store",
-      "signature": "class LibError(Exception)"
     },
     {
       "module": "store",
@@ -78,15 +95,19 @@
     },
     {
       "module": "store",
-      "signature": "def fmt_amount(value: Decimal) -> str"
+      "signature": "def clean_text(value: str, field: str) -> str"
     },
     {
       "module": "store",
-      "signature": "def validate_text(value: str, field: str) -> str"
+      "signature": "def available_copies(db: dict, book_id: str) -> int"
+    },
+    {
+      "module": "store",
+      "signature": "def unpaid_fines(db: dict, reader_id: str) -> Decimal"
     },
     {
       "module": "readers",
-      "signature": "def add_reader(db: dict, reader_id: str, name: str, rtype: str) -> list[str]"
+      "signature": "def add_reader(db: dict, reader_id: str, name: str, reader_type: str = \"student\") -> list[str]"
     },
     {
       "module": "readers",
@@ -94,7 +115,7 @@
     },
     {
       "module": "readers",
-      "signature": "def set_status(db: dict, reader_id: str, status: str) -> None"
+      "signature": "def set_status(db: dict, reader_id: str, status: str) -> list[str]"
     },
     {
       "module": "readers",
@@ -102,7 +123,7 @@
     },
     {
       "module": "catalog",
-      "signature": "def add_book(db: dict, book_id: str, title: str, author: str, copies: int) -> list[str]"
+      "signature": "def add_book(db: dict, book_id: str, title: str, author: str | None = None, copies: int = 1) -> list[str]"
     },
     {
       "module": "catalog",
@@ -118,39 +139,39 @@
     },
     {
       "module": "catalog",
-      "signature": "def list_books(db: dict, available_only: bool) -> list[str]"
+      "signature": "def list_books(db: dict, available_only: bool = False) -> list[str]"
     },
     {
       "module": "catalog",
       "signature": "def search_books(db: dict, keyword: str) -> list[str]"
     },
     {
-      "module": "borrowing",
-      "signature": "def borrow(db: dict, reader_id: str, book_id: str, day: date) -> list[str]"
+      "module": "checkout",
+      "signature": "def borrow(db: dict, reader_id: str, book_id: str, date: str) -> list[str]"
     },
     {
-      "module": "borrowing",
-      "signature": "def return_book(db: dict, reader_id: str, book_id: str, day: date) -> list[str]"
+      "module": "checkout",
+      "signature": "def return_book(db: dict, reader_id: str, book_id: str, date: str) -> list[str]"
     },
     {
-      "module": "borrowing",
-      "signature": "def renew_loan(db: dict, reader_id: str, book_id: str, day: date) -> list[str]"
+      "module": "checkout",
+      "signature": "def renew(db: dict, reader_id: str, book_id: str, date: str) -> list[str]"
     },
     {
-      "module": "borrowing",
+      "module": "checkout",
       "signature": "def list_loans(db: dict, reader_id: str) -> list[str]"
     },
     {
-      "module": "borrowing",
-      "signature": "def list_overdue(db: dict, day: date) -> list[str]"
+      "module": "checkout",
+      "signature": "def list_overdue(db: dict, date: str) -> list[str]"
     },
     {
       "module": "reservations",
-      "signature": "def add_hold(db: dict, reader_id: str, book_id: str) -> list[str]"
+      "signature": "def hold(db: dict, reader_id: str, book_id: str) -> list[str]"
     },
     {
       "module": "reservations",
-      "signature": "def cancel_hold(db: dict, reader_id: str, book_id: str) -> list[str]"
+      "signature": "def unhold(db: dict, reader_id: str, book_id: str) -> list[str]"
     },
     {
       "module": "reservations",
@@ -162,27 +183,35 @@
     },
     {
       "module": "fines",
-      "signature": "def pay_fine(db: dict, reader_id: str, amount: Decimal) -> list[str]"
+      "signature": "def total_fines(db: dict, reader_id: str) -> Decimal"
     },
     {
-      "module": "import_export",
-      "signature": "def import_readers(db: dict, path: Path) -> list[str]"
+      "module": "fines",
+      "signature": "def pay_fine(db: dict, reader_id: str, amount: str) -> list[str]"
     },
     {
-      "module": "import_export",
-      "signature": "def import_books(db: dict, path: Path) -> list[str]"
+      "module": "impexp",
+      "signature": "def import_readers(db: dict, path: str) -> list[str]"
     },
     {
-      "module": "import_export",
-      "signature": "def export_loans(db: dict, path: Path) -> list[str]"
+      "module": "impexp",
+      "signature": "def import_books(db: dict, path: str) -> list[str]"
+    },
+    {
+      "module": "impexp",
+      "signature": "def export_loans(db: dict, path: str) -> list[str]"
     },
     {
       "module": "statistics",
-      "signature": "def summary(db: dict) -> list[str]"
+      "signature": "def overall_stats(db: dict) -> list[str]"
     },
     {
       "module": "statistics",
-      "signature": "def top_books(db: dict, limit: int | None) -> list[str]"
+      "signature": "def total_unpaid_fines(db: dict) -> Decimal"
+    },
+    {
+      "module": "statistics",
+      "signature": "def top_books(db: dict, limit: int = 5) -> list[str]"
     },
     {
       "module": "parser",
@@ -199,19 +228,39 @@
       "to": "store"
     },
     {
+      "from": "readers",
+      "to": "errors"
+    },
+    {
       "from": "catalog",
       "to": "store"
     },
     {
-      "from": "borrowing",
-      "to": "store"
+      "from": "catalog",
+      "to": "errors"
     },
     {
-      "from": "borrowing",
+      "from": "checkout",
       "to": "readers"
     },
     {
-      "from": "borrowing",
+      "from": "checkout",
+      "to": "catalog"
+    },
+    {
+      "from": "checkout",
+      "to": "store"
+    },
+    {
+      "from": "checkout",
+      "to": "errors"
+    },
+    {
+      "from": "reservations",
+      "to": "readers"
+    },
+    {
+      "from": "reservations",
       "to": "catalog"
     },
     {
@@ -220,15 +269,11 @@
     },
     {
       "from": "reservations",
-      "to": "readers"
+      "to": "errors"
     },
     {
-      "from": "reservations",
-      "to": "catalog"
-    },
-    {
-      "from": "reservations",
-      "to": "borrowing"
+      "from": "fines",
+      "to": "checkout"
     },
     {
       "from": "fines",
@@ -236,35 +281,35 @@
     },
     {
       "from": "fines",
-      "to": "borrowing"
+      "to": "errors"
     },
     {
-      "from": "import_export",
-      "to": "store"
-    },
-    {
-      "from": "import_export",
+      "from": "impexp",
       "to": "readers"
     },
     {
-      "from": "import_export",
+      "from": "impexp",
       "to": "catalog"
     },
     {
+      "from": "impexp",
+      "to": "store"
+    },
+    {
+      "from": "impexp",
+      "to": "errors"
+    },
+    {
+      "from": "statistics",
+      "to": "checkout"
+    },
+    {
       "from": "statistics",
       "to": "store"
     },
     {
       "from": "statistics",
-      "to": "borrowing"
-    },
-    {
-      "from": "statistics",
-      "to": "fines"
-    },
-    {
-      "from": "cli",
-      "to": "store"
+      "to": "errors"
     },
     {
       "from": "cli",
@@ -272,6 +317,14 @@
     },
     {
       "from": "cli",
+      "to": "store"
+    },
+    {
+      "from": "cli",
+      "to": "errors"
+    },
+    {
+      "from": "cli",
       "to": "readers"
     },
     {
@@ -280,7 +333,7 @@
     },
     {
       "from": "cli",
-      "to": "borrowing"
+      "to": "checkout"
     },
     {
       "from": "cli",
@@ -292,7 +345,7 @@
     },
     {
       "from": "cli",
-      "to": "import_export"
+      "to": "impexp"
     },
     {
       "from": "cli",
@@ -309,7 +362,8 @@
     {
       "fr": "FR-002",
       "interfaces": [
-        "readers.show_reader"
+        "readers.show_reader",
+        "store.unpaid_fines"
       ]
     },
     {
@@ -363,43 +417,45 @@
     {
       "fr": "FR-011",
       "interfaces": [
-        "borrowing.borrow"
+        "checkout.borrow",
+        "store.available_copies",
+        "store.unpaid_fines"
       ]
     },
     {
       "fr": "FR-012",
       "interfaces": [
-        "borrowing.return_book"
+        "checkout.return_book"
       ]
     },
     {
       "fr": "FR-013",
       "interfaces": [
-        "borrowing.renew_loan"
+        "checkout.renew"
       ]
     },
     {
       "fr": "FR-014",
       "interfaces": [
-        "borrowing.list_loans"
+        "checkout.list_loans"
       ]
     },
     {
       "fr": "FR-015",
       "interfaces": [
-        "borrowing.list_overdue"
+        "checkout.list_overdue"
       ]
     },
     {
       "fr": "FR-016",
       "interfaces": [
-        "reservations.add_hold"
+        "reservations.hold"
       ]
     },
     {
       "fr": "FR-017",
       "interfaces": [
-        "reservations.cancel_hold"
+        "reservations.unhold"
       ]
     },
     {
@@ -411,7 +467,8 @@
     {
       "fr": "FR-019",
       "interfaces": [
-        "fines.list_fines"
+        "fines.list_fines",
+        "fines.total_fines"
       ]
     },
     {
@@ -423,25 +480,26 @@
     {
       "fr": "FR-021",
       "interfaces": [
-        "import_export.import_readers"
+        "impexp.import_readers"
       ]
     },
     {
       "fr": "FR-022",
       "interfaces": [
-        "import_export.import_books"
+        "impexp.import_books"
       ]
     },
     {
       "fr": "FR-023",
       "interfaces": [
-        "import_export.export_loans"
+        "impexp.export_loans"
       ]
     },
     {
       "fr": "FR-024",
       "interfaces": [
-        "statistics.summary"
+        "statistics.overall_stats",
+        "statistics.total_unpaid_fines"
       ]
     },
     {
@@ -519,43 +577,43 @@
     {
       "command": "borrow",
       "interfaces": [
-        "borrowing.borrow"
+        "checkout.borrow"
       ]
     },
     {
       "command": "return",
       "interfaces": [
-        "borrowing.return_book"
+        "checkout.return_book"
       ]
     },
     {
       "command": "renew",
       "interfaces": [
-        "borrowing.renew_loan"
+        "checkout.renew"
       ]
     },
     {
       "command": "loans",
       "interfaces": [
-        "borrowing.list_loans"
+        "checkout.list_loans"
       ]
     },
     {
       "command": "overdue",
       "interfaces": [
-        "borrowing.list_overdue"
+        "checkout.list_overdue"
       ]
     },
     {
       "command": "hold",
       "interfaces": [
-        "reservations.add_hold"
+        "reservations.hold"
       ]
     },
     {
       "command": "unhold",
       "interfaces": [
-        "reservations.cancel_hold"
+        "reservations.unhold"
       ]
     },
     {
@@ -579,25 +637,25 @@
     {
       "command": "import readers",
       "interfaces": [
-        "import_export.import_readers"
+        "impexp.import_readers"
       ]
     },
     {
       "command": "import books",
       "interfaces": [
-        "import_export.import_books"
+        "impexp.import_books"
       ]
     },
     {
       "command": "export loans",
       "interfaces": [
-        "import_export.export_loans"
+        "impexp.export_loans"
       ]
     },
     {
       "command": "stats",
       "interfaces": [
-        "statistics.summary"
+        "statistics.overall_stats"
       ]
     },
     {
@@ -610,12 +668,20 @@
   "plan": [
     {
       "id": "T1",
-      "module": "store",
+      "module": "errors",
       "frs": [],
       "depends_on": []
     },
     {
       "id": "T2",
+      "module": "store",
+      "frs": [],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
       "module": "readers",
       "frs": [
         "FR-001",
@@ -624,11 +690,11 @@
         "FR-004"
       ],
       "depends_on": [
-        "T1"
+        "T2"
       ]
     },
     {
-      "id": "T3",
+      "id": "T4",
       "module": "catalog",
       "frs": [
         "FR-005",
@@ -639,12 +705,12 @@
         "FR-010"
       ],
       "depends_on": [
-        "T1"
+        "T2"
       ]
     },
     {
-      "id": "T4",
-      "module": "borrowing",
+      "id": "T5",
+      "module": "checkout",
       "frs": [
         "FR-011",
         "FR-012",
@@ -653,12 +719,12 @@
         "FR-015"
       ],
       "depends_on": [
-        "T2",
-        "T3"
+        "T3",
+        "T4"
       ]
     },
     {
-      "id": "T5",
+      "id": "T6",
       "module": "reservations",
       "frs": [
         "FR-016",
@@ -666,24 +732,26 @@
         "FR-018"
       ],
       "depends_on": [
-        "T2",
-        "T3"
+        "T3",
+        "T4",
+        "T5"
       ]
     },
     {
-      "id": "T6",
+      "id": "T7",
       "module": "fines",
       "frs": [
         "FR-019",
         "FR-020"
       ],
       "depends_on": [
-        "T2"
+        "T2",
+        "T3"
       ]
     },
     {
-      "id": "T7",
-      "module": "import_export",
+      "id": "T8",
+      "module": "impexp",
       "frs": [
         "FR-021",
         "FR-022",
@@ -692,45 +760,44 @@
       "depends_on": [
         "T2",
         "T3",
-        "T4"
+        "T4",
+        "T5"
       ]
     },
     {
-      "id": "T8",
+      "id": "T9",
       "module": "statistics",
       "frs": [
         "FR-024",
         "FR-025"
       ],
       "depends_on": [
-        "T2",
-        "T3",
-        "T4",
         "T5",
-        "T6"
-      ]
-    },
-    {
-      "id": "T9",
-      "module": "parser",
-      "frs": [],
-      "depends_on": [
-        "T1"
+        "T6",
+        "T7"
       ]
     },
     {
       "id": "T10",
+      "module": "parser",
+      "frs": [],
+      "depends_on": [
+        "T2"
+      ]
+    },
+    {
+      "id": "T11",
       "module": "cli",
       "frs": [],
       "depends_on": [
-        "T9",
-        "T2",
         "T3",
         "T4",
         "T5",
         "T6",
         "T7",
-        "T8"
+        "T8",
+        "T9",
+        "T10"
       ]
     }
   ]

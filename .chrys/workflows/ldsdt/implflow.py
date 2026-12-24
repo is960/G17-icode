@@ -50,6 +50,7 @@ ENTRY_COST = 540          # 入口写手的典型墙钟（实测 8–13 分钟�
 IMPL_REPAIR_COST = 360    # 集成修复一轮的典型墙钟：只用于跳过闸门
 IMPL_REPAIR_ROUNDS = 2    # 自检后集成修复最多几轮
 TEST_STAGE_RESERVE = 2700 # Lab 4/期末还要留约 45 分钟给测试设计与迭代，集成修复不能挤占
+BROKEN_IMPL_RESERVE = 900 # 自检通过率很低时改留 15 分钟：先修实现，再跑测试设计
 FINISH_RESERVE = 240      # 留给自检与收尾的时间：自检跑全量场景要几十秒
 DEADLINE_SECONDS = 2700   # 45 分钟总上限（评测的超时限制）
 
@@ -1039,7 +1040,7 @@ SCAFFOLD_INSTRUCTIONS = """你在为目标仓库搭脚手架。目标仓库是�
   构建后端 setuptools.build_meta；用 [tool.setuptools] 的 packages 声明包目录、
   py-modules 声明根目录下的模块；不要声明任何第三方依赖。
 - README.md：说明怎样安装（python -m pip install -e .）、怎样运行、数据文件放在当前工作目录、
-  退出码的含义。读者是普通用户。
+  退出码的含义。使用者是普通用户。
 - 包目录下的 __init__.py。运行命令是 `python -m <包>.<模块>` 时不需要 __main__.py；
   只有运行命令是 `python -m <包名>` 时，才写一个最小的 __main__.py 转调入口模块的 main。
   如果入口是根目录模块，在该模块末尾写 if __name__ == "__main__": raise SystemExit(main())。
@@ -1096,7 +1097,7 @@ ENTRY_ADDENDUM = """这个模块是命令行入口，额外要求：
   查表写法文件更短、更快写完，也更容易和 argparse 的属性名对齐。
 - 查表用的键来自解析结果里那些 dest 的**值**：写 `args.command`、`args.subcommand`，
   不要遍历 `vars(args)` 的**键名**（键名永远是 `command`、`subcommand` 这些字面量，查表必然全部落空，
-  所有命令都会变成「未知命令」）。分派表的键必须与命令清单里的命令路径逐字一致，如 `("reader", "add")`。
+  所有命令都会变成「未知命令」）。分派表的键必须与命令清单里的命令路径逐字一致，如 `("item", "add")`。
 - 这个文件会被 `python -m ...` 直接运行：文件末尾必须有
   `if __name__ == "__main__": raise SystemExit(main())`。
   少了这段，`python -m` 只导入模块、什么都不输出，所有场景都会失败。
@@ -1732,7 +1733,7 @@ print(json.dumps(tables))
 
 
 def _dispatch_table_problems(repo: Path, state: dict) -> list[str]:
-    """分派表必须覆盖设计里的每条命令路径（如 ("reader", "add")）。
+    """分派表必须覆盖设计里的每条命令路径（如 ("item", "add")）。
 
     模型常写成「遍历 vars(args) 的键名」取子命令，查表全部落空，
     每条命令都变成「未知命令」——这种失败不抛 traceback，只能静态看表。
@@ -1771,12 +1772,12 @@ def _dispatch_table_problems(repo: Path, state: dict) -> list[str]:
     if not missing:
         return []
     shown = "、".join(" ".join(path) for path in missing[:6])
-    return [f"入口的分派表缺这些命令：{shown}——分派表的键要用命令路径元组（如 ('reader', 'add')），"
+    return [f"入口的分派表缺这些命令：{shown}——分派表的键要用命令路径元组（如 ('item', 'add')），"
             f"查表要用 args 的属性值，不能遍历 vars(args) 的键名"]
 
 
 def _empty_probe_problems(repo: Path, state: dict) -> list[str]:
-    """空数据下跑无参数的命令（如 `reader list`），必须退出 0。
+    """空数据下跑无参数的命令（如 `item list`），必须退出 0。
 
     分派取错（遍历 vars(args) 的键名）时每条命令都回「未知命令」，
     既不抛 traceback、表看起来也齐全，只有真跑一条才知道。
@@ -1960,8 +1961,16 @@ def impl_task_check(value: WorkflowValue) -> WorkflowValue:
 
 
 def _impl_repair_reserve(state: dict) -> float:
-    """集成修复不能吃掉后续测试阶段的时间：Lab 4/期末保留约 45 分钟，Lab 3 只需收尾。"""
-    return TEST_STAGE_RESERVE if int(state.get("lab") or 0) >= 4 else FINISH_RESERVE
+    """集成修复不能吃掉后续测试阶段的时间：Lab 4/期末保留约 45 分钟，Lab 3 只需收尾。
+
+    自检通过率低于 0.6（实现明显没写对）时改留 15 分钟：这时修实现比多跑几路测试设计更值。
+    """
+    if int(state.get("lab") or 0) < 4:
+        return FINISH_RESERVE
+    report = state.get("impl_report") or {}
+    if float(report.get("pass_rate") or 0.0) < 0.6:
+        return BROKEN_IMPL_RESERVE
+    return TEST_STAGE_RESERVE
 
 
 def _verify_impl(state: dict) -> tuple[dict, float]:
