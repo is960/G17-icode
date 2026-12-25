@@ -1,62 +1,82 @@
-- id: 'T-001'
-  covers: ['FR-004', 'FR-005', 'R-007']
+- id: "T-001"
+  covers: ["FR-004", "FR-005", "R-007", "R-010"]
   steps:
-    - run: [deck, add, alpha, "Alpha", --new, "5", --review, "5"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck alpha added"]
-    - run: [card, add, alpha, "One", "uno"]
+    - run: [deck, add, d1, "Deck One", --new, "5", --review, "5"]
+    - run: [card, add, d1, front one, back one]
       expect:
         exit: 0
         stdout_contains: ["Added card #1"]
-    - run: [card, add, nosuch, "X", "Y"]
+    - run: [card, add, zz, front bad, back bad]
       expect:
         exit: 3
-        stderr_contains: ["error: deck nosuch not found"]
-    - run: [card, add, alpha, "Two", "dos"]
+        stderr_contains: ["error: deck zz not found"]
+    - run: [card, add, d1, front two, back two]
       expect:
         exit: 0
         stdout_contains: ["Added card #2"]
-    - run: [card, list, alpha]
+    - run: [card, list, d1]
       expect:
         exit: 0
-        stdout_regex: "(?s)#1  new  box 0  due -  reps 0  lapses 0.*#2  new  box 0  due -  reps 0  lapses 0"
+        stdout_regex: '(?s)^#1  new  box 0  due -  reps 0  lapses 0\n#2  new  box 0  due -  reps 0  lapses 0$'
 
-- id: 'T-002'
-  covers: ['FR-007', 'FR-005', 'FR-011', 'R-002']
+- id: "T-002"
+  covers: ["FR-004", "FR-005", "FR-008", "FR-009", "R-002", "R-009"]
   steps:
-    - run: [deck, add, alpha, "Alpha", --new, "5", --review, "5"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck alpha added"]
-    - run: [card, add, alpha, "Face", "Back"]
+    - run: [deck, add, d1, "Deck One", --new, "5", --review, "5"]
+    - run: [card, add, d1, front one, back one]
       expect:
         exit: 0
         stdout_contains: ["Added card #1"]
-    - run: [grade, "1", good, --date, "2026-03-01"]
+    - run: [card, suspend, "1"]
       expect:
         exit: 0
-        stdout_contains: ["Graded #1  good  box 1  due 2026-03-02"]
-    - run: [card, list, alpha]
+        stdout_contains: ["Suspended #1"]
+    - run: [card, list, d1]
       expect:
         exit: 0
-        stdout_contains: ["#1  learning  box 1  due 2026-03-02  reps 1  lapses 0"]
-    - run: [due, alpha, --date, "2026-03-02"]
+        stdout_contains: ["#1  suspended  box 0  due -  reps 0  lapses 0"]
+    - run: [card, resume, "1", --date, "2026-01-05"]
       expect:
         exit: 0
-        stdout_contains: ["#1  2026-03-02  box 1", "Due 1 card"]
+        stdout_contains: ["Resumed #1"]
+    - run: [card, list, d1]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  learning  box 1  due 2026-01-05  reps 0  lapses 0"]
 
-- id: 'T-003'
-  covers: ['FR-008', 'FR-009', 'FR-005', 'R-002', 'R-009']
+- id: "T-003"
+  covers: ["FR-005", "FR-007", "R-002", "R-004", "R-010"]
   steps:
-    - run: [deck, add, alpha, "Alpha", --new, "5", --review, "5"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck alpha added"]
-    - run: [card, add, alpha, "Face", "Back"]
+    - run: [deck, add, d1, "Deck One", --new, "5", --review, "5"]
+    - run: [card, add, d1, front one, back one]
       expect:
         exit: 0
         stdout_contains: ["Added card #1"]
+    - run: [grade, "1", again, --date, "2026-01-01"]
+      expect:
+        exit: 0
+        stdout_contains: ["Graded #1  again  box 1  due 2026-01-02"]
+    - run: [grade, "1", again, --date, "2026-01-01"]
+      expect:
+        exit: 4
+        stderr_contains: ["error: card #1 is not due"]
+    - run: [card, list, d1]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  learning  box 1  due 2026-01-02  reps 1  lapses 1"]
+
+- id: "T-004"
+  covers: ["FR-002", "FR-008", "R-009", "R-010"]
+  steps:
+    - run: [deck, add, d1, "Deck One", --new, "2", --review, "2"]
+    - run: [card, add, d1, front one, back one]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #1"]
+    - run: [card, add, d1, front two, back two]
+      expect:
+        exit: 0
+        stdout_contains: ["Added card #2"]
     - run: [card, suspend, "1"]
       expect:
         exit: 0
@@ -65,11 +85,7 @@
       expect:
         exit: 4
         stderr_contains: ["error: card #1 already suspended"]
-    - run: [card, resume, "1", --date, "2026-03-05"]
+    - run: [deck, list]
       expect:
         exit: 0
-        stdout_contains: ["Resumed #1"]
-    - run: [card, list, alpha]
-      expect:
-        exit: 0
-        stdout_contains: ["#1  learning  box 1  due 2026-03-05  reps 0  lapses 0"]
+        stdout_contains: ["d1  Deck One  2  2  2"]

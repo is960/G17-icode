@@ -5,9 +5,9 @@
     1.0
   ],
   "layout": {
-    "entry": "lib.cli",
+    "entry": "pkg.cli",
     "entry_module": "cli",
-    "entry_path": "lib/cli.py",
+    "entry_path": "pkg/cli.py",
     "install": [
       [
         "python",
@@ -18,26 +18,26 @@
         "."
       ]
     ],
-    "package": "lib",
+    "package": "pkg",
     "packages": [
-      "lib"
+      "pkg"
     ],
     "py_modules": [],
     "repo": "/home/yuki/Courses/Assignment/LDSDT/G17-icode/final/run/repo",
     "run": [
       "python",
       "-m",
-      "lib.cli"
+      "pkg.cli"
     ]
   },
   "modules": [
-    "lib/errors.py",
-    "lib/store.py",
-    "lib/decks.py",
-    "lib/scheduling.py",
-    "lib/history.py",
-    "lib/parser.py",
-    "lib/cli.py"
+    "pkg/errors.py",
+    "pkg/store.py",
+    "pkg/decks.py",
+    "pkg/scheduling.py",
+    "pkg/history.py",
+    "pkg/parser.py",
+    "pkg/cli.py"
   ],
   "finished": [
     "parser",
@@ -53,10 +53,9 @@
   "smoke": {},
   "spec_gaps": [],
   "reopened": [],
-  "repair_rounds": 2,
+  "repair_rounds": 1,
   "repair_notes": [
-    "集成修复第 1 轮：有改动，验收通过率 0.9655，设计一致性 1.0",
-    "集成修复第 2 轮：有改动，验收通过率 1.0，设计一致性 1.0"
+    "集成修复第 1 轮：有改动，验收通过率 1.0，设计一致性 1.0"
   ],
   "install_ok": true,
   "help_ok": true,
@@ -65,11 +64,11 @@
   "conformance_problems": [],
   "failures": [],
   "notes": [
-    "lib/decks.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/errors.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/history.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/parser.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/scheduling.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
-    "lib/store.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。"
+    "pkg/decks.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "pkg/errors.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "pkg/history.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "pkg/parser.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "pkg/scheduling.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。",
+    "pkg/store.py 在模块填充期间被改动（不属于本批），集成时会重新核对一致性。"
   ]
 }

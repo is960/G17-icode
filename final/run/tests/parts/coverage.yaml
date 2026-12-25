@@ -1,0 +1,58 @@
+- id: "T-001"
+  covers: ["R-001"]
+  steps:
+    - run: ["grade", "abc", "good", "--date", "2026-01-15"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid card abc"]
+
+- id: "T-002"
+  covers: ["R-001"]
+  steps:
+    - run: ["grade", "1", "bad", "--date", "2026-01-15"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid grade bad"]
+
+- id: "T-003"
+  covers: ["R-001"]
+  steps:
+    - run: ["forecast", "deck1", "abc", "--date", "2026-01-15"]
+      expect:
+        exit: 2
+        stderr_contains: ["error: invalid days abc"]
+
+- id: "T-004"
+  covers: ["R-006", "FR-007", "FR-008", "FR-009"]
+  steps:
+    - run: ["grade", "99", "good", "--date", "2026-01-15"]
+      expect:
+        exit: 3
+        stderr_contains: ["error: card #99 not found"]
+
+- id: "T-005"
+  covers: ["FR-001"]
+  steps:
+    - run: ["deck", "add", "deck1", "Deck One", "--new", "5", "--review", "10"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck deck1 added"]
+    - run: ["deck", "add", "deck1", "Deck Two", "--new", "5", "--review", "10"]
+      expect:
+        exit: 4
+        stderr_contains: ["error: deck deck1 already exists"]
+
+- id: "T-006"
+  covers: ["FR-009"]
+  steps:
+    - run: ["deck", "add", "deck1", "Deck One", "--new", "5", "--review", "10"]
+      expect:
+        exit: 0
+        stdout_contains: ["Deck deck1 added"]
+    - run: ["card", "add", "deck1", "Front", "Back"]
+      expect:
+        exit: 0
+    - run: ["card", "resume", "1", "--date", "2026-01-15"]
+      expect:
+        exit: 4
+        stderr_contains: ["error: card #1 is not suspended"]

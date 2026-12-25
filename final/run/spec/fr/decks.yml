@@ -3,18 +3,18 @@ title: 牌组与卡片
 frs:
 - fr: FR-001
   spec_id: S-001
-  notes: 新建牌组：`--new` 与 `--review` 两个限额选项均必填；参数按 R-001 校验（牌组标识、限额格式与范围、名称非空），校验通过后若同名牌组已存在则报业务错误（退出码 4）且数据不变；成功退出码 0。
+  notes: 新建牌组，--new 与 --review 两个限额选项均为必填；参数先按 R-001 校验，校验通过后再检查牌组是否已存在。
   commands:
   - deck add <牌组> <名称> --new <新卡限额> --review <复习限额>
   checks:
   - message: 'error: deck <牌组> already exists'
     exit: 4
-    when: R-001 参数校验通过后，该牌组标识已存在
+    when: 参数校验通过后牌组已存在
   output:
   - Deck <牌组> added
 - fr: FR-002
   spec_id: S-002
-  notes: 列出全部牌组，按牌组标识升序；每行五个字段按 R-005 用两个空格分隔，卡片总数含暂停卡片（R-009）；一个牌组都没有时只输出一行 `No decks`；只读命令不改变数据。
+  notes: 按牌组标识升序列出全部牌组，每行各列以两个空格分隔，卡片总数统计该牌组全部卡片（含暂停的，见 R-009）；没有任何牌组时只输出 No decks。
   commands:
   - deck list
   checks: []
@@ -23,29 +23,35 @@ frs:
   - No decks
 - fr: FR-003
   spec_id: S-003
-  notes: 同时修改一个已存在牌组的新卡与复习限额，两个限额选项均必填；参数按 R-001 校验；新限额立即按 R-003 影响当日剩余额度，当日已有日志照常计数。
+  notes: 同时修改两个限额，--new 与 --review 均必填；新限额立即影响当日剩余额度（R-003）。
   commands:
   - deck set <牌组> --new <新卡限额> --review <复习限额>
-  checks: []
+  checks:
+  - message: 'error: deck <牌组> not found'
+    exit: 3
+    when: 牌组不存在
   output:
   - Deck <牌组> updated
 - fr: FR-004
   spec_id: S-004
-  notes: 向已存在牌组新增卡片；参数按 R-001 校验（牌组格式、正面与背面非空）；成功时按 R-007 分配下一个全局卡片编号（失败不占用），新卡盒子为 0（状态 new），reps 与 lapses 为 0，没有到期日。
+  notes: 向牌组新增卡片，成功后分配下一个卡片编号；新卡片盒子为 0（状态 new），reps 与 lapses 为 0，没有到期日。
   commands:
   - card add <牌组> <正面> <背面>
-  checks: []
+  checks:
+  - message: 'error: deck <牌组> not found'
+    exit: 3
+    when: 牌组不存在
   output:
   - 'Added card #<编号>'
 - fr: FR-005
   spec_id: S-005
-  notes: 按卡片编号升序列出该牌组全部卡片（含暂停的）；每行七个字段用两个空格分隔；状态标签按 R-009 优先判定为 suspended，否则 box 为 0 显示 new、box 大于等于 1 显示 learning；新卡（box 0）到期日显示 `-`；牌组内没有卡片时只输出 `No cards`。
+  notes: 按卡片编号升序列出该牌组全部卡片（含暂停的），每行各列以两个空格分隔；状态标签与到期日的 - 显示规则见 R-009；牌组下没有卡片时只输出 No cards。
   commands:
   - card list <牌组>
   checks:
   - message: 'error: deck <牌组> not found'
     exit: 3
-    when: 参数校验通过后，该牌组不存在
+    when: 牌组不存在
   output:
   - '#<编号>  <状态>  box <盒子>  due <到期日或->  reps <reps>  lapses <lapses>'
   - No cards

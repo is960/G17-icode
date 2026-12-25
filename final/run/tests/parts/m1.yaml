@@ -1,69 +1,89 @@
-- id: "T-101"
-  covers: ["FR-001", "R-001"]
+- id: 'T-001'
+  covers: ['FR-007', 'R-002', 'R-006']
   steps:
-    - run: [deck, add, "abcdefghijklmnop", "Sixteen", --new, "1", --review, "1"]
+    - run: [deck, add, aa, "Alpha", --new, '1', --review, '1']
       expect:
         exit: 0
-        stdout_contains: ["Deck abcdefghijklmnop added"]
-    - run: [deck, list]
+    - run: [card, add, aa, 'front', 'back']
       expect:
         exit: 0
-        stdout_contains: ["abcdefghijklmnop  Sixteen  1  1  0"]
-
-- id: "T-102"
-  covers: ["FR-013", "R-001"]
+    - run: [grade, '1', again, --date, '2026-01-01']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  again  box 1  due 2026-01-02']
+    - run: [grade, '1', again, --date, '2026-01-02']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  again  box 1  due 2026-01-03']
+    - run: [grade, '1', again, --date, '2026-01-03']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  again  box 1  due 2026-01-04']
+    - run: [grade, '1', again, --date, '2026-01-04']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  again  box 1  due 2026-01-05', 'Suspended #1 (leech)']
+    - run: [grade, '1', again, --date, '2026-01-05']
+      expect:
+        exit: 4
+        stderr_contains: ['error: card #1 is suspended']
+- id: 'T-002'
+  covers: ['FR-006', 'FR-007', 'R-003', 'R-004']
   steps:
-    - run: [forecast, "abc", --date, "2026-01-01", --days, "1000"]
+    - run: [deck, add, bb, "Beta", --new, '0', --review, '1']
+      expect:
+        exit: 0
+    - run: [card, add, bb, 'front', 'back']
+      expect:
+        exit: 0
+    - run: [review, bb, --date, '2026-01-01']
+      expect:
+        exit: 0
+        stdout_contains: ['No cards to review']
+    - run: [grade, '1', good, --date, '2026-01-01']
+      expect:
+        exit: 4
+        stderr_contains: ["error: card #1 is not in today's queue"]
+- id: 'T-003'
+  covers: ['FR-012', 'FR-007', 'R-011', 'R-005']
+  steps:
+    - run: [deck, add, cc, "Gamma", --new, '1', --review, '1']
+      expect:
+        exit: 0
+    - run: [card, add, cc, 'front', 'back']
+      expect:
+        exit: 0
+    - run: [grade, '1', easy, --date, '2026-01-10']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  easy  box 2  due 2026-01-14']
+    - run: [stats, cc, --from, '2026-01-10', --to, '2026-01-10']
+      expect:
+        exit: 0
+        stdout_regex: '(?s)Reviews  1\nNew  1\nRetention  100.0%\nLapses  0'
+    - run: [stats, cc, --from, '2026-01-11', --to, '2026-01-12']
+      expect:
+        exit: 0
+        stdout_contains: ['No reviews']
+        stdout_not_contains: ['Reviews']
+- id: 'T-004'
+  covers: ['FR-010', 'FR-007', 'R-008', 'R-007']
+  steps:
+    - run: [deck, add, dd, "Delta", --new, '1', --review, '1']
+      expect:
+        exit: 0
+    - run: [card, add, dd, 'front', 'back']
+      expect:
+        exit: 0
+    - run: [grade, '1', good, --date, '2026-01-03']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  good  box 1  due 2026-01-04']
+    - run: [history, dd]
+      expect:
+        exit: 0
+        stdout_contains: ['#1  card #1  2026-01-03  good  box 0 -> 1']
+    - run: [history, dd, --from, '2026-01-05', --to, '2026-01-04']
       expect:
         exit: 2
-        stderr_contains: ["error: invalid days 1000"]
-
-- id: "T-103"
-  covers: ["FR-007", "FR-006", "R-004"]
-  steps:
-    - run: [deck, add, "demo", "Demo", --new, "2", --review, "1"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck demo added"]
-    - run: [card, add, "demo", "one", "A"]
-      expect:
-        exit: 0
-        stdout_contains: ["Added card #1"]
-    - run: [card, add, "demo", "two", "B"]
-      expect:
-        exit: 0
-        stdout_contains: ["Added card #2"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
-      expect:
-        exit: 0
-        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
-    - run: [grade, "2", "good", --date, "2026-01-01"]
-      expect:
-        exit: 0
-        stdout_contains: ["Graded #2  good  box 1  due 2026-01-02"]
-    - run: [review, "demo", --date, "2026-01-02"]
-      expect:
-        exit: 0
-        stdout_regex: "(?s)Review 1.*#1  one"
-        stdout_not_contains: ["#2  two"]
-
-- id: "T-104"
-  covers: ["FR-011", "R-005"]
-  steps:
-    - run: [deck, add, "solo", "Solo", --new, "1", --review, "1"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck solo added"]
-    - run: [card, add, "solo", "only", "x"]
-      expect:
-        exit: 0
-        stdout_contains: ["Added card #1"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
-      expect:
-        exit: 0
-        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
-    - run: [due, "solo", --date, "2026-01-02"]
-      expect:
-        exit: 0
-        stdout_contains: ["#1  2026-01-02  box 1", "Due 1 card"]
-        stdout_not_contains: ["Due 1 cards"]
+        stderr_contains: ['error: invalid range']

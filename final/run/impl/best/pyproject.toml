@@ -1,14 +1,12 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "flash-cards"
 version = "0.1.0"
-description = "A command-line flash-card program using only the Python 3.12 standard library."
+description = "A command-line flash card program using only the Python standard library."
 requires-python = ">=3.12"
-dependencies = []
 
 [tool.setuptools]
-packages = ["lib"]
-py-modules = []
+packages = ["pkg"]

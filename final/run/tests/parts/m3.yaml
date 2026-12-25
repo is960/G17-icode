@@ -1,74 +1,85 @@
-- id: "T-001"
-  covers: ['FR-001', 'FR-002', 'R-001', 'R-005', 'R-010']
+- id: 'T-001'
+  covers: ['R-001', 'FR-001', 'FR-002']
   steps:
-    - run: ["deck", "add", "abc", "上限", "--new", "999", "--review", "0"]
+    - run: [deck, add, 'abcdefghijklmnop', 'Sixteen Deck', --new, '0', --review, '0']
       expect:
         exit: 0
-        stdout_contains: ["Deck abc added"]
-    - run: ["deck", "list"]
-      expect:
-        stdout_regex: "abc  上限  999  0  0"
-    - run: ["deck", "add", "def", "超限", "--new", "1000", "--review", "0"]
+        stdout_contains: ['Deck abcdefghijklmnop added']
+    - run: [deck, add, 'abcdefghijklmnopq', 'Seventeen Deck', --new, '0', --review, '0']
       expect:
         exit: 2
-        stderr_contains: ["error: invalid limit 1000"]
-    - run: ["deck", "list"]
-      expect:
-        stdout_not_contains: ["def"]
-    - run: ["deck", "add", "ghi", "前导零", "--new", "007", "--review", "00"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck ghi added"]
-    - run: ["deck", "list"]
-      expect:
-        stdout_regex: "ghi  前导零  7  0  0"
-
-- id: "T-002"
-  covers: ['FR-001', 'FR-013', 'R-001']
-  steps:
-    - run: ["deck", "add", "mn", "最小", "--new", "0", "--review", "0"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck mn added"]
-    - run: ["card", "add", "mn", "q", "a"]
-      expect:
-        exit: 0
-        stdout_contains: ["Added card #1"]
-    - run: ["forecast", "mn", "--date", "2026-01-01", "--days", "0"]
-      expect:
-        exit: 0
-        stdout_contains: ["No upcoming reviews"]
-    - run: ["forecast", "mn", "--date", "2026-01-01", "--days", "1000"]
+        stderr_contains: ['error: invalid deck abcdefghijklmnopq']
+    - run: [deck, add, 'café', 'Cafe Deck', --new, '0', --review, '0']
       expect:
         exit: 2
-        stderr_contains: ["error: invalid days 1000"]
-
-- id: "T-003"
-  covers: ['FR-001', 'R-001']
+        stderr_contains: ['error: invalid deck café']
+    - run: [deck, list]
+      expect:
+        exit: 0
+        stdout_contains: ['abcdefghijklmnop  Sixteen Deck  0  0  0']
+        stdout_not_contains: ['café', 'abcdefghijklmnopq']
+- id: 'T-002'
+  covers: ['R-001', 'FR-001', 'FR-003', 'FR-002']
   steps:
-    - run: ["deck", "add", "fk", "全角", "--new", "５", "--review", "5"]
+    - run: [deck, add, 'limt', 'Limit Deck', --new, '999', --review, '999']
+      expect:
+        exit: 0
+        stdout_contains: ['Deck limt added']
+    - run: [deck, set, 'limt', --new, '1000', --review, '999']
       expect:
         exit: 2
-        stderr_contains: ["error: invalid limit ５"]
-    - run: ["deck", "list"]
+        stderr_contains: ['error: invalid limit 1000']
+    - run: [deck, set, 'limt', --new, '007', --review, '0999']
       expect:
-        stdout_not_contains: ["全角"]
-
-- id: "T-004"
+        exit: 0
+        stdout_contains: ['Deck limt updated']
+    - run: [deck, list]
+      expect:
+        exit: 0
+        stdout_contains: ['limt  Limit Deck  7  999  0']
+- id: 'T-003'
   covers: ['FR-001', 'FR-004', 'FR-006', 'R-001', 'R-009']
   steps:
-    - run: ["deck", "add", "cafe", "café", "--new", "5", "--review", "5"]
+    - run: [deck, add, 'texd', 'Unicode Deck', --new, '5', --review, '0']
       expect:
         exit: 0
-        stdout_contains: ["Deck cafe added"]
-    - run: ["deck", "list"]
-      expect:
-        stdout_contains: ["café"]
-    - run: ["card", "add", "cafe", "μήση", "étude"]
+        stdout_contains: ['Deck texd added']
+    - run: [card, add, 'texd', '  café  ', 'Café']
       expect:
         exit: 0
-        stdout_contains: ["Added card #1"]
-    - run: ["review", "cafe", "--date", "2026-01-01"]
+        stdout_contains: ['Added card #1']
+    - run: [card, add, 'texd', '   ', 'x']
+      expect:
+        exit: 2
+        stderr_contains: ['error: empty text']
+    - run: [review, 'texd', --date, '2026-01-15']
       expect:
         exit: 0
-        stdout_contains: ["New 1", "#1 μήση"]
+        stdout_contains: ['Review 0', 'New 1', '#1 café']
+- id: 'T-004'
+  covers: ['FR-001', 'FR-004', 'FR-007', 'FR-012', 'R-002', 'R-005', 'R-011']
+  steps:
+    - run: [deck, add, 'rndm', 'Rounding Deck', --new, '9', --review, '9']
+      expect:
+        exit: 0
+        stdout_contains: ['Deck rndm added']
+    - run: [card, add, 'rndm', 'front', 'back']
+      expect:
+        exit: 0
+        stdout_contains: ['Added card #1']
+    - run: [grade, '1', 'good', --date, '2026-01-01']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  good  box 1  due 2026-01-02']
+    - run: [grade, '1', 'again', --date, '2026-01-02']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  again  box 1  due 2026-01-03']
+    - run: [grade, '1', 'good', --date, '2026-01-03']
+      expect:
+        exit: 0
+        stdout_contains: ['Graded #1  good  box 2  due 2026-01-05']
+    - run: [stats, 'rndm', --from, '2026-01-01', --to, '2026-01-03']
+      expect:
+        exit: 0
+        stdout_contains: ['Reviews  3', 'New  1', 'Retention  66.7%', 'Lapses  1']

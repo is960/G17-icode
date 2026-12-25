@@ -3,19 +3,28 @@ title: 历史与统计
 frs:
 - fr: FR-010
   spec_id: S-010
-  notes: history 命令按日志序号升序列出该牌组的评分日志；--from/--to 日期范围按 R-008 处理（闭区间，可省略任一端表示不限）；没有符合条件的日志时只输出一行提示。
+  notes: 列出指定牌组在日期范围（--from/--to 均含两端，省略某端不限，见 R-008）内的全部评分日志，按日志序号升序。每行包含日志序号、卡片编号、评分日期、评分结果及评分前后盒子，列间两个空格；没有符合条件的日志时只输出一行 No reviews。本命令不改变数据。
   commands:
   - history <牌组> [--from <日期>] [--to <日期>]
-  checks: []
+  checks:
+  - message: 'error: deck <牌组> not found'
+    exit: 3
+    when: 牌组不存在
+  - message: 'error: invalid range'
+    exit: 2
+    when: 两端同时给出且 --from 晚于 --to，且在通过格式与存在性检查后
   output:
   - '#<日志序号>  card #<卡片编号>  <评分日期>  <评分>  box <评分前盒子> -> <评分后盒子>'
   - No reviews
 - fr: FR-011
   spec_id: S-011
-  notes: due 命令按 R-004 列出指定日期已到期的学习卡（box >= 1、未暂停、due_date <= 日期，按到期日升序、编号升序），不受每日限额影响；汇总行用单复数：n 为 1 时写作 card，否则 cards；没有到期卡片时只输出提示行。
+  notes: 按 R-004 列出指定日期下已到期的学习卡（box>=1、未暂停且 due_date <= 日期），按 due_date 升序、编号升序，不受每日限额影响；每行含卡片编号、到期日与盒子。最后输出汇总行，数量为 1 时写 Due <n> card，否则写 Due <n> cards；没有到期卡片时只输出一行 No due cards。本命令不改变数据。
   commands:
   - due <牌组> --date <日期>
-  checks: []
+  checks:
+  - message: 'error: deck <牌组> not found'
+    exit: 3
+    when: 牌组不存在
   output:
   - '#<编号>  <到期日>  box <盒子>'
   - Due <n> card
@@ -23,10 +32,16 @@ frs:
   - No due cards
 - fr: FR-012
   spec_id: S-012
-  notes: stats 命令统计该牌组在 --from 到 --to 闭区间内的评分日志，两个选项必填；计算规则见 R-011（Reviews 为日志总数、New 为评分前 box 为 0 的条数、Retention 为 (good+easy)/Reviews 百分比保留一位小数、Lapses 为 again 条数）；区间内无日志时只输出提示行，否则依次输出四行统计。
+  notes: 统计指定牌组在闭区间 [--from, --to]（两端必填、均含两端）内的评分日志，计算规则见 R-011：Reviews 为日志总数，New 为评分前 box 为 0 的条数，Retention 为 (good+easy)/Reviews×100 保留一位小数四舍五入（again 不计入保留），Lapses 为 again 条数。区间内没有日志时只输出一行 No reviews，否则依次输出四行统计。本命令不改变数据。
   commands:
   - stats <牌组> --from <日期> --to <日期>
-  checks: []
+  checks:
+  - message: 'error: deck <牌组> not found'
+    exit: 3
+    when: 牌组不存在
+  - message: 'error: invalid range'
+    exit: 2
+    when: --from 晚于 --to，且在通过格式与存在性检查后
   output:
   - No reviews
   - Reviews  <n>
@@ -35,10 +50,13 @@ frs:
   - Lapses  <n>
 - fr: FR-013
   spec_id: S-013
-  notes: forecast 命令按 R-004 统计从 --date 当天到 日期+天数（含两端）闭区间内每个日期的到期学习卡张数，只输出张数大于 0 的日期行并按日期升序排列；没有任何到期卡片时只输出提示行。
+  notes: 按 R-004 统计从 <日期> 当天到 <日期> + <天数>（闭区间、含两端）每个日期的到期学习卡张数（box>=1、未暂停且 due_date 落在区间内），只输出张数大于 0 的日期行，按日期升序，每行为日期与张数；整个区间没有任何到期卡片时只输出一行 No upcoming reviews。本命令不改变数据。
   commands:
   - forecast <牌组> --date <日期> --days <天数>
-  checks: []
+  checks:
+  - message: 'error: deck <牌组> not found'
+    exit: 3
+    when: 牌组不存在
   output:
   - <日期>  <张数>
   - No upcoming reviews

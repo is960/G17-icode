@@ -2,64 +2,72 @@
   "modules": [
     {
       "name": "errors",
-      "path": "lib/errors.py",
-      "responsibility": "三个异常类型与参数/空文本统一校验"
+      "path": "pkg/errors.py",
+      "responsibility": "定义带退出码的错误类型，供各业务模块抛出、命令行捕获"
     },
     {
       "name": "store",
-      "path": "lib/store.py",
-      "responsibility": "读写 memo.json，分配卡片编号与日志序号"
+      "path": "pkg/store.py",
+      "responsibility": "读写 data.json，提供牌组/卡片/日志的定位与编号分配"
     },
     {
       "name": "decks",
-      "path": "lib/decks.py",
-      "responsibility": "牌组与卡片的新建、改限额与列表（FR-001 ~ FR-005）"
+      "path": "pkg/decks.py",
+      "responsibility": "牌组与卡片功能切片 FR-001~FR-005"
     },
     {
       "name": "scheduling",
-      "path": "lib/scheduling.py",
-      "responsibility": "复习队列、评分与暂停/恢复（FR-006 ~ FR-009）"
+      "path": "pkg/scheduling.py",
+      "responsibility": "复习调度切片 FR-006~FR-009，含 R-004 队列选取与 R-002 状态更新"
     },
     {
       "name": "history",
-      "path": "lib/history.py",
-      "responsibility": "评分日志、到期列表、统计与到期预测（FR-010 ~ FR-013）"
+      "path": "pkg/history.py",
+      "responsibility": "历史与统计切片 FR-010~FR-013"
     },
     {
       "name": "parser",
-      "path": "lib/parser.py",
-      "responsibility": "argparse 子命令与参数声明，不调用业务模块"
+      "path": "pkg/parser.py",
+      "responsibility": "argparse 命令模板与选项声明，不做业务校验"
     },
     {
       "name": "cli",
-      "path": "lib/cli.py",
-      "responsibility": "main 入口：调用业务模块、打印输出、异常映射退出码"
+      "path": "pkg/cli.py",
+      "responsibility": "main 入口：加载数据、按命令调用业务模块、打印输出行、把异常映射为退出码"
     }
   ],
   "interfaces": [
     {
       "module": "errors",
-      "signature": "class ParamError(Exception)"
+      "signature": "class MemoError(Exception)"
     },
     {
       "module": "errors",
-      "signature": "class NotFoundError(Exception)"
+      "signature": "class ValidationError(MemoError)"
     },
     {
       "module": "errors",
-      "signature": "class BusinessError(Exception)"
+      "signature": "class NotFoundError(MemoError)"
     },
     {
       "module": "errors",
-      "signature": "def validate(value: str, kind: str) -> str"
+      "signature": "class BusinessError(MemoError)"
     },
     {
       "module": "store",
-      "signature": "def load(path: Path) -> dict"
+      "signature": "def load(path: str) -> dict"
     },
     {
       "module": "store",
-      "signature": "def save(path: Path, db: dict) -> None"
+      "signature": "def save(db: dict, path: str) -> None"
+    },
+    {
+      "module": "store",
+      "signature": "def find_deck(db: dict, deck: str) -> dict"
+    },
+    {
+      "module": "store",
+      "signature": "def find_card(db: dict, card_id: int) -> dict"
     },
     {
       "module": "store",
@@ -75,15 +83,15 @@
     },
     {
       "module": "decks",
-      "signature": "def set_limits(db: dict, deck: str, new_limit: int, review_limit: int) -> None"
-    },
-    {
-      "module": "decks",
       "signature": "def list_decks(db: dict) -> list[str]"
     },
     {
       "module": "decks",
-      "signature": "def add_card(db: dict, deck: str, front: str, back: str) -> int"
+      "signature": "def set_limits(db: dict, deck: str, new_limit: int, review_limit: int) -> None"
+    },
+    {
+      "module": "decks",
+      "signature": "def add_card(db: dict, deck: str, front: str, back: str) -> str"
     },
     {
       "module": "decks",
@@ -91,31 +99,35 @@
     },
     {
       "module": "scheduling",
+      "signature": "def build_queue(db: dict, deck: str, date: str) -> list[dict]"
+    },
+    {
+      "module": "scheduling",
       "signature": "def review_queue(db: dict, deck: str, date: str) -> list[str]"
     },
     {
       "module": "scheduling",
-      "signature": "def grade(db: dict, card_id: int, grade: str, date: str) -> None"
+      "signature": "def grade_card(db: dict, card_id: int, grade: str, date: str) -> list[str]"
     },
     {
       "module": "scheduling",
-      "signature": "def suspend(db: dict, card_id: int) -> None"
+      "signature": "def suspend_card(db: dict, card_id: int) -> None"
     },
     {
       "module": "scheduling",
-      "signature": "def resume(db: dict, card_id: int, date: str) -> None"
+      "signature": "def resume_card(db: dict, card_id: int, date: str) -> None"
     },
     {
       "module": "history",
-      "signature": "def history(db: dict, deck: str, from_date: str | None, to_date: str | None) -> list[str]"
+      "signature": "def review_history(db: dict, deck: str, date_from: str | None, date_to: str | None) -> list[str]"
     },
     {
       "module": "history",
-      "signature": "def due(db: dict, deck: str, date: str) -> list[str]"
+      "signature": "def due_cards(db: dict, deck: str, date: str) -> list[str]"
     },
     {
       "module": "history",
-      "signature": "def stats(db: dict, deck: str, from_date: str, to_date: str) -> list[str]"
+      "signature": "def stats(db: dict, deck: str, date_from: str, date_to: str) -> list[str]"
     },
     {
       "module": "history",
@@ -157,7 +169,7 @@
     },
     {
       "from": "history",
-      "to": "decks"
+      "to": "scheduling"
     },
     {
       "from": "history",
@@ -170,6 +182,10 @@
     {
       "from": "cli",
       "to": "parser"
+    },
+    {
+      "from": "cli",
+      "to": "store"
     },
     {
       "from": "cli",
@@ -192,8 +208,7 @@
     {
       "fr": "FR-001",
       "interfaces": [
-        "decks.add_deck",
-        "errors.validate"
+        "decks.add_deck"
       ]
     },
     {
@@ -205,8 +220,7 @@
     {
       "fr": "FR-003",
       "interfaces": [
-        "decks.set_limits",
-        "errors.validate"
+        "decks.set_limits"
       ]
     },
     {
@@ -225,37 +239,39 @@
     {
       "fr": "FR-006",
       "interfaces": [
+        "scheduling.build_queue",
         "scheduling.review_queue"
       ]
     },
     {
       "fr": "FR-007",
       "interfaces": [
-        "scheduling.grade"
+        "scheduling.grade_card",
+        "store.next_log_id"
       ]
     },
     {
       "fr": "FR-008",
       "interfaces": [
-        "scheduling.suspend"
+        "scheduling.suspend_card"
       ]
     },
     {
       "fr": "FR-009",
       "interfaces": [
-        "scheduling.resume"
+        "scheduling.resume_card"
       ]
     },
     {
       "fr": "FR-010",
       "interfaces": [
-        "history.history"
+        "history.review_history"
       ]
     },
     {
       "fr": "FR-011",
       "interfaces": [
-        "history.due"
+        "history.due_cards"
       ]
     },
     {
@@ -273,8 +289,7 @@
     {
       "command": "deck add",
       "interfaces": [
-        "decks.add_deck",
-        "errors.validate"
+        "decks.add_deck"
       ]
     },
     {
@@ -286,15 +301,13 @@
     {
       "command": "deck set",
       "interfaces": [
-        "decks.set_limits",
-        "errors.validate"
+        "decks.set_limits"
       ]
     },
     {
       "command": "card add",
       "interfaces": [
-        "decks.add_card",
-        "store.next_card_id"
+        "decks.add_card"
       ]
     },
     {
@@ -312,31 +325,31 @@
     {
       "command": "grade",
       "interfaces": [
-        "scheduling.grade"
+        "scheduling.grade_card"
       ]
     },
     {
       "command": "card suspend",
       "interfaces": [
-        "scheduling.suspend"
+        "scheduling.suspend_card"
       ]
     },
     {
       "command": "card resume",
       "interfaces": [
-        "scheduling.resume"
+        "scheduling.resume_card"
       ]
     },
     {
       "command": "history",
       "interfaces": [
-        "history.history"
+        "history.review_history"
       ]
     },
     {
       "command": "due",
       "interfaces": [
-        "history.due"
+        "history.due_cards"
       ]
     },
     {
@@ -416,15 +429,15 @@
       "id": "T6",
       "module": "parser",
       "frs": [],
-      "depends_on": [
-        "T1"
-      ]
+      "depends_on": []
     },
     {
       "id": "T7",
       "module": "cli",
       "frs": [],
       "depends_on": [
+        "T1",
+        "T2",
         "T3",
         "T4",
         "T5",

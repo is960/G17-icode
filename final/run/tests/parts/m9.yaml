@@ -1,132 +1,78 @@
-- id: "T-001"
-  covers: ["FR-011", "FR-008", "R-005"]
+- id: 'T-001'
+  covers: ['FR-011', 'R-004', 'R-005']
   steps:
-    - run: ["deck", "add", "bio", "Biology", "--new", "3", "--review", "3"]
+    - run: [deck, add, alpha, "Alpha", --new, "5", --review, "5"]
+    - run: [card, add, alpha, "f1", "b1"]
+    - run: [card, add, alpha, "f2", "b2"]
+    - run: [grade, "1", again, --date, "2026-01-01"]
+    - run: [due, alpha, --date, "2026-01-02"]
       expect:
         exit: 0
-        stdout_contains: ["Deck bio added"]
-    - run: ["card", "add", "bio", "cap", "mito"]
-      expect:
-        stdout_contains: ["Added card #1"]
-    - run: ["card", "add", "bio", "dna", "rep"]
-      expect:
-        stdout_contains: ["Added card #2"]
-    - run: ["card", "add", "bio", "rna", "trans"]
-      expect:
-        stdout_contains: ["Added card #3"]
-    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+        stdout_contains: ["#1  2026-01-02  box 1", "Due 1 card"]
+        stdout_not_contains: ["Due 1 cards"]
+    - run: [grade, "2", good, --date, "2026-01-01"]
+    - run: [due, alpha, --date, "2026-01-02"]
       expect:
         exit: 0
-        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
-    - run: ["grade", "2", "good", "--date", "2026-01-01"]
-      expect:
-        stdout_contains: ["Graded #2  good  box 1  due 2026-01-02"]
-    - run: ["grade", "3", "good", "--date", "2026-01-01"]
-      expect:
-        stdout_contains: ["Graded #3  good  box 1  due 2026-01-02"]
-    - run: ["due", "bio", "--date", "2026-01-01"]
-      expect:
-        exit: 0
-        stdout_contains: ["No due cards"]
-    - run: ["due", "bio", "--date", "2026-01-02"]
-      expect:
-        exit: 0
-        stdout_regex: '(?s)#1  2026-01-02  box 1.*#2  2026-01-02  box 1.*#3  2026-01-02  box 1.*Due 3 cards'
-    - run: ["card", "suspend", "2"]
-      expect:
-        exit: 0
-        stdout_contains: ["Suspended #2"]
-    - run: ["card", "suspend", "3"]
-      expect:
-        stdout_contains: ["Suspended #3"]
-    - run: ["due", "bio", "--date", "2026-01-02"]
-      expect:
-        exit: 0
-        stdout_contains: ["Due 1 card"]
+        stdout_contains: ["Due 2 cards"]
+        stdout_regex: "(?s)#1  2026-01-02  box 1\n#2  2026-01-02  box 1"
 
-- id: "T-002"
-  covers: ["FR-005", "FR-004", "R-009", "R-002"]
+- id: 'T-002'
+  covers: ['FR-012', 'R-011']
   steps:
-    - run: ["deck", "add", "anat", "Anatomy", "--new", "2", "--review", "2"]
+    - run: [deck, add, beta, "Beta", --new, "5", --review, "5"]
+    - run: [card, add, beta, "a", "b"]
+    - run: [card, add, beta, "c", "d"]
+    - run: [card, add, beta, "e", "f"]
+    - run: [grade, "1", good, --date, "2026-01-01"]
+    - run: [grade, "2", again, --date, "2026-01-01"]
+    - run: [grade, "3", again, --date, "2026-01-01"]
+    - run: [stats, beta, --from, "2026-01-01", --to, "2026-01-01"]
       expect:
         exit: 0
-        stdout_contains: ["Deck anat added"]
-    - run: ["card", "list", "anat"]
-      expect:
-        exit: 0
-        stdout_contains: ["No cards"]
-    - run: ["card", "add", "anat", "term", "def"]
-      expect:
-        stdout_contains: ["Added card #1"]
-    - run: ["card", "add", "anat", "x", "y"]
-      expect:
-        stdout_contains: ["Added card #2"]
-    - run: ["grade", "1", "good", "--date", "2026-01-15"]
-      expect:
-        exit: 0
-        stdout_contains: ["Graded #1  good  box 1  due 2026-01-16"]
-    - run: ["card", "list", "anat"]
-      expect:
-        exit: 0
-        stdout_regex: '(?s)#1  learning  box 1  due 2026-01-16  reps 1  lapses 0.*#2  new  box 0  due -  reps 0  lapses 0'
-
-- id: "T-003"
-  covers: ["FR-012", "R-011"]
-  steps:
-    - run: ["deck", "add", "alg", "Algo", "--new", "2", "--review", "2"]
-      expect:
-        exit: 0
-        stdout_contains: ["Deck alg added"]
-    - run: ["card", "add", "alg", "q1", "a1"]
-      expect:
-        stdout_contains: ["Added card #1"]
-    - run: ["card", "add", "alg", "q2", "a2"]
-      expect:
-        stdout_contains: ["Added card #2"]
-    - run: ["grade", "1", "again", "--date", "2026-01-01"]
-      expect:
-        exit: 0
-        stdout_contains: ["Graded #1  again  box 1  due 2026-01-02"]
-    - run: ["grade", "2", "good", "--date", "2026-01-01"]
-      expect:
-        stdout_contains: ["Graded #2  good  box 1  due 2026-01-02"]
-    - run: ["grade", "1", "again", "--date", "2026-01-02"]
-      expect:
-        stdout_contains: ["Graded #1  again  box 1  due 2026-01-03"]
-    - run: ["stats", "alg", "--from", "2026-01-01", "--to", "2026-01-02"]
-      expect:
-        exit: 0
-        stdout_regex: '(?s)Reviews  3.*New  2.*Retention  33.3%.*Lapses  2'
-    - run: ["stats", "alg", "--from", "2026-02-01", "--to", "2026-02-10"]
+        stdout_contains: ["Reviews  3", "New  3", "Retention  33.3%", "Lapses  2"]
+    - run: [stats, beta, --from, "2026-02-01", --to, "2026-02-01"]
       expect:
         exit: 0
         stdout_contains: ["No reviews"]
 
-- id: "T-004"
-  covers: ["FR-013", "R-004"]
+- id: 'T-003'
+  covers: ['FR-002', 'FR-005', 'FR-006', 'FR-010', 'FR-013', 'R-005']
   steps:
-    - run: ["deck", "add", "geo", "Geo", "--new", "2", "--review", "2"]
+    - run: [deck, list]
       expect:
         exit: 0
-        stdout_contains: ["Deck geo added"]
-    - run: ["card", "add", "geo", "q1", "a1"]
-      expect:
-        stdout_contains: ["Added card #1"]
-    - run: ["card", "add", "geo", "q2", "a2"]
-      expect:
-        stdout_contains: ["Added card #2"]
-    - run: ["grade", "1", "easy", "--date", "2026-01-01"]
+        stdout_contains: ["No decks"]
+    - run: [deck, add, gam, "G", --new, "0", --review, "0"]
+    - run: [card, list, gam]
       expect:
         exit: 0
-        stdout_contains: ["Graded #1  easy  box 2  due 2026-01-05"]
-    - run: ["grade", "2", "good", "--date", "2026-01-01"]
-      expect:
-        stdout_contains: ["Graded #2  good  box 1  due 2026-01-02"]
-    - run: ["forecast", "geo", "--date", "2026-01-02", "--days", "3"]
+        stdout_contains: ["No cards"]
+    - run: [review, gam, --date, "2026-01-01"]
       expect:
         exit: 0
-        stdout_regex: '(?s)^2026-01-02  1\n2026-01-05  1$'
-    - run: ["forecast", "geo", "--date", "2026-03-01", "--days", "3"]
+        stdout_contains: ["No cards to review"]
+    - run: [history, gam]
+      expect:
+        exit: 0
+        stdout_contains: ["No reviews"]
+    - run: [forecast, gam, --date, "2026-01-01", --days, "7"]
       expect:
         exit: 0
         stdout_contains: ["No upcoming reviews"]
+
+- id: 'T-004'
+  covers: ['FR-005', 'FR-010', 'R-009', 'R-005']
+  steps:
+    - run: [deck, add, gamma, "Gamma Name", --new, "2", --review, "3"]
+    - run: [card, add, gamma, "front one", "b1"]
+    - run: [card, add, gamma, "front two", "b2"]
+    - run: [grade, "1", good, --date, "2026-01-01"]
+    - run: [card, list, gamma]
+      expect:
+        exit: 0
+        stdout_regex: "(?s)#1  learning  box 1  due 2026-01-02  reps 1  lapses 0\n#2  new  box 0  due -  reps 0  lapses 0"
+    - run: [history, gamma]
+      expect:
+        exit: 0
+        stdout_contains: ["#1  card #1  2026-01-01  good  box 0 -> 1"]

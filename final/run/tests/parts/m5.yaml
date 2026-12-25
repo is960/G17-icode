@@ -1,89 +1,57 @@
-- id: 'T-001'
-  covers: ['FR-007', 'R-006']
+- id: "T-001"
+  covers: ["FR-007", "R-006"]
   steps:
-    - run: [deck, add, "decka", "Deck A", --new, "5", --review, "5"]
-    - run: [card, add, "decka", "Front", "Back"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
+    - run: ["deck", "add", "deka", "T", "--new", "5", "--review", "5"]
+    - run: ["card", "add", "deka", "front", "back"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
+    - run: ["card", "suspend", "1"]
+    - run: ["grade", "1", "good", "--date", "2026-01-02"]
       expect:
         exit: 4
-        stderr_contains: ['error: card #1 is not due']
-        stdout_not_contains: ['Graded']
-    - run: [review, "decka", --date, "2026-01-01"]
+        stderr_contains: ["error: card #1 is suspended"]
+        stdout_not_contains: ["Graded #1"]
+    - run: ["card", "list", "deka"]
       expect:
-        exit: 0
-        stdout_regex: '(?s)Review 1.*New 0'
-    - run: [card, list, "decka"]
-      expect:
-        stdout_contains: ["box 1", "reps 1", "due 2026-01-02"]
+        stdout_contains: ["suspended"]
 
-- id: 'T-002'
-  covers: ['FR-007', 'FR-003', 'R-004', 'R-006']
+- id: "T-002"
+  covers: ["FR-007", "R-006"]
   steps:
-    - run: [deck, add, "deckb", "Deck B", --new, "5", --review, "1"]
-    - run: [card, add, "deckb", "Front", "Back"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
-    - run: [grade, "1", "good", --date, "2026-01-02"]
+    - run: ["deck", "add", "dekb", "T", "--new", "5", "--review", "5"]
+    - run: ["card", "add", "dekb", "front", "back"]
+    - run: ["grade", "1", "easy", "--date", "2026-01-01"]
+    - run: ["grade", "1", "good", "--date", "2026-01-02"]
       expect:
         exit: 4
-        stderr_contains: ["error: card #1 is not in today's queue"]
-        stdout_not_contains: ['Graded']
-    - run: [review, "deckb", --date, "2026-01-02"]
+        stderr_contains: ["error: card #1 is not due"]
+        stdout_not_contains: ["Graded #1"]
+    - run: ["due", "dekb", "--date", "2026-01-03"]
       expect:
-        exit: 0
-        stdout_contains: ['Review 0']
+        stdout_contains: ["#1"]
 
-- id: 'T-003'
-  covers: ['FR-007', 'FR-003', 'R-004', 'R-006']
+- id: "T-003"
+  covers: ["FR-007", "R-004", "R-006"]
   steps:
-    - run: [deck, add, "deckc", "Deck C", --new, "5", --review, "0"]
-    - run: [card, add, "deckc", "Front", "Back"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
+    - run: ["deck", "add", "dekc", "T", "--new", "5", "--review", "1"]
+    - run: ["card", "add", "dekc", "a", "x"]
+    - run: ["card", "add", "dekc", "b", "y"]
+    - run: ["grade", "1", "easy", "--date", "2026-01-01"]
+    - run: ["grade", "2", "easy", "--date", "2026-01-01"]
+    - run: ["grade", "2", "good", "--date", "2026-01-03"]
       expect:
         exit: 4
-        stderr_contains: ['error: card #1 is not due']
-        stdout_not_contains: ['Graded']
-    - run: [card, list, "deckc"]
-      expect:
-        stdout_contains: ["box 1", "reps 1", "due 2026-01-02"]
+        stderr_contains: ["error: card #2 is not in today's queue"]
+        stdout_not_contains: ["Graded #2"]
 
-- id: 'T-004'
-  covers: ['FR-007', 'R-002']
+- id: "T-004"
+  covers: ["FR-007", "R-002", "FR-005"]
   steps:
-    - run: [deck, add, "deckd", "Deck D", --new, "5", --review, "5"]
-    - run: [card, add, "deckd", "Front", "Back"]
-    - run: [grade, "1", "easy", --date, "2026-01-05"]
+    - run: ["deck", "add", "dekd", "T", "--new", "5", "--review", "5"]
+    - run: ["card", "add", "dekd", "front", "back"]
+    - run: ["grade", "1", "good", "--date", "2026-01-01"]
       expect:
         exit: 0
-        stdout_contains: ['Graded #1  easy  box 2  due 2026-01-07']
-        stdout_not_contains: ['Suspended']
-    - run: [card, list, "deckd"]
+        stdout_contains: ["Graded #1  good  box 1  due 2026-01-02"]
+    - run: ["card", "list", "dekd"]
       expect:
-        stdout_regex: '(?s)learning.*box 2.*reps 1'
-
-- id: 'T-005'
-  covers: ['FR-007', 'FR-009', 'R-002', 'R-004', 'R-006']
-  steps:
-    - run: [deck, add, "decke", "Deck E", --new, "5", --review, "5"]
-    - run: [card, add, "decke", "Front", "Back"]
-    - run: [grade, "1", "good", --date, "2026-01-01"]
-    - run: [grade, "1", "again", --date, "2026-01-02"]
-    - run: [grade, "1", "again", --date, "2026-01-03"]
-    - run: [grade, "1", "good", --date, "2026-01-04"]
-    - run: [grade, "1", "again", --date, "2026-01-06"]
-    - run: [card, list, "decke"]
-      expect:
-        stdout_regex: '(?s)suspended.*box 1.*reps 4'
-    - run: [card, resume, "1", --date, "2026-01-10"]
-      expect:
-        exit: 0
-        stdout_contains: ['Resumed #1']
-    - run: [grade, "1", "again", --date, "2026-01-10"]
-      expect:
-        exit: 4
-        stderr_contains: ["error: card #1 is not in today's queue"]
-        stdout_not_contains: ['Suspended #1 (leech)']
-    - run: [card, list, "decke"]
-      expect:
-        stdout_regex: '(?s)learning.*box 1.*reps 4.*lapses 3'
+        stdout_contains: ["learning", "box 1", "due 2026-01-02"]
